@@ -43,9 +43,18 @@ pub fn task_counter<Msg>(mut v: ui.View<Msg>, key: str, task: TaskCount, t: Them
         }
         if task.fraction() is .Some(amount) {
             let finished = std.num.min(task.finished, task.total)
-            v.row("count", ui.Box { gap: SPACE_SM, align: .Center }) { mut v =>
-                number(mut v, "ratio", "$finished/${task.total}", METRIC_SIZE, if done { t.success } else { t.text }, .Hug)
-                text(mut v, "label", "complete", t, Text { muted: true, fill: true })
+            // Reserve the final ratio from the first frame, even when the count grows by a digit.
+            let total = task.total
+            let span = v.measure_text("$total/$total", ui.Font { size_pt: METRIC_SIZE, face: ui.FACE_MONO })
+            let caption = v.measure_text("complete", ui.Font { size_pt: BODY_SIZE })
+            let ink = if done { t.success } else { t.text }
+            if span + SPACE_SM + caption > width {
+                text(mut v, "count", "$finished / $total complete", t, Text { mono: true, fill: true, ink: .Some(ink) })
+            } else {
+                v.row("count", ui.Box { gap: SPACE_SM, align: .Center }) { mut v =>
+                    number(mut v, "ratio", "$finished/$total", METRIC_SIZE, ink, .Fixed { pt: span.ceil() })
+                    text(mut v, "label", "complete", t, Text { muted: true, fill: true })
+                }
             }
             v.describe_live_polite()
             progress(mut v, "progress", amount, t, width)

@@ -1,0 +1,56 @@
+namespace bloodlineui
+
+@derive(Copy)
+priv struct ChartProbe { pane: f32 }
+@derive(Copy)
+priv enum ChartMsg { Select }
+
+impl ui.App<ChartMsg> for ChartProbe {
+    fn draw(s: ChartProbe, mut v: ui.View<ChartMsg>) {
+        let t = theme(false)
+        let options = [Alternative { id: 9, name: "Score", fraction: 0.5, score_label: "50/100" }]
+        let points = [
+            Observation { id: 3, label: "Before", value: -2.0, readout: "-2" },
+            Observation { id: 4, label: "Zero", value: 0.0, readout: "0" },
+            Observation { id: 5, label: "After", value: 6.0, readout: "6" }
+        ]
+        // Existing clients omit the optional width, even inside a split.
+        v.row("window", ui.Box {}) { mut v =>
+            v.col("pane", ui.Box { w: .Fixed { pt: s.pane } }) { mut v =>
+                compare(mut v, "scores", options, ["Count"], 9, .Scores, t, { _ => .Select })
+                history(mut v, "bars", points, 4, .Bars, t, { _ => .Select })
+            }
+            v.spacer("workspace", .Fill, .Hug)
+        }
+    }
+    fn on(mut _s: ChartProbe, _msg: ChartMsg, mut _cmds: ui.Cmds<ChartMsg>) {}
+}
+
+test "scores and signed bars fit a narrow pane in a wide window" {
+    for pane in [320.0f32, 680.0f32] {
+        let scene = ui.Scene.open<ChartMsg>(128, 1200.0, 800.0)
+        let shell = ui.FakeShell {}
+        scene.prefer(.Instant)
+        let _ = scene.step_outline(ChartProbe { pane }, mut shell, ui.OutlineText {})
+        let root = ui.key("window").child("pane")
+        let .Some(bounds) = scene.rect_of(root) else { assert false; return }
+        assert bounds.w == pane
+        let score = root.child("scores").index(9).child("score")
+        let .Some(track) = scene.rect_of(score.child("bar")) else { assert false; return }
+        let .Some(fill) = scene.rect_of(score.child("bar").child("score")) else { assert false; return }
+        let .Some(value) = scene.rect_of(score.child("number")) else { assert false; return }
+        assert track.w > 0.0 && std.f32.abs(fill.w - track.w * 0.5) < 1.0
+        assert track.x + track.w <= value.x && value.x + value.w <= pane
+        let bars = root.child("bars")
+        let .Some(full) = scene.rect_of(bars.index(3).child("magnitude")) else { assert false; return }
+        let .Some(loss) = scene.rect_of(bars.index(3).child("magnitude").child("value")) else { assert false; return }
+        let .Some(gain) = scene.rect_of(bars.index(5).child("magnitude").child("value")) else { assert false; return }
+        assert scene.rect_of(bars.index(4).child("magnitude").child("value")).is_none()
+        assert full.w > 0.0 && std.f32.abs(loss.w - full.w * 0.25) < 1.0
+        assert std.f32.abs(loss.x + loss.w - gain.x) < 1.0
+        assert std.f32.abs(gain.x + gain.w - full.x - full.w) < 1.0
+        let .Some(a) = scene.rect_of(bars.index(3).child("readout")) else { assert false; return }
+        let .Some(b) = scene.rect_of(bars.index(5).child("readout")) else { assert false; return }
+        assert full.x + full.w <= a.x && a.x == b.x && a.w == b.w && a.x + a.w <= pane
+    }
+}

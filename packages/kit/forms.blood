@@ -353,13 +353,18 @@ pub fn form_history_search<Msg>(mut v: ui.View<Msg>, key: str, query: str, recen
 pub fn form_stepper<Msg>(mut v: ui.View<Msg>, key: str, label: str, value: u64, minimum: u64, maximum: u64, unit: str, t: Theme, change: (u64) -> Msg) {
     let high = std.num.max(minimum, maximum)
     let at = std.num.clamp(value, minimum, high)
-    v.col(key, ui.Box { gap: 8.0 }) { mut v =>
+    let font = ui.Font { size_pt: SECTION_SIZE, face: ui.FACE_MONO }
+    let widest = if unit.is_empty() { "$high" } else { "$high $unit" }
+    let controls = action_width(mut v, "−") + action_width(mut v, "+") + 2.0 * SPACE_SM
+    let span = std.f32.max(240.0, controls + v.measure_text(widest, font).ceil() + 2.0 * CONTROL_INSET)
+    v.col(key, ui.Box { gap: SPACE_SM }) { mut v =>
         text(mut v, "label", label, t, Text { strong: true })
-        v.row("stepper", ui.Box { align: .Center, max_w: 240.0, gap: SPACE_SM }) { mut v =>
+        v.row("stepper", ui.Box { align: .Center, max_w: span, gap: SPACE_SM }) { mut v =>
             action(mut v, "decrease", "−", t, Action { disabled: at <= minimum }, change(if at > minimum { at - 1 } else { minimum }))
             v.describe_click_label("Decrease $label")
             v.row("number", ui.Box { w: .Fill, min_h: CONTROL_HEIGHT, align: .Center, justify: .Center, style: v.style(ui.Style { radius: CONTROL_RADIUS, bg: .Some(color(t.panel)), border: .Some(color(t.border)), border_w: 1.0 }) }) { mut v =>
-                text(mut v, "value", if unit.is_empty() { "$at" } else { "$at $unit" }, t, Text { size: SECTION_SIZE, mono: true })
+                v.text_box("value", if unit.is_empty() { "$at" } else { "$at $unit" }, .Fill, .Hug,
+                    v.style(ui.Style { font, text_align: .Some(.Center), color: .Some(color(t.text)) }))
                 v.describe_live_polite()
             }
             action(mut v, "increase", "+", t, Action { disabled: at >= high }, change(if at < high { at + 1 } else { high }))

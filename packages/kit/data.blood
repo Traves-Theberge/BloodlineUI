@@ -346,11 +346,22 @@ pub fn details<Msg>(mut v: ui.View<Msg>, key: str, title: str, fields: [Fact], e
     }
 }
 
-priv fn data_score<Msg>(mut v: ui.View<Msg>, key: str, fraction: f32, chosen: bool, width: f32, t: Theme) {
-    let f = if fraction.is_finite() { std.f32.max(0.0, std.f32.min(1.0, fraction)) } else { 0.0 }
-    let w = std.f32.max(1.0, width)
-    v.row(key, ui.Box { w: .Fixed { pt: w }, h: .Fixed { pt: 7.0 }, style: v.style(ui.Style { bg: .Some(color(t.raised)) }) }) { mut v =>
-        if f > 0.0 { v.rect("score", ui.Box { w: .Fixed { pt: w * f }, h: .Fill, style: v.style(ui.Style { bg: .Some(color(if chosen { t.accent } else { t.muted })) }) }) }
+// Fractional tracks use the remaining row width, including in a split where
+// the caller does not know its viewport inset. No phantom fill for zero.
+priv fn data_track(part: f32) -> ui.GridTrack {
+    if part > 0.0 { .Fr { n: part } } else { .Fixed { pt: 0.0 } }
+}
+
+priv fn data_bar<Msg>(mut v: ui.View<Msg>, key: str, mark: str, start: f32, end: f32, chosen: bool, t: Theme) {
+    let left = std.f32.min(start, end)
+    let right = std.f32.max(start, end)
+    let tracks = [data_track(left), data_track(right - left), data_track(1.0 - right)]
+    let height: ui.Sizing = .Fixed { pt: 7.0 }
+    v.grid(key, ui.Box { w: .Fill, h: height, style: v.style(ui.Style { bg: .Some(color(t.raised)) }) }, tracks) { mut v =>
+        v.spacer("lead", .Fill, height)
+        if right > left {
+            v.rect(mark, ui.Box { h: height, style: v.style(ui.Style { bg: .Some(color(if chosen { t.accent } else { t.muted })) }) })
+        }
     }
 }
 
@@ -414,8 +425,9 @@ pub fn compare<Msg>(mut v: ui.View<Msg>, key: str, options: [Alternative], crite
                     }
                     if layout == .Scores {
                         v.row("score", ui.Box { gap: SPACE_MD, align: .Center }) { mut v =>
-                            data_score(mut v, "bar", o.fraction, o.id == chosen, width - SPACE_MD - 2.0 * CONTROL_INSET - std.f32.min(width * 0.4, RECORD_VALUE), t)
-                            number(mut v, "number", o.score_label, BODY_SIZE, if chosen == o.id { t.accent } else { t.text }, .Fill)
+                            let f = std.f32.clamp(data_finite(o.fraction), 0.0, 1.0)
+                            data_bar(mut v, "bar", "score", 0.0, f, o.id == chosen, t)
+                            number(mut v, "number", o.score_label, BODY_SIZE, if chosen == o.id { t.accent } else { t.text }, .Fixed { pt: RECORD_VALUE })
                         }
                     }
                     if !o.summary.is_empty() { text(mut v, "summary", o.summary, t, Text { muted: true, fill: true }) }
@@ -437,19 +449,6 @@ pub fn compare<Msg>(mut v: ui.View<Msg>, key: str, options: [Alternative], crite
 
 priv fn data_finite(value: f32) -> f32 { if value.is_finite() { value } else { 0.0 } }
 
-priv fn data_signed<Msg>(mut v: ui.View<Msg>, key: str, value: f32, low: f32, high: f32, chosen: bool, width: f32, t: Theme) {
-    let w = std.f32.max(12.0, width)
-    let delta = high - low
-    let baseline = if delta > 0.0 { (0.0 - low) / delta * w } else { 0.0 }
-    let point = if delta > 0.0 { (data_finite(value) - low) / delta * w } else { baseline }
-    let left = std.f32.min(baseline, point)
-    let right = std.f32.max(baseline, point)
-    v.row(key, ui.Box { w: .Fixed { pt: w }, h: .Fixed { pt: 7.0 }, style: v.style(ui.Style { bg: .Some(color(t.raised)) }) }) { mut v =>
-        v.spacer("lead", .Fixed { pt: left }, .Hug)
-        if right > left { v.rect("value", ui.Box { w: .Fixed { pt: right - left }, h: .Fill, style: v.style(ui.Style { bg: .Some(color(if chosen { t.accent } else { t.muted })) }) }) }
-    }
-}
-
 /// Actual signed numeric data. Trend lines are straight and square points always
 /// include the first/last or sole observation. Exact readouts remain visible.
 pub fn history<Msg>(mut v: ui.View<Msg>, key: str, points: [Observation], chosen: u64, layout: HistoryLayout, t: Theme, select: (u64) -> Msg, available: f32 = 0.0) {
@@ -470,8 +469,10 @@ pub fn history<Msg>(mut v: ui.View<Msg>, key: str, points: [Observation], chosen
         if layout == .Bars { label = std.f32.max(label, v.measure_text(p.label, font).ceil()) }
     }
     readout = std.f32.min(readout + 2.0, width * 0.3)
-    let lanes = 2.0 * CONTROL_INSET + 3.0 * SPACE_MD + DATA_MARK
-    let span = std.f32.max(SPACE_MD, width - readout - label - lanes - SPACE_LG)
+    if layout == .Bars {
+        label = std.f32.min(label + SPACE_LG, std.f32.min(120.0, width * 0.3))
+        readout = std.f32.min(readout, 120.0)
+    }
     v.col(key, ui.Box { style: v.style(ui.Style { bg: .Some(color(t.panel)), radius: SURFACE_RADIUS }) }) { mut v =>
         if points.is_empty() { text(mut v, "empty", "No observations", t, Text { muted: true }); return }
         if layout == .Trend {
@@ -518,11 +519,15 @@ pub fn history<Msg>(mut v: ui.View<Msg>, key: str, points: [Observation], chosen
                         text(mut v, "label", p.label, t, Text { strong: true, fill: true })
                         text(mut v, "context", p.context, t, Text { muted: true, size: META_SIZE, fill: true })
                     }
+                } else if layout == .Bars {
+                    v.text_box("label", p.label, .Fixed { pt: label }, .Hug, v.style(ui.Style {
+                        font, color: .Some(color(t.text))
+                    }))
+                    let zero = (0.0 - low) / spread
+                    let at = (data_finite(p.value) - low) / spread
+                    data_bar(mut v, "magnitude", "value", zero, at, p.id == chosen, t)
                 } else {
                     text(mut v, "label", p.label, t, Text { fill: true })
-                    if layout == .Bars {
-                        data_signed(mut v, "magnitude", p.value, low, high, p.id == chosen, span, t)
-                    }
                 }
                 number(mut v, "readout", p.readout, BODY_SIZE, if chosen == p.id { t.accent } else { t.text }, .Fixed { pt: readout })
                 data_check(mut v, "indicator", t, p.id == chosen)

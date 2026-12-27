@@ -56,3 +56,36 @@ test "native action preserves layout and refuses activation when disabled" {
     scene.input(mut model, .Up { x, y })
     assert model.pressed == 2
 }
+
+@derive(Copy)
+priv struct QuantityProbe { value: u64 }
+
+impl ui.App<ProbeMsg> for QuantityProbe {
+    fn draw(s: QuantityProbe, mut v: ui.View<ProbeMsg>) {
+        let t = theme(false)
+        let total = 1234567890u64
+        v.col("sample", ui.Box { pad: ui.Insets.all(SPACE_LG) }) { mut v =>
+            form_stepper(mut v, "duration", "Duration", s.value, 0, total, "milliseconds", t, { _ => .Press })
+            task_counter(mut v, "import", TaskCount { name: "Import", finished: s.value, total }, t, .None)
+        }
+    }
+    fn on(mut _s: QuantityProbe, _msg: ProbeMsg, mut _cmds: ui.Cmds<ProbeMsg>) {}
+}
+
+test "long units and large totals keep controls inside a narrow window" {
+    let scene = ui.Scene.open<ProbeMsg>(64, 380.0, 500.0)
+    let shell = ui.FakeShell {}
+    scene.prefer(.Instant)
+    let root = ui.key("sample")
+    let row = root.child("duration").child("stepper")
+    let plus = row.child("increase")
+    let _ = scene.step_outline(QuantityProbe { value: 1 }, mut shell, ui.OutlineText {})
+    let .Some(before) = scene.rect_of(plus) else { assert false; return }
+    scene.invalidate()
+    let _ = scene.step_outline(QuantityProbe { value: 1234567890 }, mut shell, ui.OutlineText {})
+    let .Some(button) = scene.rect_of(plus) else { assert false; return }
+    let .Some(value) = scene.rect_of(row.child("number").child("value")) else { assert false; return }
+    let .Some(count) = scene.rect_of(root.child("import").child("count")) else { assert false; return }
+    assert button.x == before.x && button.x + button.w <= 380.0 - SPACE_LG
+    assert value.x + value.w <= button.x && count.x + count.w <= 380.0 - SPACE_LG
+}
