@@ -1,0 +1,351 @@
+namespace bloodkit
+
+/// An observed task, with an explicit number of finished pieces and a real total.
+pub struct TaskCount {
+    pub name: str
+    pub finished: u64
+    pub total: u64
+}
+
+/// An empty total is unknown, not complete.
+pub fn TaskCount.fraction(task: TaskCount) -> Option<f32> {
+    if task.total == 0 { return .None }
+    .Some(std.num.min(task.finished, task.total).to_f32() / task.total.to_f32())
+}
+
+priv fn fb_title<Msg>(mut v: ui.View<Msg>, key: str, label: str, t: Theme) {
+    text(mut v, key, label, t, Text { strong: true, fill: true, size: 15.0 })
+}
+
+priv fn fb_note<Msg>(mut v: ui.View<Msg>, key: str, message: str, t: Theme) {
+    if !message.is_empty() { text(mut v, key, message, t, Text { muted: true, fill: true }) }
+}
+
+priv fn fb_button<Msg>(mut v: ui.View<Msg>, key: str, title: str, t: Theme, kind: ActionStyle, move msg: Msg) {
+    action(mut v, key, title, t, Action { kind }, move msg)
+}
+
+/// An actual measurable task: a bounded bar plus the exact completed units.
+pub fn task_counter<Msg>(mut v: ui.View<Msg>, key: str, task: TaskCount, t: Theme, move stop: Option<Msg>) {
+    let width = std.f32.max(8.0, std.f32.min(420.0, v.width() - 44.0))
+    v.col(key, ui.Box { gap: 10.0 }) { mut v =>
+        fb_title(mut v, "task", task.name, t)
+        if task.fraction() is .Some(amount) {
+            let finished = std.num.min(task.finished, task.total)
+            text(mut v, "count", "$finished of ${task.total} complete", t, Text {})
+            progress(mut v, "progress", amount, t, width)
+        } else { text(mut v, "waiting", "In progress", t, Text { muted: true }) }
+        if move stop is .Some(msg) { fb_button(mut v, "stop", "Cancel task", t, .Ghost, move msg) }
+    }
+}
+
+/// An indeterminate request. The native spinner of a known system is not required to convey waiting.
+pub fn request_wait<Msg>(mut v: ui.View<Msg>, key: str, name: str, note: str, t: Theme, move stop: Msg) {
+    v.col(key, ui.Box { gap: 8.0, pad: ui.Insets.all(12.0), style: v.style(ui.Style { bg: .Some(color(t.raised)), radius: 8.0 }) }) { mut v =>
+        v.row("status", ui.Box { align: .Center, gap: 10.0 }) { mut v =>
+            v.rect("mark", ui.Box { w: .Fixed { pt: 12.0 }, h: .Fixed { pt: 12.0 }, style: v.style(ui.Style { radius: 6.0, bg: .Some(color(t.accent_soft)), border: .Some(color(t.accent)), border_w: 2.0 }) })
+            fb_title(mut v, "name", name, t)
+        }
+        fb_note(mut v, "explain", note, t)
+        fb_button(mut v, "stop", "Stop waiting", t, .Ghost, move stop)
+    }
+}
+
+/// An ordered multi-stage operation. The caller, not a timer, advances completed stages.
+pub fn task_steps<Msg>(mut v: ui.View<Msg>, key: str, stages: [str], finished: u64, t: Theme, move stop: Option<Msg>) {
+    v.col(key, ui.Box { gap: 4.0 }) { mut v =>
+        for i in 0..stages.len() {
+            let done = i < finished
+            let active = i == finished
+            let state = if done { "Done" } else if active { "In progress" } else { "Queued" }
+            v.row_ix(i, ui.Box { align: .Center, h: .Fixed { pt: 32.0 }, gap: 10.0 }) { mut v =>
+                v.rect("mark", ui.Box { w: .Fixed { pt: 8.0 }, h: .Fixed { pt: 8.0 }, style: v.style(ui.Style { radius: 4.0, bg: .Some(color(if done { t.success } else if active { t.accent } else { t.border })) }) })
+                text(mut v, "label", stages[i], t, Text { fill: true, strong: active })
+                text(mut v, "state", state, t, Text { ink: .Some(if done { t.success } else { t.muted }) })
+            }
+        }
+        if move stop is .Some(msg) { fb_button(mut v, "stop", "Cancel remaining", t, .Ghost, move msg) }
+    }
+}
+
+/// A task counter inside workspace chrome, with an optionally expanded queue.
+pub fn task_tray<Msg>(mut v: ui.View<Msg>, key: str, label: str, active: u64, queued: u64, expanded: bool, t: Theme, move toggle: Msg, body: (mut ui.View<Msg>) -> ()) {
+    v.col(key, ui.Box { gap: 8.0 }) { mut v =>
+        v.row("summary", ui.Box { align: .Center }) { mut v =>
+            text(mut v, "label", "$label: $active active, $queued queued", t, Text { fill: true, strong: true })
+            fb_button(mut v, "toggle", if expanded { "Hide tasks" } else { "Show tasks" }, t, .Ghost, move toggle)
+        }
+        if expanded {
+            divider(mut v, "edge", t, false)
+            body(mut v)
+        }
+    }
+}
+
+/// Copy for a workspace that has never contained an object.
+pub struct EmptyStartSpec {
+    pub title: str
+    pub detail: str = ""
+    pub create_label: str
+}
+
+/// First-use empty workspace. There is exactly one action that adds the missing content.
+pub fn empty_start<Msg>(mut v: ui.View<Msg>, key: str, spec: EmptyStartSpec, t: Theme, move create: Msg) {
+    v.col(key, ui.Box { align: .Center, gap: 12.0, pad: ui.Insets.xy(12.0, 26.0) }) { mut v =>
+        v.text("title", spec.title, v.style(ui.Style { color: .Some(color(t.text)), font: ui.Font { size_pt: 20.0, face: ui.FACE_SEMIBOLD } }))
+        if !spec.detail.is_empty() { fb_note(mut v, "explain", spec.detail, t) }
+        fb_button(mut v, "create", spec.create_label, t, .Primary, move create)
+    }
+}
+
+/// A zero-result filter state preserves the user's active query and exposes its removal.
+pub fn no_matches<Msg>(mut v: ui.View<Msg>, key: str, query: str, t: Theme, move clear: Msg) {
+    v.col(key, ui.Box { gap: 12.0 }) { mut v =>
+        fb_title(mut v, "title", "No matching results", t)
+        v.row("query", ui.Box { gap: 8.0, align: .Center }) { mut v =>
+            text(mut v, "query", query, t, Text { fill: true, muted: true })
+            fb_button(mut v, "clear", "Clear filter", t, .Secondary, move clear)
+        }
+    }
+}
+
+/// Failed refresh: keep the previous usable data in place while recovery is offered.
+pub fn refresh_recovery<Msg>(mut v: ui.View<Msg>, key: str, reason: str, retrying: bool, t: Theme, move retry: Msg, body: (mut ui.View<Msg>) -> ()) {
+    v.col(key, ui.Box { gap: 14.0 }) { mut v =>
+        v.col("failure", ui.Box { gap: 8.0, pad: ui.Insets.all(12.0), style: v.style(ui.Style { bg: .Some(color(t.raised)), radius: 8.0 }) }) { mut v =>
+            text(mut v, "title", "Refresh failed", t, Text { strong: true, ink: .Some(t.danger) })
+            fb_note(mut v, "reason", reason, t)
+            action(mut v, "retry", if retrying { "Retrying" } else { "Retry refresh" }, t, Action { disabled: retrying }, move retry)
+        }
+        body(mut v)
+    }
+}
+
+/// Offline access remains usable; the reconnect action does not block local interaction.
+pub fn connection_strip<Msg>(mut v: ui.View<Msg>, key: str, available: str, reconnecting: bool, t: Theme, move retry: Msg) {
+    v.col(key, ui.Box { gap: 6.0 }) { mut v =>
+        text(mut v, "offline", "Offline", t, Text { strong: true, ink: .Some(t.warning) })
+        fb_note(mut v, "available", available, t)
+        action(mut v, "connect", if reconnecting { "Connecting" } else { "Reconnect" }, t, Action { disabled: reconnecting, kind: .Ghost }, move retry)
+        divider(mut v, "separator", t, false)
+    }
+}
+
+/// A passive acknowledgement never interrupts the current work.
+pub fn acknowledgement<Msg>(mut v: ui.View<Msg>, key: str, message: str, t: Theme, move dismiss: Msg) {
+    v.row(key, ui.Box { align: .Center, gap: 10.0, pad: ui.Insets.all(12.0), style: v.style(ui.Style { bg: .Some(color(t.raised)), radius: 8.0 }) }) { mut v =>
+        text(mut v, "done", message, t, Text { fill: true, ink: .Some(t.success), strong: true })
+        fb_button(mut v, "dismiss", "Dismiss", t, .Ghost, move dismiss)
+    }
+}
+
+/// A reversible operation, with an explicit undo window controlled by the application.
+pub fn reversal_strip<Msg>(mut v: ui.View<Msg>, key: str, notice: str, can_undo: bool, t: Theme, move undo: Msg, move dismiss: Msg) {
+    v.col(key, ui.Box { gap: 8.0, pad: ui.Insets.all(12.0), style: v.style(ui.Style { bg: .Some(color(t.raised)), radius: 8.0 }) }) { mut v =>
+        fb_title(mut v, "notice", notice, t)
+        v.row("actions", ui.Box { gap: 8.0 }) { mut v =>
+            if can_undo { fb_button(mut v, "undo", "Undo", t, .Secondary, move undo) }
+            fb_button(mut v, "dismiss", "Dismiss", t, .Ghost, move dismiss)
+        }
+    }
+}
+
+/// Named description and action for a blocked workflow.
+pub struct RequiredActionSpec {
+    pub title: str
+    pub cause: str
+    pub resolve_label: str
+    pub pending: bool = false
+}
+
+/// A persistent blocker with a single recovery action.
+pub fn action_needed<Msg>(mut v: ui.View<Msg>, key: str, spec: RequiredActionSpec, t: Theme, move resolve: Msg) {
+    v.col(key, ui.Box { gap: 10.0 }) { mut v =>
+        text(mut v, "title", spec.title, t, Text { fill: true, strong: true, ink: .Some(t.warning) })
+        fb_note(mut v, "cause", spec.cause, t)
+        action(mut v, "resolve", spec.resolve_label, t, Action { kind: .Primary, disabled: spec.pending }, move resolve)
+    }
+}
+
+/// One historical notification, with stable identity provided by the client.
+pub struct EventNotice {
+    pub id: str
+    pub title: str
+    pub detail: str = ""
+    pub unread: bool = false
+}
+
+/// Event history; choose an entry to open its original context.
+pub fn event_history<Msg>(mut v: ui.View<Msg>, key: str, notices: [EventNotice], selected: str, t: Theme, send: (u64) -> Msg) {
+    v.col(key, ui.Box { gap: 4.0 }) { mut v =>
+        for i in 0..notices.len() {
+            let item = notices[i]
+            v.col(item.id, ui.Box { gap: 6.0 }) { mut v =>
+                let style = ui.Style { font: ui.Font { size_pt: 14.0 }, color: .Some(color(t.text)), bg: .Some(color(if item.id == selected { t.accent_soft } else { t.panel })), hover_bg: .Some(color(t.raised)), radius: 6.0, text_align: .Some(.Left), pad: ui.Insets.xy(10.0, 0.0), focus_for: v.scope_id().child("open") }
+                v.button_box("open", if item.unread { "Unread: ${item.title}" } else { item.title }, .Fill, .Fixed { pt: 40.0 }, v.style(style), send(i))
+                v.describe(ui.SELECTABLE | (if item.id == selected { ui.SELECTED } else { 0u8 }), item.title)
+                fb_note(mut v, "detail", item.detail, t)
+                if i + 1 < notices.len() { divider(mut v, "edge", t, false) }
+            }
+        }
+    }
+}
+
+/// A small reversible action can be confirmed in flow, without a modal.
+pub fn quick_decision<Msg>(mut v: ui.View<Msg>, key: str, title: str, action_label: str, t: Theme, move cancel: Msg, move proceed: Msg) {
+    v.col(key, ui.Box { gap: 10.0 }) { mut v =>
+        fb_title(mut v, "question", title, t)
+        v.row("actions", ui.Box { justify: .End, gap: 8.0 }) { mut v =>
+            fb_button(mut v, "cancel", "Cancel", t, .Ghost, move cancel)
+            fb_button(mut v, "proceed", action_label, t, .Primary, move proceed)
+        }
+    }
+}
+
+/// Review exact affected objects before an irreversible multi-object action.
+pub fn impact_review<Msg>(mut v: ui.View<Msg>, key: str, title: str, impact: str, affected: [str], label: str, t: Theme, move cancel: Msg, move proceed: Msg) {
+    v.col(key, ui.Box { gap: 14.0 }) { mut v =>
+        fb_title(mut v, "title", title, t)
+        fb_note(mut v, "impact", impact, t)
+        v.scroll("affected", ui.Box { h: .Fixed { pt: std.f32.max(28.0, std.f32.min(140.0, affected.len().to_f32() * 28.0)) }, gap: 4.0 }) { mut v =>
+            for i in 0..affected.len() { text(mut v, "$i", affected[i], t, Text { fill: true }) }
+        }
+        divider(mut v, "edge", t, false)
+        v.row("actions", ui.Box { justify: .End, gap: 8.0 }) { mut v =>
+            fb_button(mut v, "cancel", "Keep items", t, .Ghost, move cancel)
+            action(mut v, "proceed", label, t, Action { kind: .Danger, disabled: affected.len() == 0 }, move proceed)
+        }
+    }
+}
+
+/// Empty confirmation phrases are never valid; exact match is deliberate and case-sensitive.
+pub fn exact_approval(phrase: str, draft: str) -> bool { !phrase.is_empty() && phrase == draft }
+
+/// Consequence, expected phrase and observed input for an irreversible action.
+pub struct PhraseGateSpec {
+    pub title: str
+    pub consequence: str
+    pub phrase: str
+    pub draft: str
+    pub confirm_label: str
+}
+
+/// Irreversible reset: type a deliberate phrase and activate a separate action.
+pub fn phrase_gate<Msg>(mut v: ui.View<Msg>, key: str, spec: PhraseGateSpec, t: Theme, edit: (move str) -> Msg, move cancel: Msg, move proceed: Msg) {
+    v.col(key, ui.Box { gap: 12.0 }) { mut v =>
+        fb_title(mut v, "title", spec.title, t)
+        fb_note(mut v, "consequence", spec.consequence, t)
+        let prompt = "Type ${spec.phrase}"
+        text(mut v, "label", prompt, t, Text { strong: true })
+        let style = field_style(mut v, t, false)
+        v.field("phrase", prompt, spec.draft, ui.FieldSpec { w: .Fill, h: .Fixed { pt: 38.0 }, style }, edit)
+        v.row("actions", ui.Box { justify: .End, gap: 8.0 }) { mut v =>
+            fb_button(mut v, "cancel", "Cancel", t, .Ghost, move cancel)
+            action(mut v, "confirm", spec.confirm_label, t, Action { kind: .Danger, disabled: !exact_approval(spec.phrase, spec.draft) }, move proceed)
+        }
+    }
+}
+
+/// A conflict between a current version and an unsaved recoverable version.
+pub fn version_resolution<Msg>(mut v: ui.View<Msg>, key: str, current: str, recovered: str, t: Theme, move keep: Msg, move restore: Msg) {
+    v.col(key, ui.Box { gap: 12.0 }) { mut v =>
+        fb_title(mut v, "title", "Recover unsaved changes?", t)
+        text(mut v, "current", current, t, Text { fill: true })
+        fb_button(mut v, "keep", "Keep current", t, .Ghost, move keep)
+        divider(mut v, "versions", t, false)
+        text(mut v, "recovered", recovered, t, Text { fill: true })
+        fb_button(mut v, "restore", "Restore draft", t, .Primary, move restore)
+    }
+}
+
+/// Secondary explanation next to the preference it describes, only when requested.
+pub fn local_help<Msg>(mut v: ui.View<Msg>, key: str, title: str, explanation: str, shown: bool, t: Theme, move toggle: Msg) {
+    v.col(key, ui.Box { gap: 8.0 }) { mut v =>
+        v.row("setting", ui.Box { align: .Center, gap: 8.0 }) { mut v =>
+            text(mut v, "label", title, t, Text { fill: true, strong: true })
+            fb_button(mut v, "help", if shown { "Hide help" } else { "Help" }, t, .Ghost, move toggle)
+        }
+        if shown { fb_note(mut v, "answer", explanation, t) }
+    }
+}
+
+/// Diagnostic detail disclosure. The body is not mounted when closed.
+pub fn details_toggle<Msg>(mut v: ui.View<Msg>, key: str, label: str, expanded: bool, t: Theme, move toggle: Msg, body: (mut ui.View<Msg>) -> ()) {
+    v.col(key, ui.Box { gap: 10.0 }) { mut v =>
+        action(mut v, "toggle", if expanded { "Hide details" } else { label }, t, Action { kind: .Ghost, full: true }, move toggle)
+        if expanded {
+            v.col("details", ui.Box { gap: 6.0, pad: ui.Insets.all(12.0), style: v.style(ui.Style { bg: .Some(color(t.raised)), radius: 8.0 }) }) { mut v => body(mut v) }
+        }
+    }
+}
+
+/// A step has one short title and instruction; progress comes from the caller.
+pub struct GuidePage {
+    pub heading: str
+    pub instruction: str
+}
+
+/// Finite contextual walkthrough that never blocks exiting.
+pub fn walkthrough<Msg>(mut v: ui.View<Msg>, key: str, pages: [GuidePage], at: u64, t: Theme, move previous: Msg, move next: Msg, move exit: Msg) {
+    if at >= pages.len() { return }
+    v.col(key, ui.Box { gap: 12.0, pad: ui.Insets.all(12.0), style: v.style(ui.Style { bg: .Some(color(t.raised)), radius: 8.0 }) }) { mut v =>
+        v.row("position", ui.Box { align: .Center }) { mut v =>
+            text(mut v, "count", "${at + 1} of ${pages.len()}", t, Text { muted: true, fill: true })
+            fb_button(mut v, "exit", "Skip guide", t, .Ghost, move exit)
+        }
+        fb_title(mut v, "title", pages[at].heading, t)
+        fb_note(mut v, "instruction", pages[at].instruction, t)
+        v.row("navigation", ui.Box { justify: .End, gap: 8.0 }) { mut v =>
+            action(mut v, "back", "Back", t, Action { kind: .Ghost, disabled: at == 0 }, move previous)
+            fb_button(mut v, "next", if at + 1 == pages.len() { "Done" } else { "Next" }, t, .Primary, move next)
+        }
+    }
+}
+
+/// Keep the object visible beside an optional nonmodal inspector.
+pub fn context_inspector<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, name: str, expanded: bool, t: Theme, move toggle: Msg, content: (mut ui.View<Msg>) -> (), details: (mut ui.View<Msg>) -> ()) {
+    v.col(key, ui.Box { gap: 12.0 }) { mut v =>
+        v.row("toolbar", ui.Box { justify: .End }) { mut v =>
+            fb_button(mut v, "toggle", if expanded { "Hide inspector" } else { "Show inspector" }, t, .Secondary, move toggle)
+        }
+        let narrow = v.width() < 680.0
+        if narrow {
+            content(mut v)
+            if expanded {
+                divider(mut v, "edge", t, false)
+                fb_title(mut v, "title", name, t)
+                details(mut v)
+            }
+        } else {
+            v.row("workspace", ui.Box { gap: 14.0 }) { mut v =>
+                v.col("main", ui.Box { gap: 8.0 }) { mut v => content(mut v) }
+                if expanded {
+                    divider(mut v, "edge", t, true)
+                    v.col("inspector", ui.Box { w: .Fixed { pt: 240.0 }, gap: 8.0 }) { mut v =>
+                        fb_title(mut v, "title", name, t)
+                        details(mut v)
+                    }
+                }
+            }
+        }
+    }
+}
+
+test "task fraction reports unknown totals and does not invent completion" {
+    let unknown = TaskCount { name: "unknown", finished: 9, total: 0 }
+    let start = TaskCount { name: "new", finished: 0, total: 4 }
+    let partial = TaskCount { name: "partial", finished: 1, total: 4 }
+    let over = TaskCount { name: "overcount", finished: 7, total: 4 }
+    assert unknown.fraction().is_none()
+    assert start.fraction() == .Some(0.0)
+    assert partial.fraction() == .Some(0.25)
+    assert over.fraction() == .Some(1.0)
+}
+
+test "irreversible approval requires a deliberate exact nonempty phrase" {
+    assert !exact_approval("", "")
+    assert !exact_approval("RESET", "")
+    assert !exact_approval("RESET", "reset")
+    assert !exact_approval("RESET", " RESET")
+    assert exact_approval("RESET", "RESET")
+}

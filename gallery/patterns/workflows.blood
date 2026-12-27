@@ -1,0 +1,140 @@
+namespace studio
+
+priv fn flow_message(move message: bloodkit.FlowEvent) -> Msg {
+    match move message {
+        .Select { id } => .PatternChoose { value: id }
+        .Option { index } => .PatternSecondary { value: index }
+        .Mark { index } => .PatternToggle { index }
+        .Draft { value } => .PatternText { value: move value }
+        .Position { value } => .PatternProgress { value }
+        .Perform { label } => .PatternAction { label: move label }
+    }
+}
+
+priv fn pattern_workflows(s: Model, mut v: ui.View<Msg>, scene: str) {
+    let state = bloodkit.FlowView { selected: s.pattern_choice, option: s.pattern_secondary,
+        checked: s.pattern_flags, draft: s.pattern_text.clone(), fraction: s.pattern_progress,
+        receipt: s.pattern_last.clone() }
+    let (design, spec): (bloodkit.FlowDesign, bloodkit.FlowSpec) = match scene {
+        "pattern:flow-cutline" => (bloodkit.FlowDesign.Timeline, bloodkit.FlowSpec {
+            title: "Rough cut", primary: "Play selection", pause: "Pause",
+            items: [
+                bloodkit.FlowItem { id: 0, label: "Intro", summary: "0–6 sec", content: "Camera A, wide framing", fraction: 0.24 },
+                bloodkit.FlowItem { id: 1, label: "Demonstration", summary: "6–30 sec", content: "Screen recording", fraction: 0.8 },
+                bloodkit.FlowItem { id: 2, label: "Voice over", summary: "0–30 sec", content: "Recorded narration", fraction: 1.0 }
+            ]
+        })
+        "pattern:flow-asset-shelf" => (.AssetShelf, bloodkit.FlowSpec {
+            title: "Project media", primary: "Insert asset", empty_label: "Choose an asset", choices: ["Original", "Proxy"],
+            items: [
+                bloodkit.FlowItem { id: 0, label: "Walkthrough.mov", summary: "3840 × 2160", content: "H.264 video, 25 fps, 38 seconds" },
+                bloodkit.FlowItem { id: 1, label: "Narrator.wav", summary: "48 kHz stereo", content: "PCM audio, 42 seconds" },
+                bloodkit.FlowItem { id: 2, label: "Cover.png", summary: "1600 × 900", content: "Still image, RGB" }
+            ]
+        })
+        "pattern:flow-paired-preview" => (.Comparison, bloodkit.FlowSpec {
+            title: "Delivery comparison", primary: "Play linked", pause: "Pause linked",
+            items: [
+                bloodkit.FlowItem { id: 0, label: "Master", summary: "4K", content: "H.264, 42 MB" },
+                bloodkit.FlowItem { id: 1, label: "Delivery", summary: "1080p", content: "H.265, 10 MB" }
+            ]
+        })
+        "pattern:flow-active-queue" => (.Queue, bloodkit.FlowSpec {
+            title: "Conversion queue", primary: "Pause queue", pause: "Resume queue",
+            items: [
+                bloodkit.FlowItem { id: 0, label: "Episode 3", summary: "Encoding", content: "Saving to a separate output", fraction: 0.54 },
+                bloodkit.FlowItem { id: 1, label: "Episode 4", summary: "Pending", content: "Waiting for available worker" },
+                bloodkit.FlowItem { id: 2, label: "Episode 2", summary: "Complete", content: "Output ready", fraction: 1.0 }
+            ]
+        })
+        "pattern:flow-batch-plan" => (.BatchSelection, bloodkit.FlowSpec {
+            title: "Prepare batch", primary: "Start selected jobs", choices: ["Video 1080p", "Audio only"],
+            items: [
+                bloodkit.FlowItem { id: 0, label: "Workshop A", summary: "28 MB" },
+                bloodkit.FlowItem { id: 1, label: "Workshop B", summary: "46 MB" },
+                bloodkit.FlowItem { id: 2, label: "Workshop C", summary: "31 MB" }
+            ]
+        })
+        "pattern:flow-batch-status" => (.BatchStatus, bloodkit.FlowSpec {
+            title: "Batch status", primary: "Pause remaining jobs", pause: "Resume jobs",
+            items: [
+                bloodkit.FlowItem { id: 0, label: "Finished", summary: "2", content: "Two verified outputs are ready." },
+                bloodkit.FlowItem { id: 1, label: "Active", summary: "1", content: "One job is encoding." },
+                bloodkit.FlowItem { id: 2, label: "Waiting", summary: "3", content: "Three jobs are queued." }
+            ]
+        })
+        "pattern:flow-chat" => (.Dialogue, bloodkit.FlowSpec {
+            title: "Assistant", primary: "Send", input_label: "Message",
+            items: [
+                bloodkit.FlowItem { id: 0, label: "You", content: "Summarize the workshop without including personal details." },
+                bloodkit.FlowItem { id: 1, label: "Assistant", content: "I can draft an outline using the supplied notes, then let you review it." }
+            ]
+        })
+        "pattern:flow-task-review" => (.TaskReview, bloodkit.FlowSpec {
+            title: "Delegation review", primary: "Confirm decision", choices: ["Approve", "Revise", "Decline"],
+            items: [
+                bloodkit.FlowItem { id: 0, label: "Gather context", summary: "Done", content: "Read the selected project notes." },
+                bloodkit.FlowItem { id: 1, label: "Draft outline", summary: "Review", content: "Organize key ideas as a short summary." },
+                bloodkit.FlowItem { id: 2, label: "Save document", summary: "Pending", content: "Wait for approval before saving." }
+            ]
+        })
+        "pattern:flow-brief" => (.Brief, bloodkit.FlowSpec {
+            title: "Prepare instruction", input_label: "Describe the goal", primary: "Use brief", choices: ["Plan only", "Draft for review"],
+            items: [
+                bloodkit.FlowItem { id: 0, label: "Requirements", summary: "Document" },
+                bloodkit.FlowItem { id: 1, label: "Workshop notes", summary: "Document" },
+                bloodkit.FlowItem { id: 2, label: "Example screenshots", summary: "Images" }
+            ]
+        })
+        "pattern:flow-terminal" => (.Terminal, bloodkit.FlowSpec {
+            title: "Run history", primary: "Request command", input_label: "Command",
+            items: [
+                bloodkit.FlowItem { id: 0, label: "git diff --stat", summary: "Exit 0", content: "3 files changed\n18 insertions(+)" },
+                bloodkit.FlowItem { id: 1, label: "cargo check", summary: "Exit 0", content: "Checking example\nFinished dev profile" },
+                bloodkit.FlowItem { id: 2, label: "ffprobe clip.mov", summary: "Exit 0", content: "Video: h264\n1280x720" }
+            ]
+        })
+        "pattern:flow-log-stream" => (.LogStream, bloodkit.FlowSpec {
+            title: "Worker events", primary: "Pause display", pause: "Resume display", choices: ["All events", "Issues"],
+            items: [
+                bloodkit.FlowItem { id: 0, label: "Queue ready", summary: "INFO", content: "Started worker pool with two slots." },
+                bloodkit.FlowItem { id: 1, label: "Read failed", summary: "ERROR", content: "Permission denied: /sample/input.mov", issue: true },
+                bloodkit.FlowItem { id: 2, label: "Retry pending", summary: "INFO", content: "Awaiting operator decision." }
+            ]
+        })
+        "pattern:flow-change-review" => (.ChangeReview, bloodkit.FlowSpec {
+            title: "Review patch", primary: "Accept selected changes",
+            items: [
+                bloodkit.FlowItem { id: 0, label: "settings.toml", summary: "1 changed line", content: "- scale = 2\n+ scale = 1" },
+                bloodkit.FlowItem { id: 1, label: "manual.md", summary: "1 changed line", content: "- Replace original\n+ Preserve original" }
+            ]
+        })
+        "pattern:flow-import-verify" => (.ImportList, bloodkit.FlowSpec {
+            title: "Review files", primary: "Import selected",
+            items: [
+                bloodkit.FlowItem { id: 0, label: "slides.pdf", summary: "2.4 MB" },
+                bloodkit.FlowItem { id: 1, label: "outline.md", summary: "12 KB" },
+                bloodkit.FlowItem { id: 2, label: "legacy.zip", summary: "Unsupported type", blocked: true }
+            ]
+        })
+        "pattern:flow-export-form" => (.ExportForm, bloodkit.FlowSpec {
+            title: "Export report", primary: "Export", input_label: "Destination", choices: ["Keep both", "Replace"],
+            items: [
+                bloodkit.FlowItem { id: 0, label: "PDF", summary: "Fixed layout", content: "Readable without an editor" },
+                bloodkit.FlowItem { id: 1, label: "Markdown", summary: "Plain text", content: "Suitable for version control" }
+            ]
+        })
+        "pattern:flow-outline" => (.OutlineEditor, bloodkit.FlowSpec {
+            title: "Document outline", primary: "Save section", input_label: "Replacement",
+            items: [
+                bloodkit.FlowItem { id: 0, label: "Overview", summary: "Introduction", content: "Prepare and verify media outputs." },
+                bloodkit.FlowItem { id: 1, label: "Workflow", summary: "Instructions", content: "Select sources and choose an output format." },
+                bloodkit.FlowItem { id: 2, label: "Delivery", summary: "Checklist", content: "Verify the final output and preserve original files." }
+            ]
+        })
+        _ => return
+    }
+    v.col("workflow-stage", ui.Box {}) { mut v =>
+        bloodkit.workflow(mut v, "professional-flow", design, spec, state, s.theme, flow_message)
+    }
+}

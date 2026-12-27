@@ -1,0 +1,395 @@
+namespace bloodkit
+
+/// Distinct workstation layouts. The application owns all media, jobs, messages and documents.
+@derive(Copy, Eq)
+pub enum FlowDesign {
+    Timeline, AssetShelf, Comparison,
+    Queue, BatchSelection, BatchStatus,
+    Dialogue, TaskReview, Brief,
+    Terminal, LogStream, ChangeReview,
+    ImportList, ExportForm, OutlineEditor
+}
+
+/// One application-supplied item; IDs remain stable even when collections are reordered.
+pub struct FlowItem {
+    pub id: u64
+    pub label: str
+    pub summary: str = ""
+    pub content: str = ""
+    pub fraction: f32 = 0.0
+    pub blocked: bool = false
+    pub issue: bool = false
+}
+
+/// Labels and choices are supplied by the application, not by the kit.
+pub struct FlowSpec {
+    pub title: str
+    pub items: Vec<FlowItem>
+    pub choices: Vec<str> = []
+    pub primary: str = ""
+    pub pause: str = ""
+    pub input_label: str = ""
+    pub empty_label: str = ""
+}
+
+/// This deliberately contains no renderer-owned business state.
+/// Flags 0–30 are the host's checklist positions; 31 is its playback/queue transport state.
+pub struct FlowView {
+    pub selected: u64 = 0
+    pub option: u64 = 0
+    pub checked: [bool; 32] = [false; 32]
+    pub draft: str = ""
+    pub fraction: f32 = 0.0
+    pub receipt: str = ""
+}
+
+/// Requests only: effects, persistence, model invocation or command execution are owned by the host.
+pub enum FlowEvent {
+    Select { id: u64 }
+    Option { index: u64 }
+    Mark { index: u64 }
+    Draft { value: str }
+    Position { value: f32 }
+    Perform { label: str }
+}
+
+priv fn flow_body<Msg>(mut v: ui.View<Msg>, key: str, value: str, t: Theme, mono: bool) -> () from {} {
+    if !value.is_empty() { text(mut v, key, value, t, Text { fill: true, mono }) }
+}
+
+priv fn flow_meta<Msg>(mut v: ui.View<Msg>, key: str, value: str, t: Theme) {
+    if !value.is_empty() { text(mut v, key, value, t, Text { muted: true, fill: true, size: 13.0 }) }
+}
+
+priv fn flow_choose<Msg>(mut v: ui.View<Msg>, item: FlowItem, selected: u64, t: Theme, emit: (move FlowEvent) -> Msg from {}) -> () from {} {
+    action(mut v, "item-${item.id}", item.label, t, Action { kind: .Ghost, selected: item.id == selected, disabled: item.blocked, full: true }, emit(.Select { id: item.id }))
+}
+
+priv fn flow_options<Msg>(mut v: ui.View<Msg>, labels: [str], selected: u64, t: Theme, emit: (move FlowEvent) -> Msg from {}) -> () from {} {
+    if labels.len() > 0 {
+        v.col("options", ui.Box { gap: 4.0 }) { mut v =>
+            for i in 0..labels.len() {
+                action(mut v, "option-$i", labels[i], t, Action { selected: i == selected, full: true }, emit(.Option { index: i }))
+            }
+        }
+    }
+}
+
+priv fn flow_primary<Msg>(mut v: ui.View<Msg>, label: str, detail: str, unavailable: bool, t: Theme, emit: (move FlowEvent) -> Msg from {}) -> () from {} {
+    if !label.is_empty() {
+        let result = if detail.is_empty() { label.clone() } else { "$label: $detail" }
+        action(mut v, "confirm", label, t, Action { kind: .Primary, disabled: unavailable, full: true }, emit(.Perform { label: move result }))
+    }
+}
+
+priv fn flow_transport<Msg>(mut v: ui.View<Msg>, spec: FlowSpec, state: FlowView, t: Theme, emit: (move FlowEvent) -> Msg from {}) -> () from {} {
+    action(mut v, "transport", if state.checked[31] { spec.pause } else { spec.primary }, t, Action { kind: .Primary }, emit(.Mark { index: 31 }))
+}
+
+priv fn flow_edit<Msg>(mut v: ui.View<Msg>, spec: FlowSpec, state: FlowView, t: Theme, emit: (move FlowEvent) -> Msg from {}) -> () from {} {
+    v.col("draft", ui.Box { gap: 6.0 }) { mut v =>
+        text(mut v, "label", spec.input_label, t, Text { strong: true })
+        let style = field_style(mut v, t, false)
+        v.field("edit", spec.input_label, state.draft, ui.FieldSpec { style, h: .Fixed { pt: 40.0 } }) { move value => emit(.Draft { value: move value }) }
+    }
+}
+
+priv fn flow_selected<Msg>(mut v: ui.View<Msg>, spec: FlowSpec, state: FlowView, t: Theme, mono: bool) -> () from {} {
+    let found = false
+    for item in spec.items {
+        if item.id == state.selected {
+            found = true
+            heading(mut v, "selected-name", item.label, t, 19.0)
+            flow_meta(mut v, "selected-summary", item.summary, t)
+            flow_body(mut v, "selected-content", item.content, t, mono)
+        }
+    }
+    if !found { flow_meta(mut v, "empty", spec.empty_label, t) }
+}
+
+priv fn flow_position<Msg>(mut v: ui.View<Msg>, state: FlowView, t: Theme, emit: (move FlowEvent) -> Msg from {}) -> () from {} {
+    let f = if state.fraction.is_finite() { std.f32.clamp(state.fraction, 0.0, 1.0) } else { 0.0 }
+    let track = std.f32.max(36.0, std.f32.min(v.width() - 30.0, 680.0))
+    v.col("seek", ui.Box { gap: 8.0 }) { mut v =>
+        v.stack("scrub", ui.Box { w: .Fixed { pt: track }, h: .Fixed { pt: 24.0 } }) { mut v =>
+            let owner = v.scope_id().child("control")
+            let style = v.style(ui.Style { color: .Some(ui.Color.clear()), bg: .Some(ui.Color.clear()), focus_for: owner, radius: 5.0 })
+            v.button_box("control", "Seek position", .Fill, .Fill, style, emit(.Position { value: std.f32.min(1.0, f + 0.1) }))
+            v.describe(0, "${(f * 100.0).round().to_u64()}%")
+            v.on_drag { ev =>
+                if ev.kind == .Cancel || ev.rect.w <= 0.0 { .None }
+                else { .Some(emit(.Position { value: std.f32.clamp((ev.x - ev.rect.x) / ev.rect.w, 0.0, 1.0) })) }
+            }
+            v.on_key(.Left, ui.Mods {}, emit(.Position { value: std.f32.max(0.0, f - 0.02) }))
+            v.on_key(.Right, ui.Mods {}, emit(.Position { value: std.f32.min(1.0, f + 0.02) }))
+            v.on_key(.Home, ui.Mods {}, emit(.Position { value: 0.0 }))
+            v.on_key(.End, ui.Mods {}, emit(.Position { value: 1.0 }))
+            v.row("visual", ui.Box { h: .Fill, align: .Center }) { mut v =>
+                v.decorative()
+                progress(mut v, "position", f, t, track)
+            }
+        }
+        v.row("position-controls", ui.Box { gap: 8.0, align: .Center }) { mut v =>
+            action(mut v, "previous", "−10%", t, Action { disabled: f <= 0.0 }, emit(.Position { value: std.f32.max(0.0, f - 0.1) }))
+            text(mut v, "percentage", "${(f * 100.0).round().to_u64()}%", t, Text { strong: true })
+            action(mut v, "next", "+10%", t, Action { disabled: f >= 1.0 }, emit(.Position { value: std.f32.min(1.0, f + 0.1) }))
+        }
+    }
+}
+
+priv fn flow_mark<Msg>(mut v: ui.View<Msg>, item: FlowItem, index: u64, is_checked: bool, t: Theme, emit: (move FlowEvent) -> Msg from {}) -> () from {} {
+    v.row("mark-${item.id}", ui.Box { gap: 10.0, align: .Center }) { mut v =>
+        let label = if item.blocked { "Unavailable" } else if is_checked { "Selected" } else { "Select" }
+        action(mut v, "mark", item.label, t, Action { selected: is_checked, disabled: item.blocked, height: 32.0, full: true }, emit(.Mark { index }))
+        v.col("identity", ui.Box { w: .Fixed { pt: 120.0 }, gap: 3.0 }) { mut v =>
+            text(mut v, "state", label, t, Text { muted: true, size: 13.0 })
+            flow_meta(mut v, "metadata", item.summary, t)
+        }
+    }
+}
+
+priv fn flow_count(spec: FlowSpec, state: FlowView) -> u64 {
+    let n = 0u64
+    for i in 0..spec.items.len() {
+        if i < 31 && state.checked[i] && !spec.items[i].blocked { n += 1 }
+    }
+    n
+}
+
+priv fn flow_checklist<Msg>(mut v: ui.View<Msg>, spec: FlowSpec, state: FlowView, t: Theme, emit: (move FlowEvent) -> Msg from {}) -> () from {} {
+    v.col("selection", ui.Box { gap: 10.0 }) { mut v =>
+        for i in 0..spec.items.len() {
+            if i < 31 { flow_mark(mut v, spec.items[i], i, state.checked[i], t, emit) }
+        }
+    }
+}
+
+priv fn flow_player<Msg>(mut v: ui.View<Msg>, spec: FlowSpec, state: FlowView, t: Theme, emit: (move FlowEvent) -> Msg from {}) -> () from {} {
+    flow_selected(mut v, spec, state, t, false)
+    v.col("tracks", ui.Box { pad: ui.Insets.all(14.0), gap: 8.0, style: v.style(ui.Style { bg: .Some(color(t.panel)), radius: 10.0 }) }) { mut v =>
+        let scale = std.f32.max(36.0, std.f32.min(v.width() * 0.35, 210.0))
+        for item in spec.items {
+            v.row("track-${item.id}", ui.Box { gap: 10.0, align: .Center }) { mut v =>
+                progress(mut v, "duration", item.fraction, t, scale)
+                flow_choose(mut v, item, state.selected, t, emit)
+            }
+        }
+    }
+    flow_position(mut v, state, t, emit)
+    flow_transport(mut v, spec, state, t, emit)
+}
+
+priv fn flow_shelf<Msg>(mut v: ui.View<Msg>, spec: FlowSpec, state: FlowView, t: Theme, emit: (move FlowEvent) -> Msg from {}) -> () from {} {
+    if v.width() >= 540.0 {
+        v.row("workspace", ui.Box { gap: 22.0 }) { mut v =>
+            v.col("assets", ui.Box { w: .Fixed { pt: 190.0 }, gap: 5.0 }) { mut v =>
+                for item in spec.items { flow_choose(mut v, item, state.selected, t, emit) }
+            }
+            v.col("properties", ui.Box { w: .Fill, gap: 10.0 }) { mut v =>
+                flow_selected(mut v, spec, state, t, false)
+                flow_options(mut v, spec.choices.view_of(), state.option, t, emit)
+            }
+        }
+    } else {
+        for item in spec.items { flow_choose(mut v, item, state.selected, t, emit) }
+        divider(mut v, "rule", t, false)
+        flow_selected(mut v, spec, state, t, false)
+        flow_options(mut v, spec.choices.view_of(), state.option, t, emit)
+    }
+    flow_primary(mut v, spec.primary, "", spec.items.len() == 0, t, emit)
+}
+
+priv fn flow_compare<Msg>(mut v: ui.View<Msg>, spec: FlowSpec, state: FlowView, t: Theme, emit: (move FlowEvent) -> Msg from {}) -> () from {} {
+    v.row("paired", ui.Box { gap: 12.0 }) { mut v =>
+        for item in spec.items {
+            v.col("candidate-${item.id}", ui.Box { w: .Fill, pad: ui.Insets.all(12.0), gap: 12.0, style: v.style(ui.Style { bg: .Some(color(t.panel)), radius: 10.0 }) }) { mut v =>
+                flow_choose(mut v, item, state.selected, t, emit)
+                heading(mut v, "resolution", item.summary, t, 17.0)
+                flow_body(mut v, "metadata", item.content, t, false)
+            }
+        }
+    }
+    flow_position(mut v, state, t, emit)
+    flow_transport(mut v, spec, state, t, emit)
+}
+
+priv fn flow_queue<Msg>(mut v: ui.View<Msg>, spec: FlowSpec, state: FlowView, t: Theme, emit: (move FlowEvent) -> Msg from {}) -> () from {} {
+    let w = std.f32.max(50.0, std.f32.min(v.width() * 0.3, 220.0))
+    for item in spec.items {
+        v.col("job-${item.id}", ui.Box { gap: 7.0 }) { mut v =>
+            v.row("job-summary", ui.Box { gap: 12.0, align: .Center }) { mut v =>
+                flow_choose(mut v, item, state.selected, t, emit)
+                progress(mut v, "completion", item.fraction, t, w)
+            }
+            flow_meta(mut v, "status", item.summary, t)
+            if item.id == state.selected { flow_body(mut v, "details", item.content, t, false) }
+            divider(mut v, "rule", t, false)
+        }
+    }
+    flow_transport(mut v, spec, state, t, emit)
+}
+
+priv fn flow_batch<Msg>(mut v: ui.View<Msg>, spec: FlowSpec, state: FlowView, t: Theme, emit: (move FlowEvent) -> Msg from {}) -> () from {} {
+    flow_checklist(mut v, spec, state, t, emit)
+    divider(mut v, "rule", t, false)
+    flow_options(mut v, spec.choices.view_of(), state.option, t, emit)
+    let n = flow_count(spec, state)
+    flow_meta(mut v, "count", "$n selected", t)
+    flow_primary(mut v, spec.primary, "$n items", n == 0, t, emit)
+}
+
+priv fn flow_status<Msg>(mut v: ui.View<Msg>, spec: FlowSpec, state: FlowView, t: Theme, emit: (move FlowEvent) -> Msg from {}) -> () from {} {
+    let n = if state.fraction.is_finite() { std.f32.clamp(state.fraction, 0.0, 1.0) } else { 0.0 }
+    text(mut v, "overall", "${(n * 100.0).round().to_u64()}%", t, Text { strong: true, size: 44.0 })
+    progress(mut v, "overall-bar", n, t, std.f32.max(24.0, std.f32.min(v.width() - 20.0, 660.0)))
+    v.col("groups", ui.Box { gap: 6.0 }) { mut v =>
+        for item in spec.items {
+            v.row("group-${item.id}", ui.Box { gap: 10.0, align: .Center }) { mut v =>
+                flow_choose(mut v, item, state.selected, t, emit)
+                text(mut v, "total", item.summary, t, Text { strong: true })
+            }
+        }
+    }
+    flow_selected(mut v, spec, state, t, false)
+    flow_transport(mut v, spec, state, t, emit)
+}
+
+priv fn flow_dialogue<Msg>(mut v: ui.View<Msg>, spec: FlowSpec, state: FlowView, t: Theme, emit: (move FlowEvent) -> Msg from {}) -> () from {} {
+    for item in spec.items {
+        v.col("message-${item.id}", ui.Box { gap: 6.0, pad: ui.Insets { top: 6.0, bottom: 8.0 } }) { mut v =>
+            text(mut v, "speaker", item.label, t, Text { strong: true, size: 13.0 })
+            flow_body(mut v, "message", item.content, t, false)
+        }
+    }
+    if !state.receipt.is_empty() { flow_meta(mut v, "sent", state.receipt, t) }
+    divider(mut v, "composer-boundary", t, false)
+    flow_edit(mut v, spec, state, t, emit)
+    flow_primary(mut v, spec.primary, state.draft, state.draft.is_empty(), t, emit)
+}
+
+priv fn flow_review<Msg>(mut v: ui.View<Msg>, spec: FlowSpec, state: FlowView, t: Theme, emit: (move FlowEvent) -> Msg from {}) -> () from {} {
+    for item in spec.items {
+        v.col("step-${item.id}", ui.Box { gap: 6.0 }) { mut v =>
+            v.row("step-heading", ui.Box { gap: 10.0, align: .Center }) { mut v =>
+                flow_choose(mut v, item, state.selected, t, emit)
+                text(mut v, "status", item.summary, t, Text { muted: true })
+            }
+            if item.id == state.selected { flow_body(mut v, "evidence", item.content, t, false) }
+        }
+    }
+    divider(mut v, "decision", t, false)
+    flow_options(mut v, spec.choices.view_of(), state.option, t, emit)
+    let choice = if state.option < spec.choices.len() { spec.choices[state.option] } else { "" }
+    flow_primary(mut v, spec.primary, choice, choice.is_empty(), t, emit)
+}
+
+priv fn flow_brief<Msg>(mut v: ui.View<Msg>, spec: FlowSpec, state: FlowView, t: Theme, emit: (move FlowEvent) -> Msg from {}) -> () from {} {
+    flow_edit(mut v, spec, state, t, emit)
+    flow_checklist(mut v, spec, state, t, emit)
+    flow_options(mut v, spec.choices.view_of(), state.option, t, emit)
+    flow_primary(mut v, spec.primary, state.draft, state.draft.is_empty(), t, emit)
+}
+
+priv fn flow_terminal<Msg>(mut v: ui.View<Msg>, spec: FlowSpec, state: FlowView, t: Theme, emit: (move FlowEvent) -> Msg from {}) -> () from {} {
+    for item in spec.items { flow_choose(mut v, item, state.selected, t, emit) }
+    v.col("terminal-output", ui.Box { pad: ui.Insets.all(14.0), gap: 10.0, style: v.style(ui.Style { bg: .Some(color(t.panel)), radius: 10.0 }) }) { mut v =>
+        flow_selected(mut v, spec, state, t, true)
+    }
+    flow_edit(mut v, spec, state, t, emit)
+    flow_primary(mut v, spec.primary, state.draft, state.draft.is_empty(), t, emit)
+}
+
+priv fn flow_logs<Msg>(mut v: ui.View<Msg>, spec: FlowSpec, state: FlowView, t: Theme, emit: (move FlowEvent) -> Msg from {}) -> () from {} {
+    flow_options(mut v, spec.choices.view_of(), state.option, t, emit)
+    v.col("events", ui.Box { gap: 6.0, pad: ui.Insets.all(12.0), style: v.style(ui.Style { bg: .Some(color(t.panel)), radius: 10.0 }) }) { mut v =>
+        for item in spec.items {
+            if state.option == 0 || item.issue {
+                v.row("log-${item.id}", ui.Box { gap: 12.0, align: .Center }) { mut v =>
+                    text(mut v, "severity", item.summary, t, Text { mono: true, ink: .Some(if item.issue { t.danger } else { t.muted }) })
+                    flow_choose(mut v, item, state.selected, t, emit)
+                }
+                if item.id == state.selected { text(mut v, "expanded-${item.id}", item.content, t, Text { mono: true, fill: true }) }
+            }
+        }
+    }
+    flow_transport(mut v, spec, state, t, emit)
+}
+
+priv fn flow_changes<Msg>(mut v: ui.View<Msg>, spec: FlowSpec, state: FlowView, t: Theme, emit: (move FlowEvent) -> Msg from {}) -> () from {} {
+    for i in 0..spec.items.len() {
+        if i < 31 {
+            let item = spec.items[i]
+            flow_mark(mut v, item, i, state.checked[i], t, emit)
+            v.col("patch-${item.id}", ui.Box { pad: ui.Insets.all(12.0), style: v.style(ui.Style { bg: .Some(color(t.panel)), radius: 10.0 }) }) { mut v =>
+                flow_body(mut v, "patch", item.content, t, true)
+            }
+        }
+    }
+    let n = flow_count(spec, state)
+    flow_primary(mut v, spec.primary, "$n changes", n == 0, t, emit)
+}
+
+priv fn flow_import<Msg>(mut v: ui.View<Msg>, spec: FlowSpec, state: FlowView, t: Theme, emit: (move FlowEvent) -> Msg from {}) -> () from {} {
+    flow_checklist(mut v, spec, state, t, emit)
+    let n = flow_count(spec, state)
+    divider(mut v, "total-rule", t, false)
+    v.row("total", ui.Box { gap: 12.0, align: .Center }) { mut v =>
+        text(mut v, "selected", "$n ready", t, Text { strong: true, fill: true })
+        flow_primary(mut v, spec.primary, "$n files", n == 0, t, emit)
+    }
+}
+
+priv fn flow_export<Msg>(mut v: ui.View<Msg>, spec: FlowSpec, state: FlowView, t: Theme, emit: (move FlowEvent) -> Msg from {}) -> () from {} {
+    v.col("formats", ui.Box { gap: 5.0 }) { mut v =>
+        for item in spec.items { flow_choose(mut v, item, state.selected, t, emit) }
+    }
+    flow_selected(mut v, spec, state, t, false)
+    flow_edit(mut v, spec, state, t, emit)
+    flow_options(mut v, spec.choices.view_of(), state.option, t, emit)
+    flow_primary(mut v, spec.primary, state.draft, state.draft.is_empty(), t, emit)
+}
+
+priv fn flow_outline<Msg>(mut v: ui.View<Msg>, spec: FlowSpec, state: FlowView, t: Theme, emit: (move FlowEvent) -> Msg from {}) -> () from {} {
+    if v.width() > 530.0 {
+        v.row("editor", ui.Box { gap: 24.0 }) { mut v =>
+            v.col("outline", ui.Box { w: .Fixed { pt: 170.0 }, gap: 6.0 }) { mut v =>
+                for item in spec.items { flow_choose(mut v, item, state.selected, t, emit) }
+            }
+            v.col("page", ui.Box { w: .Fill, gap: 14.0 }) { mut v =>
+                flow_selected(mut v, spec, state, t, false)
+                flow_edit(mut v, spec, state, t, emit)
+            }
+        }
+    } else {
+        for item in spec.items { flow_choose(mut v, item, state.selected, t, emit) }
+        flow_selected(mut v, spec, state, t, false)
+        flow_edit(mut v, spec, state, t, emit)
+    }
+    flow_primary(mut v, spec.primary, state.draft, state.draft.is_empty(), t, emit)
+}
+
+/// A controlled workstation, composed from native actions and semantic content. At compact widths
+/// inspectors and outlines become stacked layouts; the model and message contract remains unchanged.
+pub fn workflow<Msg>(mut v: ui.View<Msg>, key: str, design: FlowDesign, spec: FlowSpec, state: FlowView, t: Theme, emit: (move FlowEvent) -> Msg from {}) -> () from {} {
+    v.col(key, ui.Box { gap: 14.0 }) { mut v =>
+        heading(mut v, "title", spec.title, t, 23.0)
+        match design {
+            .Timeline => flow_player(mut v, spec, state, t, emit)
+            .AssetShelf => flow_shelf(mut v, spec, state, t, emit)
+            .Comparison => flow_compare(mut v, spec, state, t, emit)
+            .Queue => flow_queue(mut v, spec, state, t, emit)
+            .BatchSelection => flow_batch(mut v, spec, state, t, emit)
+            .BatchStatus => flow_status(mut v, spec, state, t, emit)
+            .Dialogue => flow_dialogue(mut v, spec, state, t, emit)
+            .TaskReview => flow_review(mut v, spec, state, t, emit)
+            .Brief => flow_brief(mut v, spec, state, t, emit)
+            .Terminal => flow_terminal(mut v, spec, state, t, emit)
+            .LogStream => flow_logs(mut v, spec, state, t, emit)
+            .ChangeReview => flow_changes(mut v, spec, state, t, emit)
+            .ImportList => flow_import(mut v, spec, state, t, emit)
+            .ExportForm => flow_export(mut v, spec, state, t, emit)
+            .OutlineEditor => flow_outline(mut v, spec, state, t, emit)
+        }
+        if design != .Dialogue { flow_meta(mut v, "receipt", state.receipt, t) }
+    }
+}

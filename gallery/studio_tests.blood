@@ -1,0 +1,36 @@
+namespace studio
+
+test "scene catalog has named, unique and inspectable alternatives" {
+    let unique = Set.new<str>()
+    for i in 0..SLUGS.len() {
+        assert unique.insert(SLUGS[i].clone())
+        assert !TITLES[i].is_empty() && !FAMILIES[i].is_empty() && !USES[i].is_empty()
+    }
+    assert SLUGS.len() >= 75
+}
+
+test "opening a design resets local work but keeps the appearance" {
+    let m = Model { theme: bloodkit.theme(true), scene: SLUGS[0].clone() }
+    let cmds = ui.Cmds.new<Msg>()
+    on(mut m, .PatternChoose(2), mut cmds)
+    on(mut m, .PatternToggle(0), mut cmds)
+    on(mut m, .PatternText("query"), mut cmds)
+    on(mut m, .Open { id: SLUGS[1].clone() }, mut cmds)
+    assert m.theme.dark && m.scene == SLUGS[1] && m.pattern_choice == 0
+    assert !m.pattern_flags[0] && m.pattern_text.is_empty()
+}
+
+test "every design builds a native semantic layout at regular and narrow widths" {
+    for name in SLUGS {
+        for width in [1200.0f32, 640.0f32] {
+            let model = Model { theme: bloodkit.theme(width < 700.0), scene: name.clone() }
+            fresh(mut model)
+            let scene = ui.Scene.open<Msg>(1200, width, 800.0)
+            let shell = ui.FakeShell {}
+            scene.prefer(.Instant)
+            let _ = scene.step_outline(model, mut shell, ui.OutlineText {})
+            assert scene.node_count() > 5
+            assert scene.a11y_count() > 0
+        }
+    }
+}

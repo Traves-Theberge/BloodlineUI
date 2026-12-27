@@ -1,0 +1,122 @@
+[
+  {
+    "family": "Workflow / Media and timeline",
+    "slug": "pattern:flow-cutline",
+    "title": "Clip sequence",
+    "use": "when you need to seek through a sequence and inspect the active track",
+    "api": "bloodkit.workflow · FlowDesign.Timeline",
+    "example": "gallery/patterns/workflows.blood"
+  },
+  {
+    "family": "Workflow / Media and timeline",
+    "slug": "pattern:flow-asset-shelf",
+    "title": "Asset shelf",
+    "use": "when you need to choose media and see its contextual metadata",
+    "api": "bloodkit.workflow · FlowDesign.AssetShelf",
+    "example": "gallery/patterns/workflows.blood"
+  },
+  {
+    "family": "Workflow / Media and timeline",
+    "slug": "pattern:flow-paired-preview",
+    "title": "Paired comparison",
+    "use": "when you need to compare source and delivery with linked transport",
+    "api": "bloodkit.workflow · FlowDesign.Comparison",
+    "example": "gallery/patterns/workflows.blood"
+  },
+  {
+    "family": "Workflow / Queue and batch",
+    "slug": "pattern:flow-active-queue",
+    "title": "Queue monitor",
+    "use": "when you need to inspect job progress and control queue transport",
+    "api": "bloodkit.workflow · FlowDesign.Queue",
+    "example": "gallery/patterns/workflows.blood"
+  },
+  {
+    "family": "Workflow / Queue and batch",
+    "slug": "pattern:flow-batch-plan",
+    "title": "Batch planning",
+    "use": "when you need to choose a subset and an output profile before starting",
+    "api": "bloodkit.workflow · FlowDesign.BatchSelection",
+    "example": "gallery/patterns/workflows.blood"
+  },
+  {
+    "family": "Workflow / Queue and batch",
+    "slug": "pattern:flow-batch-status",
+    "title": "Batch summary",
+    "use": "when you need to inspect aggregate progress and drill into job status groups",
+    "api": "bloodkit.workflow · FlowDesign.BatchStatus",
+    "example": "gallery/patterns/workflows.blood"
+  },
+  {
+    "family": "Workflow / AI collaboration",
+    "slug": "pattern:flow-chat",
+    "title": "Conversation",
+    "use": "when you need to compose a message against supplied conversation context",
+    "api": "bloodkit.workflow · FlowDesign.Dialogue",
+    "example": "gallery/patterns/workflows.blood"
+  },
+  {
+    "family": "Workflow / AI collaboration",
+    "slug": "pattern:flow-task-review",
+    "title": "Task review",
+    "use": "when you need to inspect delegated steps and decide explicitly",
+    "api": "bloodkit.workflow · FlowDesign.TaskReview",
+    "example": "gallery/patterns/workflows.blood"
+  },
+  {
+    "family": "Workflow / AI collaboration",
+    "slug": "pattern:flow-brief",
+    "title": "Instruction builder",
+    "use": "when you need to combine a goal with selected context and scope",
+    "api": "bloodkit.workflow · FlowDesign.Brief",
+    "example": "gallery/patterns/workflows.blood"
+  },
+  {
+    "family": "Workflow / Code and logs",
+    "slug": "pattern:flow-terminal",
+    "title": "Run history",
+    "use": "when you need to inspect recorded terminal output and request a new command",
+    "api": "bloodkit.workflow · FlowDesign.Terminal",
+    "example": "gallery/patterns/workflows.blood"
+  },
+  {
+    "family": "Workflow / Code and logs",
+    "slug": "pattern:flow-log-stream",
+    "title": "Event log",
+    "use": "when you need to filter issues and inspect an event detail",
+    "api": "bloodkit.workflow · FlowDesign.LogStream",
+    "example": "gallery/patterns/workflows.blood"
+  },
+  {
+    "family": "Workflow / Code and logs",
+    "slug": "pattern:flow-change-review",
+    "title": "Change review",
+    "use": "when you need to read proposed changes and approve selected files",
+    "api": "bloodkit.workflow · FlowDesign.ChangeReview",
+    "example": "gallery/patterns/workflows.blood"
+  },
+  {
+    "family": "Workflow / Documents and files",
+    "slug": "pattern:flow-import-verify",
+    "title": "Import verification",
+    "use": "when you need to select supported files for import",
+    "api": "bloodkit.workflow · FlowDesign.ImportList",
+    "example": "gallery/patterns/workflows.blood"
+  },
+  {
+    "family": "Workflow / Documents and files",
+    "slug": "pattern:flow-export-form",
+    "title": "Export form",
+    "use": "when you need to choose format, destination and collision policy",
+    "api": "bloodkit.workflow · FlowDesign.ExportForm",
+    "example": "gallery/patterns/workflows.blood"
+  },
+  {
+    "family": "Workflow / Documents and files",
+    "slug": "pattern:flow-outline",
+    "title": "Outline editor",
+    "use": "when you need to select a document section and enter a correction",
+    "api": "bloodkit.workflow · FlowDesign.OutlineEditor",
+    "example": "gallery/patterns/workflows.blood"
+  }
+]

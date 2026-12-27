@@ -1,0 +1,78 @@
+namespace studio
+
+priv enum Msg {
+    Appearance
+    Open { id: str }
+    Group { index: u64 }
+    Reset
+    PatternChoose { value: u64 }
+    PatternSecondary { value: u64 }
+    PatternToggle { index: u64 }
+    PatternText { value: str }
+    PatternAuxText { value: str }
+    PatternSaveFlags
+    PatternRestoreFlags
+    PatternProgress { value: f32 }
+    PatternAction { label: str }
+}
+
+priv struct Model {
+    theme: bloodkit.Theme
+    group: u64 = 0
+    scene: str = ""
+    pattern_choice: u64 = 0
+    pattern_secondary: u64 = 0
+    pattern_flags: [bool; 32] = [false; 32]
+    pattern_saved_flags: [bool; 32] = [false; 32]
+    pattern_text: str = ""
+    pattern_aux_text: str = ""
+    pattern_progress: f32 = 0.0
+    pattern_last: str = ""
+}
+
+priv fn index_of(id: str) -> Option<u64> {
+    for i in 0..SLUGS.len() {
+        if SLUGS[i] == id { return .Some(i) }
+    }
+    .None
+}
+
+priv fn fresh(mut s: Model) {
+    s.pattern_choice = 0
+    s.pattern_secondary = 0
+    s.pattern_flags = [false; 32]
+    s.pattern_saved_flags = [false; 32]
+    s.pattern_text = ""
+    s.pattern_aux_text = ""
+    s.pattern_progress = 0.0
+    s.pattern_last = ""
+    if s.scene == "pattern:form-interval" { s.pattern_progress = 20.0; s.pattern_secondary = 80 }
+    if s.scene == "pattern:form-form-review" { s.pattern_flags[0] = true }
+    if s.scene == "pattern:form-schedule" { s.pattern_text = "2026-12-28"; s.pattern_aux_text = "09:30" }
+}
+
+priv fn on(mut s: Model, move msg: Msg, mut _cmds: ui.Cmds<Msg>) {
+    match move msg {
+        .Appearance => s.theme = bloodkit.theme(!s.theme.dark)
+        .Open(id) => { s.scene = id.clone(); fresh(mut s) }
+        .Group(index) => { s.group = std.num.min(4u64,index); s.scene = ""; fresh(mut s) }
+        .Reset => fresh(mut s)
+        .PatternChoose(value) => s.pattern_choice = value
+        .PatternSecondary(value) => s.pattern_secondary = value
+        .PatternToggle(index) => if index < 32 { s.pattern_flags[index] = !s.pattern_flags[index] }
+        .PatternText(value) => s.pattern_text = value.clone()
+        .PatternAuxText(value) => s.pattern_aux_text = value.clone()
+        .PatternSaveFlags => { s.pattern_saved_flags = s.pattern_flags; s.pattern_last = "Saved"; if s.scene == "pattern:form-advanced-search" { s.pattern_aux_text = s.pattern_text.clone() } }
+        .PatternRestoreFlags => { s.pattern_flags = s.pattern_saved_flags; s.pattern_last = "Restored" }
+        .PatternProgress(value) => s.pattern_progress = if value.is_finite() { std.f32.max(0.0, std.f32.min(100.0, value)) } else { 0.0 }
+        .PatternAction(label) => {
+            if s.scene == "pattern:form-guarded-setting" && label == "Reset local settings" { s.pattern_flags = [false; 32] }
+            if s.scene == "pattern:nav-selection-bar" {
+                if label == "Select all" { for i in 0..3 { s.pattern_flags[i] = true } }
+                if label == "Invert selection" { for i in 0..3 { s.pattern_flags[i] = !s.pattern_flags[i] } }
+                if label == "Clear selection" { for i in 0..4 { s.pattern_flags[i] = false } }
+            }
+            s.pattern_last = label.clone()
+        }
+    }
+}

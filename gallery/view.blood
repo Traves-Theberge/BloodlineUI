@@ -1,0 +1,134 @@
+namespace studio
+
+priv const GROUP_KEYS: [str; 5] = ["navigation", "forms", "data", "feedback", "workflows"]
+priv const GROUP_LABELS: [str; 5] = ["Navigation", "Forms", "Data", "Feedback", "Workflows"]
+
+priv fn directory_row(mut v: ui.View<Msg>, key: str, label: str, t: bloodkit.Theme, move msg: Msg) {
+    let style = v.style(ui.Style { radius: 6.0, hover_bg: .Some(bloodkit.color(t.raised)),
+        pressed_bg: .Some(bloodkit.color(t.accent_soft)), focus_for: v.scope_id().child(key) })
+    v.row(key, ui.Box { h: .Fixed { pt: 38.0 }, gap: 8.0, align: .Center, pad: ui.Insets.xy(10.0, 0.0), style }) { mut v =>
+        bloodkit.text(mut v, "label", label, t, bloodkit.Text { fill: true })
+        bloodkit.text(mut v, "arrow", "›", t, bloodkit.Text { muted: true, size: 18.0 })
+        v.decorative()
+    }
+    v.on_click(move msg)
+    v.describe(0, label)
+}
+
+priv fn directory(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    bloodkit.heading(mut v, "title", GROUP_LABELS[s.group], t, 26.0)
+    let last: str = ""
+    for i in 0..SLUGS.len() {
+        if GROUPS[i] != GROUP_KEYS[s.group] { continue }
+        if FAMILIES[i] != last {
+            v.spacer("space-$i", .Fill, .Fixed { pt: 10.0 })
+            bloodkit.heading(mut v, "family-$i", FAMILY_NAMES[i], t, 17.0)
+            last = FAMILIES[i].clone()
+        }
+        directory_row(mut v, SLUGS[i], TITLES[i], t, .Open { id: SLUGS[i].clone() })
+    }
+}
+
+priv fn preview(s: Model, mut v: ui.View<Msg>, i: u64) {
+    let t = s.theme
+    v.row("location", ui.Box { gap: 8.0, align: .Center }) { mut v =>
+        bloodkit.action(mut v, "back", "All patterns", t, bloodkit.Action { kind: .Ghost }, .Open { id: "" })
+        v.spacer("space", .Fill, .Hug)
+        bloodkit.action(mut v, "reset", "Reset", t, bloodkit.Action { kind: .Ghost }, .Reset)
+    }
+    bloodkit.heading(mut v, "family", FAMILY_NAMES[i], t, 26.0)
+    if v.width() >= 1100.0 {
+        v.row("variants", ui.Box { gap: 4.0, align: .Center }) { mut v =>
+            for j in 0..SLUGS.len() {
+                if FAMILIES[j] == FAMILIES[i] {
+                    bloodkit.action(mut v, SLUGS[j], TITLES[j], t, bloodkit.Action { kind: .Ghost, selected: j == i }, .Open { id: SLUGS[j].clone() })
+                }
+            }
+        }
+    } else if v.width() >= 560.0 && v.width() < 760.0 {
+        let first = i
+        while first > 0 && FAMILIES[first - 1] == FAMILIES[i] { first -= 1 }
+        let end = i + 1
+        while end < FAMILIES.len() && FAMILIES[end] == FAMILIES[i] { end += 1 }
+        v.col("variants", ui.Box { gap: 4.0 }) { mut v =>
+            let j = first
+            while j < end {
+                v.row("pair-$j", ui.Box { gap: 4.0, align: .Center }) { mut v =>
+                    for k in j..std.num.min(end, j + 2) {
+                        bloodkit.action(mut v, SLUGS[k], TITLES[k], t, bloodkit.Action { kind: .Ghost, selected: k == i, full: true }, .Open { id: SLUGS[k].clone() })
+                    }
+                }
+                j += 2
+            }
+        }
+    } else {
+        v.col("variants", ui.Box { gap: 4.0 }) { mut v =>
+            for j in 0..SLUGS.len() {
+                if FAMILIES[j] == FAMILIES[i] {
+                    bloodkit.action(mut v, SLUGS[j], TITLES[j], t, bloodkit.Action { kind: .Ghost, selected: j == i, full: true }, .Open { id: SLUGS[j].clone() })
+                }
+            }
+        }
+    }
+    bloodkit.text(mut v, "use", USES[i], t, bloodkit.Text { muted: true, fill: true })
+    bloodkit.divider(mut v, "edge", t, false)
+    v.col("live", ui.Box { gap: 12.0, min_h: 150.0 }) { mut v =>
+        show_pattern(s, mut v, s.scene)
+    }
+}
+
+priv fn navbar(s: Model, mut v: ui.View<Msg>, compact: bool) {
+    let t = s.theme
+    if compact {
+        v.scroll("groups", ui.Box { h: .Fixed { pt: 44.0 }, gap: 4.0 }) { mut v =>
+            v.row("links", ui.Box { gap: 5.0, align: .Center }) { mut v =>
+                for i in 0..GROUP_LABELS.len() {
+                    bloodkit.action(mut v, GROUP_KEYS[i], GROUP_LABELS[i], t, bloodkit.Action { kind: .Ghost, selected: s.group == i }, .Group { index: i })
+                }
+            }
+        }
+    } else {
+        v.col("groups", ui.Box { w: .Fixed { pt: 188.0 }, h: .Fill, pad: ui.Insets.all(12.0), gap: 6.0, style: v.style(ui.Style { bg: .Some(bloodkit.color(t.panel)) }) }) { mut v =>
+            for i in 0..GROUP_LABELS.len() {
+                bloodkit.action(mut v, GROUP_KEYS[i], GROUP_LABELS[i], t, bloodkit.Action { kind: .Ghost, full: true, selected: s.group == i }, .Group { index: i })
+            }
+        }
+    }
+}
+
+priv fn content(s: Model, mut v: ui.View<Msg>) {
+    v.scroll("content", ui.Box { h: .Fill, gap: 12.0, pad: ui.Insets.all(if v.width() < 760.0 { 16.0 } else { 24.0 }) }) { mut v =>
+        if index_of(s.scene) is .Some(i) { preview(s, mut v, i) }
+        else { directory(s, mut v) }
+    }
+}
+
+priv fn draw(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    let compact = v.width() < 760.0
+    v.col("root", ui.Box { h: .Fill, style: v.style(ui.Style { bg: .Some(bloodkit.color(t.page)) }) }) { mut v =>
+        v.row("top", ui.Box { h: .Fixed { pt: 56.0 }, align: .Center, gap: 12.0, pad: ui.Insets.xy(20.0, 0.0), style: v.style(ui.Style { bg: .Some(bloodkit.color(t.panel)) }) }) { mut v =>
+            bloodkit.heading(mut v, "brand", "BloodKit", t, 19.0)
+            v.spacer("space", .Fill, .Hug)
+            bloodkit.action(mut v, "appearance", if t.dark { "Light" } else { "Dark" }, t, bloodkit.Action { kind: .Ghost }, .Appearance)
+        }
+        bloodkit.divider(mut v, "top-edge", t, false)
+        if compact {
+            navbar(s, mut v, true)
+            bloodkit.divider(mut v, "nav-edge", t, false)
+            content(s, mut v)
+        } else {
+            v.row("body", ui.Box { h: .Fill }) { mut v =>
+                navbar(s, mut v, false)
+                bloodkit.divider(mut v, "nav-edge", t, true)
+                content(s, mut v)
+            }
+        }
+    }
+}
+
+impl ui.App<Msg> for Model {
+    fn draw(s: Model, mut v: ui.View<Msg>) { draw(s, mut v) }
+    fn on(mut s: Model, msg: Msg, mut cmds: ui.Cmds<Msg>) { on(mut s, msg.clone(), mut cmds) }
+}

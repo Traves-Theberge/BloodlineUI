@@ -1,0 +1,122 @@
+[
+  {
+    "family": "Navigation / Primary navigation",
+    "slug": "pattern:nav-rail",
+    "title": "Compact destination rail",
+    "use": "when familiar destinations need little permanent space",
+    "api": "bloodkit.route_rail",
+    "example": "gallery/patterns/navigation.blood"
+  },
+  {
+    "family": "Navigation / Primary navigation",
+    "slug": "pattern:nav-destinations",
+    "title": "Destination index",
+    "use": "when readable section names help users orient",
+    "api": "bloodkit.route_index",
+    "example": "gallery/patterns/navigation.blood"
+  },
+  {
+    "family": "Navigation / Primary navigation",
+    "slug": "pattern:nav-modes",
+    "title": "Mode header",
+    "use": "when views share a work surface",
+    "api": "bloodkit.mode_header",
+    "example": "gallery/patterns/navigation.blood"
+  },
+  {
+    "family": "Navigation / Panel layout",
+    "slug": "pattern:nav-sidebar",
+    "title": "Folding sidebar",
+    "use": "when the index must give way to work",
+    "api": "bloodkit.folding_sidebar",
+    "example": "gallery/patterns/navigation.blood"
+  },
+  {
+    "family": "Navigation / Panel layout",
+    "slug": "pattern:nav-inspector",
+    "title": "Context inspector",
+    "use": "when secondary properties belong next to a document",
+    "api": "bloodkit.context_pane",
+    "example": "gallery/patterns/navigation.blood"
+  },
+  {
+    "family": "Navigation / Panel layout",
+    "slug": "pattern:nav-master-detail",
+    "title": "Record browser",
+    "use": "when list position should persist during review",
+    "api": "bloodkit.record_browser",
+    "example": "gallery/patterns/navigation.blood"
+  },
+  {
+    "family": "Navigation / Document layout",
+    "slug": "pattern:nav-tab-strip",
+    "title": "Open-file strip",
+    "use": "when switching among a few documents",
+    "api": "bloodkit.document_strip",
+    "example": "gallery/patterns/navigation.blood"
+  },
+  {
+    "family": "Navigation / Document layout",
+    "slug": "pattern:nav-open-documents",
+    "title": "Open-file index",
+    "use": "when long filenames benefit from rows",
+    "api": "bloodkit.document_index",
+    "example": "gallery/patterns/navigation.blood"
+  },
+  {
+    "family": "Navigation / Document layout",
+    "slug": "pattern:nav-compare",
+    "title": "Comparison workspace",
+    "use": "when two independent selections are visible together",
+    "api": "bloodkit.comparison_workspace",
+    "example": "gallery/patterns/navigation.blood"
+  },
+  {
+    "family": "Navigation / Hierarchy and location",
+    "slug": "pattern:nav-breadcrumb",
+    "title": "Location chain",
+    "use": "when a parent can be reached directly",
+    "api": "bloodkit.location_chain",
+    "example": "gallery/patterns/navigation.blood"
+  },
+  {
+    "family": "Navigation / Hierarchy and location",
+    "slug": "pattern:nav-tree",
+    "title": "Hierarchy index",
+    "use": "when branches need independent disclosure",
+    "api": "bloodkit.hierarchy_index",
+    "example": "gallery/patterns/navigation.blood"
+  },
+  {
+    "family": "Navigation / Hierarchy and location",
+    "slug": "pattern:nav-drilldown",
+    "title": "Level browser",
+    "use": "when space favors one level at a time",
+    "api": "bloodkit.level_browser",
+    "example": "gallery/patterns/navigation.blood"
+  },
+  {
+    "family": "Navigation / Commands",
+    "slug": "pattern:nav-command-bar",
+    "title": "Command header",
+    "use": "when primary and frequent operations are distinct",
+    "api": "bloodkit.command_header",
+    "example": "gallery/patterns/navigation.blood"
+  },
+  {
+    "family": "Navigation / Commands",
+    "slug": "pattern:nav-selection-bar",
+    "title": "Batch commands",
+    "use": "when selection activates contextual actions",
+    "api": "bloodkit.batch_command_bar",
+    "example": "gallery/patterns/navigation.blood"
+  },
+  {
+    "family": "Navigation / Commands",
+    "slug": "pattern:nav-command-disclosure",
+    "title": "Expanded commands",
+    "use": "when occasional operations should remain hidden until needed",
+    "api": "bloodkit.expandable_commands",
+    "example": "gallery/patterns/navigation.blood"
+  }
+]
