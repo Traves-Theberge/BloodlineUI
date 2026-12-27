@@ -25,28 +25,43 @@ priv fn fb_button<Msg>(mut v: ui.View<Msg>, key: str, title: str, t: Theme, kind
     action(mut v, key, title, t, Action { kind }, move msg)
 }
 
+priv fn fb_disclosure<Msg>(mut v: ui.View<Msg>, key: str, labels: [str; 2], expanded: bool, t: Theme, move toggle: Msg) {
+    action_pair(mut v, key, labels, expanded, t, Action { kind: .Ghost }, move toggle)
+    v.describe(if expanded { ui.EXPANDED } else { 0u8 }, "")
+}
+
 /// An actual measurable task: a bounded bar plus the exact completed units.
 pub fn task_counter<Msg>(mut v: ui.View<Msg>, key: str, task: TaskCount, t: Theme, move stop: Option<Msg>) {
-    let width = std.f32.max(8.0, std.f32.min(420.0, v.width() - 44.0))
+    let width = std.f32.max(8.0, std.f32.min(420.0, v.width() - 56.0))
+    let done = task.total > 0 && task.finished >= task.total
     v.col(key, ui.Box { gap: 10.0 }) { mut v =>
-        fb_title(mut v, "task", task.name, t)
+        v.row("status", ui.Box { align: .Center, gap: 8.0, min_h: CONTROL_HEIGHT }) { mut v =>
+            fb_title(mut v, "task", task.name, t)
+            if move stop is .Some(msg) {
+                if !done { fb_button(mut v, "stop", "Cancel task", t, .Ghost, move msg) }
+            }
+        }
         if task.fraction() is .Some(amount) {
             let finished = std.num.min(task.finished, task.total)
             text(mut v, "count", "$finished of ${task.total} complete", t, Text {})
+            v.describe_live_polite()
             progress(mut v, "progress", amount, t, width)
-        } else { text(mut v, "waiting", "In progress", t, Text { muted: true }) }
-        if move stop is .Some(msg) { fb_button(mut v, "stop", "Cancel task", t, .Ghost, move msg) }
+        } else {
+            text(mut v, "count", if task.finished == 0 { "In progress" } else { "${task.finished} complete so far" }, t, Text { muted: true })
+            v.describe_live_polite()
+            v.spacer("pending", .Fill, .Fixed { pt: 6.0 })
+        }
     }
 }
 
-/// An indeterminate request. The native spinner of a known system is not required to convey waiting.
+/// An indeterminate request has no estimated fraction or ticking countdown.
 pub fn request_wait<Msg>(mut v: ui.View<Msg>, key: str, name: str, note: str, t: Theme, move stop: Msg) {
-    v.col(key, ui.Box { gap: 8.0, pad: ui.Insets.all(12.0), style: v.style(ui.Style { bg: .Some(color(t.raised)), radius: 8.0 }) }) { mut v =>
-        v.row("status", ui.Box { align: .Center, gap: 10.0 }) { mut v =>
-            v.rect("mark", ui.Box { w: .Fixed { pt: 12.0 }, h: .Fixed { pt: 12.0 }, style: v.style(ui.Style { radius: 6.0, bg: .Some(color(t.accent_soft)), border: .Some(color(t.accent)), border_w: 2.0 }) })
+    v.row(key, ui.Box { gap: 12.0, align: .Center }) { mut v =>
+        v.col("status", ui.Box { gap: 6.0 }) { mut v =>
             fb_title(mut v, "name", name, t)
+            v.describe_live_polite()
+            fb_note(mut v, "explain", note, t)
         }
-        fb_note(mut v, "explain", note, t)
         fb_button(mut v, "stop", "Stop waiting", t, .Ghost, move stop)
     }
 }
@@ -59,21 +74,26 @@ pub fn task_steps<Msg>(mut v: ui.View<Msg>, key: str, stages: [str], finished: u
             let active = i == finished
             let state = if done { "Done" } else if active { "In progress" } else { "Queued" }
             v.row_ix(i, ui.Box { align: .Center, h: .Fixed { pt: 32.0 }, gap: 10.0 }) { mut v =>
-                v.rect("mark", ui.Box { w: .Fixed { pt: 8.0 }, h: .Fixed { pt: 8.0 }, style: v.style(ui.Style { radius: 4.0, bg: .Some(color(if done { t.success } else if active { t.accent } else { t.border })) }) })
-                text(mut v, "label", stages[i], t, Text { fill: true, strong: active })
-                text(mut v, "state", state, t, Text { ink: .Some(if done { t.success } else { t.muted }) })
+                text(mut v, "label", stages[i], t, Text { fill: true, muted: !done && !active })
+                text(mut v, "state", state, t, Text { ink: .Some(if done { t.success } else if active { t.accent } else { t.muted }) })
+                if active || (done && i + 1 == stages.len()) { v.describe_live_polite() }
             }
         }
-        if move stop is .Some(msg) { fb_button(mut v, "stop", "Cancel remaining", t, .Ghost, move msg) }
+        if move stop is .Some(msg) {
+            if finished < stages.len() { fb_button(mut v, "stop", "Cancel remaining", t, .Ghost, move msg) }
+        }
     }
 }
 
 /// A task counter inside workspace chrome, with an optionally expanded queue.
 pub fn task_tray<Msg>(mut v: ui.View<Msg>, key: str, label: str, active: u64, queued: u64, expanded: bool, t: Theme, move toggle: Msg, body: (mut ui.View<Msg>) -> ()) {
     v.col(key, ui.Box { gap: 8.0 }) { mut v =>
-        v.row("summary", ui.Box { align: .Center }) { mut v =>
-            text(mut v, "label", "$label: $active active, $queued queued", t, Text { fill: true, strong: true })
-            fb_button(mut v, "toggle", if expanded { "Hide tasks" } else { "Show tasks" }, t, .Ghost, move toggle)
+        v.row("summary", ui.Box { align: .Center, gap: 12.0 }) { mut v =>
+            text(mut v, "label", label, t, Text { strong: true })
+            let status = if active == 0 && queued == 0 { "No pending tasks" } else if queued == 0 { "$active active" } else { "$active active, $queued queued" }
+            text(mut v, "status", status, t, Text { fill: true, muted: true })
+            v.describe_live_polite()
+            fb_disclosure(mut v, "toggle", ["Show tasks", "Hide tasks"], expanded, t, move toggle)
         }
         if expanded {
             divider(mut v, "edge", t, false)
@@ -93,7 +113,8 @@ pub struct EmptyStartSpec {
 pub fn empty_start<Msg>(mut v: ui.View<Msg>, key: str, spec: EmptyStartSpec, t: Theme, move create: Msg) {
     v.col(key, ui.Box { align: .Center, gap: 12.0, pad: ui.Insets.xy(12.0, 26.0) }) { mut v =>
         v.text("title", spec.title, v.style(ui.Style { color: .Some(color(t.text)), font: ui.Font { size_pt: 20.0, face: ui.FACE_SEMIBOLD } }))
-        if !spec.detail.is_empty() { fb_note(mut v, "explain", spec.detail, t) }
+        v.describe_heading()
+        if !spec.detail.is_empty() { text(mut v, "explain", spec.detail, t, Text { muted: true }) }
         fb_button(mut v, "create", spec.create_label, t, .Primary, move create)
     }
 }
@@ -112,10 +133,14 @@ pub fn no_matches<Msg>(mut v: ui.View<Msg>, key: str, query: str, t: Theme, move
 /// Failed refresh: keep the previous usable data in place while recovery is offered.
 pub fn refresh_recovery<Msg>(mut v: ui.View<Msg>, key: str, reason: str, retrying: bool, t: Theme, move retry: Msg, body: (mut ui.View<Msg>) -> ()) {
     v.col(key, ui.Box { gap: 14.0 }) { mut v =>
-        v.col("failure", ui.Box { gap: 8.0, pad: ui.Insets.all(12.0), style: v.style(ui.Style { bg: .Some(color(t.raised)), radius: 8.0 }) }) { mut v =>
-            text(mut v, "title", "Refresh failed", t, Text { strong: true, ink: .Some(t.danger) })
-            fb_note(mut v, "reason", reason, t)
-            action(mut v, "retry", if retrying { "Retrying" } else { "Retry refresh" }, t, Action { disabled: retrying }, move retry)
+        v.row("failure", ui.Box { gap: 12.0, align: .Center, min_h: 60.0 }) { mut v =>
+            v.col("summary", ui.Box { gap: 5.0 }) { mut v =>
+                text(mut v, "title", if retrying { "Refreshing" } else { "Refresh failed" }, t,
+                    Text { strong: true, ink: .Some(if retrying { t.text } else { t.danger }) })
+                v.describe_live_polite()
+                fb_note(mut v, "reason", reason, t)
+            }
+            action_pair(mut v, "retry", ["Retry refresh", "Retrying"], retrying, t, Action { disabled: retrying }, move retry)
         }
         body(mut v)
     }
@@ -123,11 +148,13 @@ pub fn refresh_recovery<Msg>(mut v: ui.View<Msg>, key: str, reason: str, retryin
 
 /// Offline access remains usable; the reconnect action does not block local interaction.
 pub fn connection_strip<Msg>(mut v: ui.View<Msg>, key: str, available: str, reconnecting: bool, t: Theme, move retry: Msg) {
-    v.col(key, ui.Box { gap: 6.0 }) { mut v =>
-        text(mut v, "offline", "Offline", t, Text { strong: true, ink: .Some(t.warning) })
-        fb_note(mut v, "available", available, t)
-        action(mut v, "connect", if reconnecting { "Connecting" } else { "Reconnect" }, t, Action { disabled: reconnecting, kind: .Ghost }, move retry)
-        divider(mut v, "separator", t, false)
+    v.row(key, ui.Box { gap: 12.0, align: .Center, min_h: 60.0 }) { mut v =>
+        v.col("summary", ui.Box { gap: 5.0 }) { mut v =>
+            text(mut v, "offline", "Offline", t, Text { strong: true, ink: .Some(t.warning) })
+            fb_note(mut v, "available", available, t)
+        }
+        action_pair(mut v, "connect", ["Reconnect", "Connecting"], reconnecting, t, Action { disabled: reconnecting }, move retry)
+        v.describe_live_polite()
     }
 }
 
@@ -135,6 +162,7 @@ pub fn connection_strip<Msg>(mut v: ui.View<Msg>, key: str, available: str, reco
 pub fn acknowledgement<Msg>(mut v: ui.View<Msg>, key: str, message: str, t: Theme, move dismiss: Msg) {
     v.row(key, ui.Box { align: .Center, gap: 10.0, pad: ui.Insets.all(12.0), style: v.style(ui.Style { bg: .Some(color(t.raised)), radius: 8.0 }) }) { mut v =>
         text(mut v, "done", message, t, Text { fill: true, ink: .Some(t.success), strong: true })
+        v.describe_live_polite()
         fb_button(mut v, "dismiss", "Dismiss", t, .Ghost, move dismiss)
     }
 }
@@ -143,8 +171,11 @@ pub fn acknowledgement<Msg>(mut v: ui.View<Msg>, key: str, message: str, t: Them
 pub fn reversal_strip<Msg>(mut v: ui.View<Msg>, key: str, notice: str, can_undo: bool, t: Theme, move undo: Msg, move dismiss: Msg) {
     v.col(key, ui.Box { gap: 8.0, pad: ui.Insets.all(12.0), style: v.style(ui.Style { bg: .Some(color(t.raised)), radius: 8.0 }) }) { mut v =>
         fb_title(mut v, "notice", notice, t)
-        v.row("actions", ui.Box { gap: 8.0 }) { mut v =>
+        v.describe_live_polite()
+        v.row("actions", ui.Box { gap: 8.0, align: .Center }) { mut v =>
             if can_undo { fb_button(mut v, "undo", "Undo", t, .Secondary, move undo) }
+            else { text(mut v, "expired", "Undo unavailable", t, Text { muted: true }) }
+            v.spacer("space", .Fill, .Hug)
             fb_button(mut v, "dismiss", "Dismiss", t, .Ghost, move dismiss)
         }
     }
@@ -163,7 +194,8 @@ pub fn action_needed<Msg>(mut v: ui.View<Msg>, key: str, spec: RequiredActionSpe
     v.col(key, ui.Box { gap: 10.0 }) { mut v =>
         text(mut v, "title", spec.title, t, Text { fill: true, strong: true, ink: .Some(t.warning) })
         fb_note(mut v, "cause", spec.cause, t)
-        action(mut v, "resolve", spec.resolve_label, t, Action { kind: .Primary, disabled: spec.pending }, move resolve)
+        action_pair(mut v, "resolve", [spec.resolve_label.clone(), "Working…"], spec.pending, t, Action { kind: .Primary, disabled: spec.pending }, move resolve)
+        v.describe_live_polite()
     }
 }
 
@@ -180,12 +212,24 @@ pub fn event_history<Msg>(mut v: ui.View<Msg>, key: str, notices: [EventNotice],
     v.col(key, ui.Box { gap: 4.0 }) { mut v =>
         for i in 0..notices.len() {
             let item = notices[i]
-            v.col(item.id, ui.Box { gap: 6.0 }) { mut v =>
-                let style = ui.Style { font: ui.Font { size_pt: 14.0 }, color: .Some(color(t.text)), bg: .Some(color(if item.id == selected { t.accent_soft } else { t.panel })), hover_bg: .Some(color(t.raised)), radius: 6.0, text_align: .Some(.Left), pad: ui.Insets.xy(10.0, 0.0), focus_for: v.scope_id().child("open") }
-                v.button_box("open", if item.unread { "Unread: ${item.title}" } else { item.title }, .Fill, .Fixed { pt: 40.0 }, v.style(style), send(i))
-                v.describe(ui.SELECTABLE | (if item.id == selected { ui.SELECTED } else { 0u8 }), item.title)
-                fb_note(mut v, "detail", item.detail, t)
-                if i + 1 < notices.len() { divider(mut v, "edge", t, false) }
+            let active = item.id == selected
+            let style = v.style(ui.Style {
+                bg: .Some(if active { color(t.accent_soft) } else { ui.Color.clear() }),
+                hover_bg: .Some(color(if active { t.accent_soft } else { t.raised })),
+                pressed_bg: .Some(color(t.accent_soft)), radius: CONTROL_RADIUS, animate: true,
+                border_w: 1.0, border: .Some(if active { color(t.accent) } else { ui.Color.clear() }),
+                focus_for: v.scope_id().child(item.id).child("open")
+            })
+            v.col(item.id, ui.Box {}) { mut v =>
+                v.col("open", ui.Box { gap: 5.0, pad: ui.Insets.xy(CONTROL_INSET, 10.0), style }) { mut v =>
+                    v.row("heading", ui.Box { align: .Center, gap: 8.0 }) { mut v =>
+                        fb_title(mut v, "title", item.title, t)
+                        if item.unread { text(mut v, "unread", "Unread", t, Text { ink: .Some(t.accent) }) }
+                    }
+                    fb_note(mut v, "detail", item.detail, t)
+                }
+                v.on_click(send(i))
+                v.describe(ui.SELECTABLE | (if active { ui.SELECTED } else { 0u8 }), if item.unread { "Unread ${item.title}" } else { item.title })
             }
         }
     }
@@ -219,7 +263,7 @@ pub fn impact_review<Msg>(mut v: ui.View<Msg>, key: str, title: str, impact: str
 }
 
 /// Empty confirmation phrases are never valid; exact match is deliberate and case-sensitive.
-pub fn exact_approval(phrase: str, draft: str) -> bool { !phrase.is_empty() && phrase == draft }
+pub fn exact_approval(phrase: str, draft: str) -> bool { !phrase.trim().is_empty() && phrase == draft }
 
 /// Consequence, expected phrase and observed input for an irreversible action.
 pub struct PhraseGateSpec {
@@ -235,10 +279,12 @@ pub fn phrase_gate<Msg>(mut v: ui.View<Msg>, key: str, spec: PhraseGateSpec, t: 
     v.col(key, ui.Box { gap: 12.0 }) { mut v =>
         fb_title(mut v, "title", spec.title, t)
         fb_note(mut v, "consequence", spec.consequence, t)
-        let prompt = "Type ${spec.phrase}"
-        text(mut v, "label", prompt, t, Text { strong: true })
-        let style = field_style(mut v, t, false)
-        v.field("phrase", prompt, spec.draft, ui.FieldSpec { w: .Fill, h: .Fixed { pt: 38.0 }, style }, edit)
+        let missing = spec.phrase.trim().is_empty()
+        let mismatch = !spec.draft.is_empty() && !spec.phrase.starts_with(spec.draft)
+        let prompt = if missing { "Confirmation unavailable" } else { "Type ${spec.phrase}" }
+        let error = if !missing && mismatch { "Match the letters, case and spacing." } else { "" }
+        let field = FormField { key: "phrase", label: move prompt, value: spec.draft.clone(), error: move error, disabled: missing }
+        form_editor(mut v, field.key, field, t, edit)
         v.row("actions", ui.Box { justify: .End, gap: 8.0 }) { mut v =>
             fb_button(mut v, "cancel", "Cancel", t, .Ghost, move cancel)
             action(mut v, "confirm", spec.confirm_label, t, Action { kind: .Danger, disabled: !exact_approval(spec.phrase, spec.draft) }, move proceed)
@@ -263,7 +309,7 @@ pub fn local_help<Msg>(mut v: ui.View<Msg>, key: str, title: str, explanation: s
     v.col(key, ui.Box { gap: 8.0 }) { mut v =>
         v.row("setting", ui.Box { align: .Center, gap: 8.0 }) { mut v =>
             text(mut v, "label", title, t, Text { fill: true, strong: true })
-            fb_button(mut v, "help", if shown { "Hide help" } else { "Help" }, t, .Ghost, move toggle)
+            fb_disclosure(mut v, "help", ["Help", "Hide help"], shown, t, move toggle)
         }
         if shown { fb_note(mut v, "answer", explanation, t) }
     }
@@ -273,8 +319,9 @@ pub fn local_help<Msg>(mut v: ui.View<Msg>, key: str, title: str, explanation: s
 pub fn details_toggle<Msg>(mut v: ui.View<Msg>, key: str, label: str, expanded: bool, t: Theme, move toggle: Msg, body: (mut ui.View<Msg>) -> ()) {
     v.col(key, ui.Box { gap: 10.0 }) { mut v =>
         action(mut v, "toggle", if expanded { "Hide details" } else { label }, t, Action { kind: .Ghost, full: true }, move toggle)
+        v.describe(if expanded { ui.EXPANDED } else { 0u8 }, "")
         if expanded {
-            v.col("details", ui.Box { gap: 6.0, pad: ui.Insets.all(12.0), style: v.style(ui.Style { bg: .Some(color(t.raised)), radius: 8.0 }) }) { mut v => body(mut v) }
+            v.col("details", ui.Box { gap: 6.0, pad: ui.Insets.all(12.0), style: v.style(ui.Style { bg: .Some(color(t.raised)), radius: 8.0, fade_enter: true }) }) { mut v => body(mut v) }
         }
     }
 }
@@ -294,10 +341,11 @@ pub fn walkthrough<Msg>(mut v: ui.View<Msg>, key: str, pages: [GuidePage], at: u
             fb_button(mut v, "exit", "Skip guide", t, .Ghost, move exit)
         }
         fb_title(mut v, "title", pages[at].heading, t)
+        v.describe_live_polite()
         fb_note(mut v, "instruction", pages[at].instruction, t)
         v.row("navigation", ui.Box { justify: .End, gap: 8.0 }) { mut v =>
             action(mut v, "back", "Back", t, Action { kind: .Ghost, disabled: at == 0 }, move previous)
-            fb_button(mut v, "next", if at + 1 == pages.len() { "Done" } else { "Next" }, t, .Primary, move next)
+            action_pair(mut v, "next", ["Next", "Done"], at + 1 == pages.len(), t, Action { kind: .Primary }, move next)
         }
     }
 }
@@ -306,22 +354,25 @@ pub fn walkthrough<Msg>(mut v: ui.View<Msg>, key: str, pages: [GuidePage], at: u
 pub fn context_inspector<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, name: str, expanded: bool, t: Theme, move toggle: Msg, content: (mut ui.View<Msg>) -> (), details: (mut ui.View<Msg>) -> ()) {
     v.col(key, ui.Box { gap: 12.0 }) { mut v =>
         v.row("toolbar", ui.Box { justify: .End }) { mut v =>
-            fb_button(mut v, "toggle", if expanded { "Hide inspector" } else { "Show inspector" }, t, .Secondary, move toggle)
+            fb_disclosure(mut v, "toggle", ["Show inspector", "Hide inspector"], expanded, t, move toggle)
         }
-        let narrow = v.width() < 680.0
-        if narrow {
-            content(mut v)
-            if expanded {
-                divider(mut v, "edge", t, false)
-                fb_title(mut v, "title", name, t)
-                details(mut v)
+        if v.width() < 680.0 {
+            v.col("workspace", ui.Box { gap: 12.0 }) { mut v =>
+                v.col("main", ui.Box { gap: 8.0 }) { mut v => content(mut v) }
+                if expanded {
+                    divider(mut v, "edge", t, false)
+                    v.col("inspector", ui.Box { gap: 8.0, style: v.style(ui.Style { fade_enter: true }) }) { mut v =>
+                        fb_title(mut v, "title", name, t)
+                        details(mut v)
+                    }
+                }
             }
         } else {
             v.row("workspace", ui.Box { gap: 14.0 }) { mut v =>
                 v.col("main", ui.Box { gap: 8.0 }) { mut v => content(mut v) }
                 if expanded {
                     divider(mut v, "edge", t, true)
-                    v.col("inspector", ui.Box { w: .Fixed { pt: 240.0 }, gap: 8.0 }) { mut v =>
+                    v.col("inspector", ui.Box { w: .Fixed { pt: 240.0 }, gap: 8.0, style: v.style(ui.Style { fade_enter: true }) }) { mut v =>
                         fb_title(mut v, "title", name, t)
                         details(mut v)
                     }

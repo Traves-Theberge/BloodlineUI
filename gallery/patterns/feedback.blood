@@ -1,17 +1,23 @@
 namespace studio
 
-priv fn fb_demo_outcome(mut v: ui.View<Msg>, outcome: str, t: bloodkit.Theme, move replay: Msg) {
+priv fn fb_demo_outcome(mut v: ui.View<Msg>, outcome: str, t: bloodkit.Theme) {
     bloodkit.heading(mut v, "outcome", outcome, t, 18.0)
-    bloodkit.action(mut v, "again", "Try again", t, bloodkit.Action {}, move replay)
+    v.describe_live_polite()
 }
 
-priv fn fb_demo_files(mut v: ui.View<Msg>, t: bloodkit.Theme) {
+priv fn fb_demo_files(s: Model, mut v: ui.View<Msg>) {
     let names = ["Meeting notes.md", "Cover photo.png", "Demo recording.mov"]
-    for i in 0..names.len() {
-        v.row_ix(i, ui.Box { h: .Fixed { pt: 34.0 }, align: .Center }) { mut v =>
-            bloodkit.text(mut v, "filename", names[i], t, bloodkit.Text { fill: true })
+    let details = ["Next review on Friday", "1024 × 768 pixels", "Duration 2 min 14 sec"]
+    let picked = s.pattern_secondary
+    v.col("files", ui.Box { gap: 4.0 }) { mut v =>
+        for i in 0..names.len() {
+            bloodkit.action(mut v, "$i", names[i], s.theme, bloodkit.Action { kind: .Ghost, full: true, selected: picked == i + 1 },
+                .PatternSecondary(if picked == i + 1 { 0 } else { i + 1 }))
         }
-        if i + 1 < names.len() { bloodkit.divider(mut v, "$i", t, false) }
+        if picked > 0 && picked <= names.len() {
+            bloodkit.text(mut v, "preview", details[picked - 1], s.theme, bloodkit.Text { fill: true })
+            v.describe_live_polite()
+        }
     }
 }
 
@@ -21,118 +27,131 @@ priv fn pattern_feedback(s: Model, mut v: ui.View<Msg>, scene: str) {
     let expanded = s.pattern_flags[0]
     let primary = bloodkit.Action { kind: .Primary }
     let secondary = bloodkit.Action {}
-    v.col("feedback", ui.Box { gap: 16.0 }) { mut v =>
+    v.col("feedback", ui.Box { max_w: 680.0, gap: 16.0 }) { mut v =>
         match scene {
             "pattern:feedback-counter" => {
-                if expanded { fb_demo_outcome(mut v, "Import cancelled", t, .PatternToggle(0)) }
+                if expanded { fb_demo_outcome(mut v, "Import cancelled", t) }
                 else {
                     let count = std.num.min(4u64, selected)
                     bloodkit.task_counter(mut v, "import", bloodkit.TaskCount { name: if count >= 4 { "Import finished" } else { "Import files" }, finished: count, total: 4 }, t, if count >= 4 { .None } else { .Some(.PatternToggle(0)) })
-                    bloodkit.action(mut v, "step", if count >= 4 { "Restart sample" } else { "Complete sample file" }, t, primary, .PatternChoose(if count >= 4 { 0 } else { count + 1 }))
+                    if count < 4 { bloodkit.action(mut v, "step", "Complete sample file", t, primary, .PatternChoose(count + 1)) }
                 }
             }
             "pattern:feedback-await" => {
                 if selected == 0 {
-                    bloodkit.request_wait(mut v, "wait", "Waiting for device", "Continue when the device responds.", t, .PatternChoose(2))
+                    bloodkit.request_wait(mut v, "wait", "Waiting for device", "", t, .PatternChoose(2))
                     bloodkit.action(mut v, "resolve", "Connect sample device", t, secondary, .PatternChoose(1))
                 }
-                else { fb_demo_outcome(mut v, if selected == 1 { "Device connected" } else { "Waiting stopped" }, t, .PatternChoose(0)) }
+                else { fb_demo_outcome(mut v, if selected == 1 { "Device connected" } else { "Waiting stopped" }, t) }
             }
             "pattern:feedback-stages" => {
-                if expanded { fb_demo_outcome(mut v, "Indexing cancelled", t, .PatternToggle(0)) }
+                if expanded { fb_demo_outcome(mut v, "Indexing cancelled", t) }
                 else {
                     bloodkit.task_steps(mut v, "index", ["Read files", "Create index", "Save results"], selected, t, if selected >= 3 { .None } else { .Some(.PatternToggle(0)) })
-                    bloodkit.action(mut v, "advance", if selected >= 3 { "Run again" } else { "Complete current sample stage" }, t, primary, .PatternChoose(if selected >= 3 { 0 } else { selected + 1 }))
+                    if selected < 3 { bloodkit.action(mut v, "advance", "Complete sample stage", t, primary, .PatternChoose(selected + 1)) }
                 }
             }
             "pattern:feedback-task-tray" => {
                 let n = std.num.min(3u64, selected)
                 bloodkit.task_tray(mut v, "exports", "Exports", if n == 3 { 0 } else { 1 }, if n >= 2 { 0 } else { 2 - n }, expanded, t, .PatternToggle(0)) { mut v =>
                     bloodkit.text(mut v, "current", if n == 3 { "All clips exported" } else { "Exporting sample clip ${n + 1}" }, t, bloodkit.Text { fill: true })
-                    bloodkit.action(mut v, "finish", if n == 3 { "Reset sample queue" } else { "Complete sample clip" }, t, secondary, .PatternChoose(if n == 3 { 0 } else { n + 1 }))
+                    if n < 3 { bloodkit.action(mut v, "finish", "Complete sample clip", t, secondary, .PatternChoose(n + 1)) }
                 }
-                fb_demo_files(mut v, t)
+                fb_demo_files(s, mut v)
             }
             "pattern:feedback-first-use" => {
                 if expanded {
                     bloodkit.heading(mut v, "projects", "Projects", t, 18.0)
                     bloodkit.text(mut v, "created", "Untitled project", t, bloodkit.Text { fill: true })
                     bloodkit.action(mut v, "remove", "Remove sample project", t, secondary, .PatternToggle(0))
-                } else { bloodkit.empty_start(mut v, "empty", bloodkit.EmptyStartSpec { title: "No projects yet", detail: "Start from an empty workspace.", create_label: "Create project" }, t, .PatternToggle(0)) }
+                } else { bloodkit.empty_start(mut v, "empty", bloodkit.EmptyStartSpec { title: "No projects yet", create_label: "Create project" }, t, .PatternToggle(0)) }
             }
             "pattern:feedback-no-results" => {
                 if expanded {
-                    fb_demo_files(mut v, t)
+                    fb_demo_files(s, mut v)
                     bloodkit.action(mut v, "restore_filter", "Apply PDF filter", t, secondary, .PatternToggle(0))
                 } else { bloodkit.no_matches(mut v, "filtered", "File type: PDF", t, .PatternToggle(0)) }
             }
             "pattern:feedback-refresh" => {
-                if expanded {
-                    bloodkit.acknowledgement(mut v, "success", "File list refreshed", t, .PatternToggle(0))
-                    fb_demo_files(mut v, t)
+                if selected == 0 {
+                    bloodkit.refresh_recovery(mut v, "recovery", "Showing your last saved list.", false, t, .PatternChoose(1)) { mut v =>
+                        fb_demo_files(s, mut v)
+                    }
                 } else {
-                    bloodkit.refresh_recovery(mut v, "recovery", "Your last loaded files are still available.", false, t, .PatternToggle(0)) { mut v =>
-                        fb_demo_files(mut v, t)
+                    v.col("recovery", ui.Box { gap: 14.0 }) { mut v =>
+                        if selected == 1 { bloodkit.acknowledgement(mut v, "success", "File list refreshed", t, .PatternChoose(2)) }
+                        fb_demo_files(s, mut v)
                     }
                 }
             }
             "pattern:feedback-offline-access" => {
-                if expanded { bloodkit.acknowledgement(mut v, "online", "Reconnected", t, .PatternToggle(0)) }
-                else { bloodkit.connection_strip(mut v, "network", "Downloaded files remain available.", false, t, .PatternToggle(0)) }
-                fb_demo_files(mut v, t)
+                if selected == 0 { bloodkit.connection_strip(mut v, "network", "Downloaded files are available.", false, t, .PatternChoose(1)) }
+                else if selected == 1 { bloodkit.acknowledgement(mut v, "online", "Reconnected", t, .PatternChoose(2)) }
+                fb_demo_files(s, mut v)
             }
             "pattern:feedback-acknowledge" => {
                 if expanded { bloodkit.action(mut v, "show", "Show sample notification", t, secondary, .PatternToggle(0)) }
                 else { bloodkit.acknowledgement(mut v, "saved", "Changes saved", t, .PatternToggle(0)) }
             }
             "pattern:feedback-reversal" => {
-                if selected == 0 { bloodkit.reversal_strip(mut v, "archive", "Draft moved to archive", true, t, .PatternChoose(1), .PatternChoose(2)) }
-                else { fb_demo_outcome(mut v, if selected == 1 { "Draft restored" } else { "Draft stays archived" }, t, .PatternChoose(0)) }
+                if selected == 0 { bloodkit.reversal_strip(mut v, "archive", "Project brief archived", true, t, .PatternChoose(1), .PatternChoose(2)) }
+                else {
+                    fb_demo_outcome(mut v, if selected == 1 { "Project brief restored" } else { "Project brief archived" }, t)
+                    if selected == 1 { bloodkit.action(mut v, "archive-again", "Archive draft", t, secondary, .PatternChoose(0)) }
+                }
             }
             "pattern:feedback-blocker" => {
-                if expanded { fb_demo_outcome(mut v, "Storage folder selected", t, .PatternToggle(0)) }
+                if expanded { fb_demo_outcome(mut v, "Storage folder selected", t) }
                 else { bloodkit.action_needed(mut v, "blocker", bloodkit.RequiredActionSpec { title: "Storage location unavailable", cause: "Choose a writable folder to continue.", resolve_label: "Choose sample folder" }, t, .PatternToggle(0)) }
             }
             "pattern:feedback-event-history" => {
                 let notices = [
-                    bloodkit.EventNotice { id: "review", title: "Review requested", detail: "New workspace layout ready.", unread: selected != 1 },
-                    bloodkit.EventNotice { id: "sync", title: "Sync complete", detail: "Notes are up to date.", unread: selected != 2 },
-                    bloodkit.EventNotice { id: "export", title: "Export finished", detail: "Saved to Downloads.", unread: selected != 3 }
+                    bloodkit.EventNotice { id: "review", title: "Review requested", detail: "Workspace layout" },
+                    bloodkit.EventNotice { id: "sync", title: "Sync complete", detail: "Meeting notes.md" },
+                    bloodkit.EventNotice { id: "export", title: "Export finished", detail: "Demo recording.mov" }
                 ]
                 bloodkit.event_history(mut v, "history", notices, if selected > 0 && selected <= 3 { notices[selected - 1].id } else { "" }, t) { i => .PatternChoose(i + 1) }
-                if selected > 0 && selected <= 3 { bloodkit.text(mut v, "opened", "Opened: ${notices[selected - 1].title}", t, bloodkit.Text { fill: true, muted: true }) }
+                let context = ["Review the revised sidebar and toolbar.", "Notes synced to this device.", "Saved in Downloads."]
+                if selected > 0 && selected <= context.len() {
+                    bloodkit.text(mut v, "opened", context[selected - 1], t, bloodkit.Text { fill: true })
+                    v.describe_live_polite()
+                }
             }
             "pattern:feedback-quick-decision" => {
                 if selected == 0 { bloodkit.quick_decision(mut v, "stop", "Stop export? You can start it again.", "Stop export", t, .PatternChoose(1), .PatternChoose(2)) }
-                else { fb_demo_outcome(mut v, if selected == 1 { "Export continues" } else { "Export stopped" }, t, .PatternChoose(0)) }
+                else { fb_demo_outcome(mut v, if selected == 1 { "Export continues" } else { "Export stopped" }, t) }
             }
             "pattern:feedback-impact-review" => {
                 if selected == 0 {
                     bloodkit.impact_review(mut v, "review", "Delete three items?", "These files will be permanently removed.", ["Draft.mov", "Workspace.json", "Sketch.png"], "Delete 3 files", t, .PatternChoose(1), .PatternChoose(2))
                 }
-                else { fb_demo_outcome(mut v, if selected == 1 { "Files kept" } else { "Sample files deleted" }, t, .PatternChoose(0)) }
+                else { fb_demo_outcome(mut v, if selected == 1 { "Files kept" } else { "Sample files deleted" }, t) }
             }
             "pattern:feedback-phrase-gate" => {
                 if selected == 0 {
                     bloodkit.phrase_gate(mut v, "gate", bloodkit.PhraseGateSpec { title: "Reset workspace?", consequence: "Local workspace preferences will be removed.", phrase: "RESET", draft: s.pattern_text.clone(), confirm_label: "Reset workspace" }, t, { move value => .PatternText { value: move value } }, .PatternChoose(1), .PatternChoose(2))
                 }
-                else { fb_demo_outcome(mut v, if selected == 1 { "Workspace kept" } else { "Sample workspace reset" }, t, .PatternChoose(0)) }
+                else {
+                    fb_demo_outcome(mut v, if selected == 1 { "Workspace kept" } else { "Sample workspace reset" }, t)
+                    if selected == 1 { bloodkit.action(mut v, "again", "Review reset", t, secondary, .Reset) }
+                }
             }
             "pattern:feedback-resolve-version" => {
-                if selected == 0 { bloodkit.version_resolution(mut v, "resolve", "Current: saved version of 12 pages", "Recovered: draft containing two unsaved sections", t, .PatternChoose(1), .PatternChoose(2)) }
-                else { fb_demo_outcome(mut v, if selected == 1 { "Current version kept" } else { "Draft restored" }, t, .PatternChoose(0)) }
+                if selected == 0 { bloodkit.version_resolution(mut v, "resolve", "Saved version with 12 pages", "Draft with two additional sections", t, .PatternChoose(1), .PatternChoose(2)) }
+                else { fb_demo_outcome(mut v, if selected == 1 { "Current version kept" } else { "Draft restored" }, t) }
             }
             "pattern:feedback-local-help" => {
-                bloodkit.local_help(mut v, "help", "Keep original files", "Files remain where they were when imported.", expanded, t, .PatternToggle(0))
-                bloodkit.action(mut v, "preference", if s.pattern_flags[1] { "Keep originals: on" } else { "Keep originals: off" }, t, bloodkit.Action { selected: s.pattern_flags[1] }, .PatternToggle(1))
+                bloodkit.local_help(mut v, "help", "Import method", "Copying leaves the originals in place. Moving removes them from the source folder.", expanded, t, .PatternToggle(0))
+                bloodkit.form_segments(mut v, "preference", ["Copy", "Move"], selected, t, |value| .PatternChoose(value))
             }
             "pattern:feedback-details-toggle" => {
-                bloodkit.heading(mut v, "error", if selected == 0 { "Could not open video" } else { "Sample opened" }, t, 18.0)
-                bloodkit.action(mut v, "retry", "Try sample again", t, bloodkit.Action { disabled: selected > 0 }, .PatternChoose(1))
-                if selected == 0 { bloodkit.details_toggle(mut v, "debug", "Technical details", expanded, t, .PatternToggle(0)) { mut v =>
-                    bloodkit.text(mut v, "reason", "The source format is not supported.", t, bloodkit.Text { fill: true, muted: true })
-                    bloodkit.text(mut v, "code", "UNSUPPORTED_FORMAT", t, bloodkit.Text { mono: true })
-                } }
+                if selected == 0 {
+                    bloodkit.heading(mut v, "error", "Unsupported video format", t, 18.0)
+                    bloodkit.action(mut v, "retry", "Open MP4 sample", t, secondary, .PatternChoose(1))
+                    bloodkit.details_toggle(mut v, "debug", "Technical details", expanded, t, .PatternToggle(0)) { mut v =>
+                        bloodkit.text(mut v, "code", "UNSUPPORTED_FORMAT", t, bloodkit.Text { mono: true })
+                    }
+                } else { fb_demo_outcome(mut v, "MP4 sample opened", t) }
             }
             "pattern:feedback-walkthrough" => {
                 let pages = [
@@ -140,17 +159,19 @@ priv fn pattern_feedback(s: Model, mut v: ui.View<Msg>, scene: str) {
                     bloodkit.GuidePage { heading: "Review the timeline", instruction: "Select the range you want to save." },
                     bloodkit.GuidePage { heading: "Export a copy", instruction: "Choose where to save the result." }
                 ]
-                if expanded || selected >= 3 { fb_demo_outcome(mut v, "Guide closed", t, if expanded { .PatternToggle(0) } else { .PatternChoose(0) }) }
+                if expanded || selected >= 3 {
+                    fb_demo_outcome(mut v, if expanded { "Guide closed" } else { "Guide complete" }, t)
+                    bloodkit.action(mut v, "restart", "Restart guide", t, secondary, .Reset)
+                }
                 else { bloodkit.walkthrough(mut v, "guide", pages, selected, t, .PatternChoose(if selected == 0 { 0 } else { selected - 1 }), .PatternChoose(selected + 1), .PatternToggle(0)) }
             }
             "pattern:feedback-context-inspector" => {
                 bloodkit.context_inspector(mut v, "detail", "Image details", expanded, t, .PatternToggle(0), { mut v =>
                     bloodkit.heading(mut v, "file", "Cover photo.png", t, 18.0)
-                    bloodkit.text(mut v, "summary", "Image selected", t, bloodkit.Text { fill: true })
+                    bloodkit.action_pair(mut v, "pin", ["Pin file", "Unpin file"], s.pattern_flags[1], t, bloodkit.Action { selected: s.pattern_flags[1] }, .PatternToggle(1))
                 }, { mut v =>
                     bloodkit.text(mut v, "format", "PNG image", t, bloodkit.Text {})
                     bloodkit.text(mut v, "size", "1024 × 768 pixels", t, bloodkit.Text { muted: true })
-                    bloodkit.action(mut v, "pin", if s.pattern_flags[1] { "Unpin file" } else { "Pin file" }, t, bloodkit.Action { selected: s.pattern_flags[1] }, .PatternToggle(1))
                 })
             }
             _ => ()

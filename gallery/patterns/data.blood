@@ -1,63 +1,151 @@
 namespace studio
 
+priv fn data_fold(value: str) -> str {
+    let folded = ""
+    for ch in value.chars() { folded.push_scalar(std.text.fold_char(ch)) }
+    move folded
+}
+
+priv fn data_results(entries: [bloodkit.Entry], query: str, reverse: bool, recent: bool) -> Vec<bloodkit.Entry> {
+    let filtered: Vec<bloodkit.Entry> = []
+    let term = data_fold(query.trim())
+    for pos in 0..entries.len() {
+        let e = entries[if reverse { entries.len() - pos - 1 } else { pos }]
+        if recent && e.section != "This week" { continue }
+        if term.is_empty() || data_fold(e.name).contains(term) || data_fold(e.location).contains(term) {
+            filtered.push(e.clone())
+        }
+    }
+    move filtered
+}
+
+// Follow the horizontal insets of the Studio scroll content.
+priv fn data_stage_width(viewport: f32) -> f32 {
+    std.f32.max(1.0, viewport - (if viewport < 760.0 { 32.0 } else { 56.0 }))
+}
+
 priv fn pattern_data(s: Model, mut v: ui.View<Msg>, scene: str) {
     let t = s.theme
+    let width = data_stage_width(v.width())
     if scene.starts_with("pattern:data-record-") || scene.starts_with("pattern:data-asset-") {
         let entries = [
-            bloodkit.Entry { name: "Working brief.pdf", location: "Research", value: "12 Dec", section: "This week", type_name: "PDF" },
-            bloodkit.Entry { name: "Meeting transcript.txt", location: "Interviews", value: "11 Dec", section: "This week", type_name: "TXT" },
-            bloodkit.Entry { name: "Product recording.mp4", location: "Media", value: "10 Dec", section: "This week", type_name: "MP4" },
-            bloodkit.Entry { name: "Interface artwork.svg", location: "Design", value: "8 Dec", section: "Earlier", type_name: "SVG" },
-            bloodkit.Entry { name: "Research archive.zip", location: "Archive", value: "7 Dec", section: "Earlier", type_name: "ZIP" }
+            bloodkit.Entry { id: 0, name: "Working brief.pdf", location: "Research", value: "12 Dec", section: "This week", type_name: "PDF" },
+            bloodkit.Entry { id: 1, name: "Meeting transcript.txt", location: "Interviews", value: "11 Dec", section: "This week", type_name: "TXT" },
+            bloodkit.Entry { id: 8, name: "Product recording.mp4", location: "Media", value: "10 Dec", section: "This week", type_name: "MP4" },
+            bloodkit.Entry { id: 3, name: "Interface artwork.svg", location: "Design", value: "8 Dec", section: "Earlier", type_name: "SVG" },
+            bloodkit.Entry { id: 12, name: "Research archive.zip", location: "Archive", value: "7 Dec", section: "Earlier", type_name: "ZIP" }
         ]
+        let search = scene == "pattern:data-asset-matches"
+        let strip = scene == "pattern:data-asset-strip"
+        let results = data_results(entries, s.pattern_text, s.pattern_flags[0], s.pattern_flags[1])
+        if search {
+            v.row("search", ui.Box { gap: 8.0, align: .Center }) { mut v =>
+                bloodkit.text(mut v, "label", "Search", t, bloodkit.Text {})
+                v.field("query", "Search files and collections", s.pattern_text,
+                    ui.FieldSpec { w: .Fill, h: .Fixed { pt: 36.0 }, style: bloodkit.field_style(mut v, t, false) }) { move value => .PatternText { value: move value } }
+                if !s.pattern_text.is_empty() { v.on_key(.Escape, ui.Mods {}, .PatternText { value: "" }) }
+                bloodkit.action(mut v, "clear", "Clear", t, bloodkit.Action { kind: .Ghost, disabled: s.pattern_text.is_empty() }, .PatternText { value: "" })
+            }
+        } else if !strip {
+            v.row("order", ui.Box { gap: 6.0, align: .Center }) { mut v =>
+                bloodkit.action_pair(mut v, "sort", ["Newest first ↓", "Oldest first ↑"], s.pattern_flags[0], t,
+                    bloodkit.Action {}, .PatternToggle { index: 0 })
+                v.describe_click_label(if s.pattern_flags[0] { "Sort newest first" } else { "Sort oldest first" })
+                bloodkit.action(mut v, "recent", "This week", t, bloodkit.Action { selected: s.pattern_flags[1] }, .PatternToggle { index: 1 })
+            }
+        }
+        if !strip && !results.is_empty() {
+            if bloodkit.entry_position(results, s.pattern_choice) is .Some(i) {
+                let detail = match results[i].id {
+                    0 => "18 pages, 2.4 MB"
+                    1 => "3,280 words, 21 KB"
+                    8 => "6 min 20 sec, 84 MB"
+                    3 => "1280 × 720, 38 KB"
+                    _ => "42 files, 162 MB"
+                }
+                v.row("selection", ui.Box { gap: 10.0, min_h: if width < 400.0 { 40.0 } else { 20.0 }, align: .Center, pad: ui.Insets.xy(if width >= 400.0 { 12.0 } else { 0.0 }, 0.0) }) { mut v =>
+                    bloodkit.text(mut v, "name", results[i].name, t, bloodkit.Text { strong: true, fill: true })
+                    bloodkit.text(mut v, "detail", detail, t, bloodkit.Text { muted: true })
+                }
+                v.describe_live_polite()
+            } else { bloodkit.text(mut v, "filtered", "Selection hidden by filter", t, bloodkit.Text { muted: true }) }
+        }
         if scene.starts_with("pattern:data-record-") {
             let layout: bloodkit.RecordLayout = match scene { "pattern:data-record-columns" => bloodkit.RecordLayout.Columns, "pattern:data-record-sections" => .Sections, _ => .Readable }
             let headers = ["Name", "Collection", "Updated"]
-            bloodkit.records(mut v, "records", entries, s.pattern_choice, headers, layout, t) { i => .PatternChoose { value: i } }
+            bloodkit.records(mut v, "records", results, s.pattern_choice, headers, layout, t, { id => .PatternChoose { value: id } }, width)
         } else {
             let layout: bloodkit.AssetLayout = match scene { "pattern:data-asset-matches" => bloodkit.AssetLayout.Matches, "pattern:data-asset-strip" => .Strip, _ => .Tiles }
-            bloodkit.assets(mut v, "assets", entries, s.pattern_choice, layout, t) { i => .PatternChoose { value: i } }
+            bloodkit.assets(mut v, "assets", results, s.pattern_choice, layout, t, { id => .PatternChoose { value: id } }, width)
         }
     } else if scene.starts_with("pattern:data-detail-") {
         let facts = [
-            bloodkit.Fact { name: "Format", value: "PDF", explanation: "The source is a Portable Document Format file." },
-            bloodkit.Fact { name: "Collection", value: "Research", explanation: "The document belongs to the research collection." },
-            bloodkit.Fact { name: "Size", value: "2.4 MB", explanation: "The file occupies 2,400,000 bytes on disk." },
-            bloodkit.Fact { name: "Last edited", value: "12 Dec 2026", explanation: "This date records the most recent saved change." },
-            bloodkit.Fact { name: "Pages", value: "18", explanation: "The page count includes the appendix." }
+            bloodkit.Fact { id: 0, name: "Format", value: "PDF", explanation: "Text is searchable. Fonts are embedded for offline reading." },
+            bloodkit.Fact { id: 1, name: "Collection", value: "Research", explanation: "Workspace / Interviews / Research" },
+            bloodkit.Fact { id: 2, name: "Size", value: "2.4 MB", explanation: "Images account for 1.8 MB." },
+            bloodkit.Fact { id: 3, name: "Last edited", value: "12 Dec 2026", explanation: "Mina updated the findings at 14:30." },
+            bloodkit.Fact { id: 4, name: "Pages", value: "18", explanation: "14 pages of findings and a 4-page appendix." }
         ]
         let layout: bloodkit.DetailLayout = match scene { "pattern:data-detail-expand" => bloodkit.DetailLayout.Expand, "pattern:data-detail-preview" => .Preview, _ => .Facts }
-        bloodkit.details(mut v, "details", "Working brief.pdf", facts, s.pattern_choice, layout, t,
-            { i => Msg.PatternChoose { value: i } },
+        let other = [
+            bloodkit.Fact { id: 0, name: "Format", value: "Plain text" },
+            bloodkit.Fact { id: 1, name: "Collection", value: "Interviews" },
+            bloodkit.Fact { id: 2, name: "Size", value: "21 KB" },
+            bloodkit.Fact { id: 3, name: "Last edited", value: "11 Dec 2026" },
+            bloodkit.Fact { id: 5, name: "Words", value: "3,280" }
+        ]
+        let transcript = layout == .Facts && s.pattern_secondary == 1
+        if layout == .Facts {
+            let files = [bloodkit.Destination { id: "brief", title: "Working brief.pdf" },
+                         bloodkit.Destination { id: "notes", title: "Meeting transcript.txt" }]
+            bloodkit.mode_header(mut v, "inspect", files, if transcript { "notes" } else { "brief" }, t) { i => .PatternSecondary { value: i } }
+        }
+        let properties = if transcript { other } else { facts }
+        bloodkit.details(mut v, "details", if layout == .Facts { "" } else { "Working brief.pdf" }, properties,
+            if s.pattern_choice == 0 { .None } else { .Some(s.pattern_choice - 1) }, layout, t,
+            { id => Msg.PatternChoose { value: if id is .Some(key) { key + 1 } else { 0 } } },
             { mut v =>
                 bloodkit.surface(mut v, "paper", t, ui.Box { gap: 18.0, pad: ui.Insets.all(24.0) }) { mut v =>
                     bloodkit.heading(mut v, "name", "Research brief", t, 24.0)
-                    bloodkit.text(mut v, "date", "12 December 2026", t, bloodkit.Text { muted: true })
+                    bloodkit.action_pair(mut v, "page", ["Show appendix", "Show findings"], s.pattern_flags[0], t, bloodkit.Action { kind: .Ghost }, .PatternToggle { index: 0 })
                     bloodkit.divider(mut v, "rule", t, false)
+                    if s.pattern_flags[0] {
+                        bloodkit.heading(mut v, "appendix", "Interview guide", t, 16.0)
+                        bloodkit.text(mut v, "questions", "How did you find your last interview? Which collection did you check first?", t, bloodkit.Text { fill: true })
+                        return
+                    }
                     bloodkit.heading(mut v, "summary", "Findings", t, 16.0)
                     bloodkit.text(mut v, "finding", "Participants wanted the search experience to retain their selected collection. Keeping recent notes visible also reduced repeated navigation.", t, bloodkit.Text { fill: true })
                     bloodkit.heading(mut v, "next", "Next review", t, 16.0)
                     bloodkit.text(mut v, "plan", "Check keyboard selection, offline access and paths to the original files.", t, bloodkit.Text { fill: true })
                 }
-            })
+            }, width)
     } else if scene.starts_with("pattern:data-compare-") {
         let alternatives = [
-            bloodkit.Alternative { name: "Portable drive", summary: "For individual work away from the network.", attributes: ["Personal", "1 TB", "On demand"], fraction: 0.76, score_label: "76/100" },
-            bloodkit.Alternative { name: "Shared storage", summary: "For multiple editors working on the same collection.", attributes: ["Team", "500 GB", "Scheduled"], fraction: 0.91, score_label: "91/100" },
-            bloodkit.Alternative { name: "Archive disk", summary: "For completed projects and recovery copies.", attributes: ["Personal", "2 TB", "Manual"], fraction: 0.62, score_label: "62/100" }
+            bloodkit.Alternative { id: 0, name: "Portable drive", summary: "For individual work away from the network.", attributes: ["Personal", "1 TB", "On demand"], fraction: 0.76, score_label: "76/100" },
+            bloodkit.Alternative { id: 1, name: "Shared storage", summary: "For multiple editors working on the same collection.", attributes: ["Team", "500 GB", "Scheduled"], fraction: 0.91, score_label: "91/100" },
+            bloodkit.Alternative { id: 2, name: "Archive disk", summary: "For completed projects and recovery copies.", attributes: ["Personal", "2 TB", "Manual"], fraction: 0.62, score_label: "62/100" }
         ]
         let criteria = ["Access", "Capacity", "Synchronization"]
         let layout: bloodkit.CompareLayout = match scene { "pattern:data-compare-scores" => bloodkit.CompareLayout.Scores, "pattern:data-compare-choices" => .Choices, _ => .Attributes }
-        bloodkit.compare(mut v, "compare", alternatives, criteria, s.pattern_choice, layout, t) { i => .PatternChoose { value: i } }
+        bloodkit.compare(mut v, "compare", alternatives, criteria, s.pattern_choice, layout, t, { id => .PatternChoose { value: id } }, width)
     } else {
         let points = [
-            bloodkit.Observation { label: "Mon 7 Dec", value: 18.0, readout: "18 files", context: "Research documents added" },
-            bloodkit.Observation { label: "Tue 8 Dec", value: 32.0, readout: "32 files", context: "Interview notes imported" },
-            bloodkit.Observation { label: "Wed 9 Dec", value: 26.0, readout: "26 files", context: "Repeated files removed" },
-            bloodkit.Observation { label: "Thu 10 Dec", value: 44.0, readout: "44 files", context: "Media files added" },
-            bloodkit.Observation { label: "Fri 11 Dec", value: 38.0, readout: "38 files", context: "Collection reviewed" }
+            bloodkit.Observation { id: 0, label: "Mon 7 Dec", value: 18.0, readout: "18 files", context: "Research documents added" },
+            bloodkit.Observation { id: 1, label: "Tue 8 Dec", value: 32.0, readout: "32 files", context: "Interview notes imported" },
+            bloodkit.Observation { id: 2, label: "Wed 9 Dec", value: 26.0, readout: "26 files", context: "Repeated files removed" },
+            bloodkit.Observation { id: 3, label: "Thu 10 Dec", value: 44.0, readout: "44 files", context: "Media files added" },
+            bloodkit.Observation { id: 4, label: "Fri 11 Dec", value: 38.0, readout: "38 files", context: "Collection reviewed" }
         ]
         let layout: bloodkit.HistoryLayout = match scene { "pattern:data-history-trend" => bloodkit.HistoryLayout.Trend, "pattern:data-history-events" => .Events, _ => .Bars }
-        bloodkit.history(mut v, "history", points, s.pattern_choice, layout, t) { i => .PatternChoose { value: i } }
+        for p in points {
+            if s.pattern_choice != p.id { continue }
+            if layout == .Events {
+                let owner = match p.id { 1 => "Noah", 2 => "Lena", 3 => "Kai", _ => "Mina" }
+                bloodkit.text(mut v, "actor", "Recorded by $owner", t, bloodkit.Text { muted: true })
+            } else { bloodkit.heading(mut v, "context", p.context, t, 17.0) }
+            v.describe_live_polite()
+        }
+        bloodkit.history(mut v, "history", points, s.pattern_choice, layout, t, { id => .PatternChoose { value: id } }, width)
     }
 }

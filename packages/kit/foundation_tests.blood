@@ -10,7 +10,9 @@ impl ui.App<ProbeMsg> for Probe {
         let t = theme(false)
         v.col("probe", ui.Box { gap: 0.0 }) { mut v =>
             action(mut v, "action", "Save changes", t,
-                Action { kind: .Primary, selected: s.active, disabled: s.disabled }, .Press)
+                Action { selected: s.active, disabled: s.disabled }, .Press)
+            action_pair(mut v, "save", ["Save", "Saving changes"], s.disabled, t,
+                Action { kind: .Primary, disabled: s.disabled }, .Press)
         }
     }
     fn on(mut s: Probe, _msg: ProbeMsg, mut _cmds: ui.Cmds<ProbeMsg>) { s.pressed += 1 }
@@ -23,21 +25,34 @@ test "native action preserves layout and refuses activation when disabled" {
     scene.prefer(.Instant)
     let _ = scene.step_outline(model, mut shell, ui.OutlineText {})
     let id = ui.key("probe").child("action")
+    let save = ui.key("probe").child("save")
     let .Some(before) = scene.rect_of(id) else { assert false; return }
+    let .Some(ready) = scene.rect_of(save) else { assert false; return }
     scene.input(mut model, .Activate { id })
     assert model.pressed == 1
     model.active = true
+    scene.invalidate()
+    let _ = scene.step_outline(model, mut shell, ui.OutlineText {})
+    let .Some(selected) = scene.rect_of(id) else { assert false; return }
+    assert selected == before
+    scene.input(mut model, .Focus { id })
+    assert scene.focused() == id && scene.focus_visible()
+    scene.input(mut model, .Key { key: .Space })
+    assert model.pressed == 2
     model.disabled = true
     scene.invalidate()
     let _ = scene.step_outline(model, mut shell, ui.OutlineText {})
     let .Some(after) = scene.rect_of(id) else { assert false; return }
-    assert before.w == after.w && before.h == after.h
+    let .Some(busy) = scene.rect_of(save) else { assert false; return }
+    assert before == after && busy == ready
     scene.input(mut model, .Activate { id })
-    assert model.pressed == 1
+    scene.input(mut model, .Activate { id: save })
+    scene.input(mut model, .Key { key: .Enter })
+    assert model.pressed == 2
     // Coordinates reach the presented control just as pointer input does.
     let x = after.x + after.w * 0.5
     let y = after.y + after.h * 0.5
     scene.input(mut model, .Down { x, y })
     scene.input(mut model, .Up { x, y })
-    assert model.pressed == 1
+    assert model.pressed == 2
 }

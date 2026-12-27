@@ -3,7 +3,7 @@
     "family": "Forms / Entry",
     "slug": "pattern:form-quick",
     "title": "Quick creation",
-    "use": "A single name or value is enough to create an item.",
+    "use": "Create a project from its name.",
     "api": "bloodkit.form_quick",
     "example": "gallery/patterns/forms.blood"
   },
@@ -11,7 +11,7 @@
     "family": "Forms / Entry",
     "slug": "pattern:form-pair",
     "title": "Paired profile fields",
-    "use": "Two related drafts need independent inline validation and a shared commit.",
+    "use": "Check both fields before saving the profile.",
     "api": "bloodkit.form_pair",
     "example": "gallery/patterns/forms.blood"
   },
@@ -19,7 +19,7 @@
     "family": "Forms / Entry",
     "slug": "pattern:form-wizard",
     "title": "Sequential setup",
-    "use": "Collect prerequisites step by step before creating a workspace.",
+    "use": "Keep earlier answers when moving between steps.",
     "api": "bloodkit.form_wizard",
     "example": "gallery/patterns/forms.blood"
   },
@@ -27,7 +27,7 @@
     "family": "Forms / Entry",
     "slug": "pattern:form-form-review",
     "title": "Review before commit",
-    "use": "Let users check entered details before an explicit commitment.",
+    "use": "Review the profile before confirming it.",
     "api": "bloodkit.form_review",
     "example": "gallery/patterns/forms.blood"
   },
@@ -35,7 +35,7 @@
     "family": "Forms / Selection",
     "slug": "pattern:form-segments",
     "title": "Mode switch",
-    "use": "Switch rapidly between a few equally ranked presentation modes.",
+    "use": "Switch views of the same files.",
     "api": "bloodkit.form_segments",
     "example": "gallery/patterns/forms.blood"
   },
@@ -43,7 +43,7 @@
     "family": "Forms / Selection",
     "slug": "pattern:form-rich-choice",
     "title": "Comparative options",
-    "use": "Explain the consequences of mutually exclusive options.",
+    "use": "Compare how each sync option uses your network.",
     "api": "bloodkit.form_option_list",
     "example": "gallery/patterns/forms.blood"
   },
@@ -51,7 +51,7 @@
     "family": "Forms / Selection",
     "slug": "pattern:form-checklist",
     "title": "Independent selections",
-    "use": "Toggle several options with a visible count.",
+    "use": "Choose any combination of notification channels.",
     "api": "bloodkit.form_checklist",
     "example": "gallery/patterns/forms.blood"
   },
@@ -59,7 +59,7 @@
     "family": "Forms / Selection",
     "slug": "pattern:form-transfer",
     "title": "Available and included",
-    "use": "Add or remove multiple items from an explicit selection.",
+    "use": "Move files between two lists.",
     "api": "bloodkit.form_transfer",
     "example": "gallery/patterns/forms.blood"
   },
@@ -67,7 +67,7 @@
     "family": "Forms / Search",
     "slug": "pattern:form-live-search",
     "title": "Inline live results",
-    "use": "Search while typing without leaving the current surface.",
+    "use": "Find a file by name or collection.",
     "api": "bloodkit.form_live_search",
     "example": "gallery/patterns/forms.blood"
   },
@@ -75,7 +75,7 @@
     "family": "Forms / Search",
     "slug": "pattern:form-scoped-search",
     "title": "Query with category",
-    "use": "Search several content types while preserving the category.",
+    "use": "Keep the query when switching file types.",
     "api": "bloodkit.form_scoped_search",
     "example": "gallery/patterns/forms.blood"
   },
@@ -83,7 +83,7 @@
     "family": "Forms / Search",
     "slug": "pattern:form-advanced-search",
     "title": "Progressive filters",
-    "use": "Reveal uncommon conditions only when the user needs them.",
+    "use": "Apply several filters together and keep the previous results while editing.",
     "api": "bloodkit.form_advanced_search",
     "example": "gallery/patterns/forms.blood"
   },
@@ -91,7 +91,7 @@
     "family": "Forms / Search",
     "slug": "pattern:form-history-search",
     "title": "Recent and suggested terms",
-    "use": "Offer recent queries before typing, matching suggestions afterwards.",
+    "use": "Start with a recent search or type for suggestions.",
     "api": "bloodkit.form_history_search",
     "example": "gallery/patterns/forms.blood"
   },
@@ -99,7 +99,7 @@
     "family": "Forms / Values and dates",
     "slug": "pattern:form-stepper",
     "title": "Bounded quantity",
-    "use": "Adjust an exact discrete quantity without crossing its limits.",
+    "use": "Adjust the number of copies within a fixed range.",
     "api": "bloodkit.form_stepper",
     "example": "gallery/patterns/forms.blood"
   },
@@ -107,7 +107,7 @@
     "family": "Forms / Values and dates",
     "slug": "pattern:form-slider-presets",
     "title": "Continuous scale and presets",
-    "use": "Combine approximate slider adjustment with exact preset values.",
+    "use": "Drag to adjust zoom or choose an exact preset.",
     "api": "bloodkit.form_slider_presets",
     "example": "gallery/patterns/forms.blood"
   },
@@ -115,7 +115,7 @@
     "family": "Forms / Values and dates",
     "slug": "pattern:form-interval",
     "title": "Ordered interval",
-    "use": "Set the two independent bounds of a numeric range.",
+    "use": "Set start and end without crossing the other limit.",
     "api": "bloodkit.form_interval",
     "example": "gallery/patterns/forms.blood"
   },
@@ -123,7 +123,7 @@
     "family": "Forms / Values and dates",
     "slug": "pattern:form-schedule",
     "title": "Date and time entry",
-    "use": "Validate a specific civil date and local time before scheduling.",
+    "use": "Check the date and local time before scheduling.",
     "api": "bloodkit.form_schedule",
     "example": "gallery/patterns/forms.blood"
   },
@@ -131,7 +131,7 @@
     "family": "Forms / Preferences and access",
     "slug": "pattern:form-preferences",
     "title": "Immediate preferences",
-    "use": "Update low-risk personal settings immediately.",
+    "use": "Apply personal settings immediately.",
     "api": "bloodkit.form_preferences",
     "example": "gallery/patterns/forms.blood"
   },
@@ -139,7 +139,7 @@
     "family": "Forms / Preferences and access",
     "slug": "pattern:form-permissions",
     "title": "Permission draft",
-    "use": "Review security-sensitive permission changes before saving.",
+    "use": "Save or discard permission changes together.",
     "api": "bloodkit.form_permissions",
     "example": "gallery/patterns/forms.blood"
   },
@@ -147,7 +147,7 @@
     "family": "Forms / Preferences and access",
     "slug": "pattern:form-policy",
     "title": "Exclusive policy",
-    "use": "Choose a policy, restore its default and save explicitly.",
+    "use": "Compare a new sync policy with the saved one.",
     "api": "bloodkit.form_policy",
     "example": "gallery/patterns/forms.blood"
   },
@@ -155,7 +155,7 @@
     "family": "Forms / Preferences and access",
     "slug": "pattern:form-guarded-setting",
     "title": "Guarded reset",
-    "use": "Explain a destructive setting before the final action.",
+    "use": "Review what a reset removes before committing.",
     "api": "bloodkit.form_guarded_setting",
     "example": "gallery/patterns/forms.blood"
   }

@@ -2,8 +2,10 @@
 /// The caller owns ordering, selection, content, and all effects.
 namespace bloodkit
 
-/// A selectable source object. The index dispatched by a view is the source index.
+/// IDs are unique within a collection and survive filtering, sorting and reflow.
+/// Selection and callback values are these IDs, never visible offsets.
 pub struct Entry {
+    pub id: u64
     pub name: str
     pub location: str = ""
     pub value: str = ""
@@ -34,6 +36,7 @@ pub enum HistoryLayout { Bars, Trend, Events }
 
 /// An inspectable field with optional expanded context.
 pub struct Fact {
+    pub id: u64
     pub name: str
     pub value: str
     pub explanation: str = ""
@@ -41,6 +44,7 @@ pub struct Fact {
 
 /// One choice. Values align with the supplied attribute names.
 pub struct Alternative {
+    pub id: u64
     pub name: str
     pub summary: str = ""
     pub attributes: Vec<str> = []
@@ -51,6 +55,7 @@ pub struct Alternative {
 
 /// One point in caller-specified order. The readout contains its exact units.
 pub struct Observation {
+    pub id: u64
     pub label: str
     pub value: f32
     pub readout: str
@@ -62,36 +67,42 @@ priv fn data_hit<Msg>(mut v: ui.View<Msg>, id: ui.Id, t: Theme, chosen: bool, en
         bg: .Some(color(if chosen { t.accent_soft } else { t.panel })),
         hover_bg: if enabled { .Some(color(t.raised)) } else { .None },
         pressed_bg: if enabled { .Some(color(t.accent_soft)) } else { .None },
-        radius: 6.0, focus_for: if enabled { id } else { ui.Id.none() },
+        animate: true, radius: 6.0, focus_for: if enabled { id } else { ui.Id.none() },
         opacity: if enabled { 1.0 } else { 0.5 }
     })
 }
 
 priv fn data_semantic<Msg>(mut v: ui.View<Msg>, label: str, chosen: bool, enabled: bool) {
-    v.describe((if enabled { ui.SELECTABLE } else { ui.DISABLED }) | (if chosen { ui.SELECTED } else { 0u8 }), label)
+    v.describe((if enabled { ui.SELECTABLE } else { ui.SELECTABLE | ui.DISABLED }) | (if chosen { ui.SELECTED } else { 0u8 }), label)
 }
 
-priv fn data_check<Msg>(mut v: ui.View<Msg>, key: str, t: Theme, chosen: bool) {
+priv fn data_check<Msg>(mut v: ui.View<Msg>, key: str, t: Theme, chosen: bool, enabled: bool = true) {
     v.row(key, ui.Box { w: .Fixed { pt: 18.0 }, h: .Fixed { pt: 18.0 }, align: .Center, justify: .Center }) { mut v =>
-        if chosen { text(mut v, "tick", "✓", t, Text { ink: .Some(t.accent), strong: true }) }
+        text(mut v, "tick", if chosen { "✓" } else if enabled { "›" } else { "−" }, t, Text { ink: .Some(if chosen { t.accent } else { t.muted }), size: 16.0 })
+        v.decorative()
     }
 }
 
-priv fn data_fixed<Msg>(mut v: ui.View<Msg>, key: str, value: str, t: Theme, width: f32, secondary: bool) {
+// View.width is the viewport. A caller inside a split can supply its usable width.
+priv fn data_width<Msg>(mut v: ui.View<Msg>, available: f32) -> f32 {
+    if available.is_finite() && available > 0.0 { available } else { v.width() }
+}
+
+priv fn data_fixed<Msg>(mut v: ui.View<Msg>, key: str, value: str, t: Theme, width: f32, size: f32) {
     v.col(key, ui.Box { w: .Fixed { pt: width } }) { mut v =>
-        text(mut v, "content", value, t, Text { muted: secondary, fill: true })
+        text(mut v, "content", value, t, Text { muted: true, fill: true, size })
     }
 }
 
 /// Shared row geometry preserves alignment and does not alter font weight when selected.
-priv fn data_reading_row<Msg>(mut v: ui.View<Msg>, i: u64, e: Entry, selected: bool, columns: bool, compact: bool, t: Theme, send: (u64) -> Msg) {
-    let id = v.scope_id().index(i)
+priv fn data_reading_row<Msg>(mut v: ui.View<Msg>, e: Entry, selected: bool, columns: bool, compact: bool, t: Theme, send: (u64) -> Msg) {
+    let id = v.scope_id().index(e.id)
     let style = data_hit(mut v, id, t, selected, e.enabled)
-    v.row_ix(i, ui.Box { h: .Fixed { pt: if columns { 40.0 } else { 58.0 } }, gap: 12.0, pad: ui.Insets.xy(12.0, 0.0), align: .Center, style }) { mut v =>
-        if columns {
+    v.row_ix(e.id, ui.Box { min_h: if columns { 40.0 } else { 58.0 }, gap: 12.0, pad: ui.Insets.xy(12.0, 6.0), align: .Center, style }) { mut v =>
+        if columns && !compact {
             text(mut v, "name", e.name, t, Text { fill: true, strong: true })
-            if !compact { text(mut v, "location", e.location, t, Text { fill: true, muted: true }) }
-            data_fixed(mut v, "date", e.value, t, 88.0, true)
+            text(mut v, "location", e.location, t, Text { fill: true, muted: true })
+            data_fixed(mut v, "date", e.value, t, 88.0, BODY_SIZE)
         } else {
             v.col("identity", ui.Box { w: .Fill, gap: 4.0 }) { mut v =>
                 text(mut v, "name", e.name, t, Text { strong: true, fill: true })
@@ -99,22 +110,23 @@ priv fn data_reading_row<Msg>(mut v: ui.View<Msg>, i: u64, e: Entry, selected: b
             }
             text(mut v, "value", e.value, t, Text { muted: true, size: 12.0 })
         }
-        data_check(mut v, "indicator", t, selected)
+        data_check(mut v, "indicator", t, selected, e.enabled)
     }
-    if e.enabled { v.on_click(send(i)) }
-    data_semantic(mut v, e.name, selected, e.enabled)
+    if e.enabled { v.on_click(send(e.id)) }
+    data_semantic(mut v, "${e.name}, ${e.location}, ${e.value}", selected, e.enabled)
 }
 
 /// Render one-line columns, reading rows with secondary context, or sections
-/// according to source order. Source indices remain stable across layouts.
-pub fn records<Msg>(mut v: ui.View<Msg>, key: str, entries: [Entry], selected: u64, headers: [str], layout: RecordLayout, t: Theme, send: (u64) -> Msg) {
-    let compact = v.width() < 440.0
+/// according to source order. Missing selected IDs leave all rows unselected.
+pub fn records<Msg>(mut v: ui.View<Msg>, key: str, entries: [Entry], selected: u64, headers: [str], layout: RecordLayout, t: Theme, send: (u64) -> Msg, available: f32 = 0.0) {
+    let compact = data_width(mut v, available) < 440.0
     v.col(key, ui.Box { gap: if layout == .Columns { 3.0 } else { 6.0 } }) { mut v =>
-        if layout == .Columns {
+        if entries.is_empty() { text(mut v, "empty", "No records", t, Text { muted: true }); return }
+        if layout == .Columns && !compact {
             v.row("header", ui.Box { h: .Fixed { pt: 32.0 }, pad: ui.Insets.xy(12.0, 0.0), gap: 12.0, align: .Center }) { mut v =>
                 text(mut v, "label", if headers.len() > 0 { headers[0] } else { "Name" }, t, Text { muted: true, fill: true, size: 12.0 })
-                if !compact { text(mut v, "context", if headers.len() > 1 { headers[1] } else { "Location" }, t, Text { muted: true, fill: true, size: 12.0 }) }
-                data_fixed(mut v, "value", if headers.len() > 2 { headers[2] } else { "Value" }, t, 88.0, true)
+                text(mut v, "context", if headers.len() > 1 { headers[1] } else { "Location" }, t, Text { muted: true, fill: true, size: 12.0 })
+                data_fixed(mut v, "value", if headers.len() > 2 { headers[2] } else { "Value" }, t, 88.0, 12.0)
                 v.spacer("indicator", .Fixed { pt: 18.0 }, .Hug)
             }
             divider(mut v, "rule", t, false)
@@ -123,18 +135,19 @@ pub fn records<Msg>(mut v: ui.View<Msg>, key: str, entries: [Entry], selected: u
             if layout == .Sections {
                 if i == 0 || entries[i].section != entries[i - 1].section {
                     if !entries[i].section.is_empty() {
-                        v.row_ix(entries.len() + i, ui.Box { h: .Fixed { pt: 34.0 }, pad: ui.Insets.xy(12.0, 0.0), align: .End }) { mut v =>
+                        v.row_at("section", entries[i].id, ui.Box { min_h: 30.0, pad: ui.Insets.xy(12.0, 0.0), align: .End }) { mut v =>
                             heading(mut v, "section", entries[i].section, t, 14.0)
                         }
                     }
                 }
             }
-            data_reading_row(mut v, i, entries[i], selected == i, layout == .Columns, compact, t, send)
+            data_reading_row(mut v, entries[i], selected == entries[i].id, layout == .Columns, compact, t, send)
         }
     }
 }
 
-priv fn data_tile<Msg>(mut v: ui.View<Msg>, index: u64, e: Entry, chosen: bool, height: f32, t: Theme, send: (u64) -> Msg) {
+priv fn data_tile<Msg>(mut v: ui.View<Msg>, e: Entry, chosen: bool, height: f32, t: Theme, send: (u64) -> Msg) {
+    let index = e.id
     let id = v.scope_id().index(index)
     let style = data_hit(mut v, id, t, chosen, e.enabled)
     v.col_ix(index, ui.Box { w: .Fill, gap: 8.0, pad: ui.Insets.all(8.0), style }) { mut v =>
@@ -142,11 +155,14 @@ priv fn data_tile<Msg>(mut v: ui.View<Msg>, index: u64, e: Entry, chosen: bool, 
         v.row("type", ui.Box { h: .Fixed { pt: height }, align: .Center, justify: .Center, style: v.style(ui.Style { bg: .Some(color(t.raised)), radius: 5.0 }) }) { mut v =>
             text(mut v, "format", e.type_name, t, Text { strong: true, size: 16.0, muted: true })
         }
-        text(mut v, "name", e.name, t, Text { fill: true, strong: true })
+        v.row("identity", ui.Box { gap: 4.0, align: .Center }) { mut v =>
+            text(mut v, "name", e.name, t, Text { fill: true, strong: true })
+            data_check(mut v, "indicator", t, chosen, e.enabled)
+        }
         if !e.location.is_empty() { text(mut v, "location", e.location, t, Text { muted: true, size: 12.0, fill: true }) }
     }
     if e.enabled { v.on_click(send(index)) }
-    data_semantic(mut v, e.name, chosen, e.enabled)
+    data_semantic(mut v, "${e.name}, ${e.location}", chosen, e.enabled)
 }
 
 priv fn data_neighbor(entries: [Entry], at: u64, forward: bool) -> Option<u64> {
@@ -162,28 +178,35 @@ priv fn data_neighbor(entries: [Entry], at: u64, forward: bool) -> Option<u64> {
     .None
 }
 
+/// A hidden selection is preserved by the owner. Never substitute another item.
+pub fn entry_position(entries: [Entry], chosen: u64) -> Option<u64> {
+    for i in 0..entries.len() { if entries[i].id == chosen { return .Some(i) } }
+    .None
+}
+
 /// Asset tiles emphasize names, search matches emphasize context, and the strip
 /// preserves a selected source's identity. Optional disabled entries never activate.
-pub fn assets<Msg>(mut v: ui.View<Msg>, key: str, entries: [Entry], chosen: u64, layout: AssetLayout, t: Theme, send: (u64) -> Msg) {
-    let width = v.width()
-    v.col(key, ui.Box { gap: 12.0 }) { mut v =>
+pub fn assets<Msg>(mut v: ui.View<Msg>, key: str, entries: [Entry], chosen: u64, layout: AssetLayout, t: Theme, send: (u64) -> Msg, available: f32 = 0.0) {
+    let width = data_width(mut v, available)
+    v.col(key, ui.Box { gap: 8.0 }) { mut v =>
+        if entries.is_empty() {
+            text(mut v, "empty", if layout == .Matches { "No matches" } else { "No assets" }, t, Text { muted: true })
+            v.describe_live_polite()
+            return
+        }
         if layout == .Tiles {
-            let columns: u64 = if width < 300.0 { 1 } else if width < 530.0 { 2 } else { 3 }
-            for r in 0..((entries.len() + columns - 1) / columns) {
-                v.row_ix(r, ui.Box { gap: 12.0, align: .Start }) { mut v =>
-                    for c in 0..columns {
-                        let i = r * columns + c
-                        if i < entries.len() { data_tile(mut v, i, entries[i], i == chosen, 96.0, t, send) }
-                        else { v.spacer("empty-$c", .Fill, .Hug) }
-                    }
-                }
+            // A single grid scope keeps the same focus owner across row boundaries.
+            let columns: u64 = if width < 360.0 { 1 } else if width < 620.0 { 2 } else { 3 }
+            let tracks = [ui.GridTrack.Fr { n: 1.0 }; 3]
+            v.grid("tiles", ui.Box { gap: 12.0 }, tracks[0..columns]) { mut v =>
+                for e in entries { data_tile(mut v, e, e.id == chosen, 70.0, t, send) }
             }
         } else if layout == .Matches {
             for i in 0..entries.len() {
                 let e = entries[i]
-                let id = v.scope_id().index(i)
-                let style = data_hit(mut v, id, t, chosen == i, e.enabled)
-                v.row_ix(i, ui.Box { h: .Fixed { pt: 78.0 }, pad: ui.Insets.all(10.0), gap: 12.0, align: .Center, style }) { mut v =>
+                let id = v.scope_id().index(e.id)
+                let style = data_hit(mut v, id, t, chosen == e.id, e.enabled)
+                v.row_ix(e.id, ui.Box { min_h: 66.0, pad: ui.Insets.xy(10.0, 6.0), gap: 12.0, align: .Center, style }) { mut v =>
                     if width > 370.0 {
                         v.row("type", ui.Box { w: .Fixed { pt: 64.0 }, h: .Fixed { pt: 54.0 }, justify: .Center, align: .Center, style: v.style(ui.Style { bg: .Some(color(t.raised)), radius: 4.0 }) }) { mut v =>
                             text(mut v, "label", e.type_name, t, Text { size: 12.0, muted: true, strong: true })
@@ -194,31 +217,48 @@ pub fn assets<Msg>(mut v: ui.View<Msg>, key: str, entries: [Entry], chosen: u64,
                         text(mut v, "location", e.location, t, Text { muted: true, size: 12.0, fill: true })
                         if !e.value.is_empty() { text(mut v, "match", e.value, t, Text { size: 12.0, fill: true }) }
                     }
-                    data_check(mut v, "indicator", t, chosen == i)
+                    data_check(mut v, "indicator", t, chosen == e.id, e.enabled)
                 }
-                if e.enabled { v.on_click(send(i)) }
-                data_semantic(mut v, e.name, chosen == i, e.enabled)
+                if e.enabled { v.on_click(send(e.id)) }
+                data_semantic(mut v, "${e.name}, ${e.location}, ${e.value}", chosen == e.id, e.enabled)
             }
-        } else if entries.len() > 0 {
-            let i = std.num.min(chosen, entries.len() - 1)
-            v.col("current", ui.Box { h: .Fixed { pt: 168.0 }, gap: 10.0, align: .Center, justify: .Center, pad: ui.Insets.all(16.0), style: v.style(ui.Style { bg: .Some(color(t.panel)), radius: 10.0 }) }) { mut v =>
+        } else if entry_position(entries, chosen) is .Some(i) {
+            v.col("current", ui.Box { min_h: 148.0, gap: 10.0, align: .Center, justify: .Center, pad: ui.Insets.all(16.0), style: v.style(ui.Style { bg: .Some(color(t.panel)), radius: 10.0 }) }) { mut v =>
                 text(mut v, "type", entries[i].type_name, t, Text { size: 26.0, strong: true, muted: true })
                 text(mut v, "name", entries[i].name, t, Text { strong: true, size: 16.0 })
+                v.describe_live_polite()
                 text(mut v, "context", entries[i].location, t, Text { muted: true })
+                text(mut v, "value", entries[i].value, t, Text { muted: true })
             }
-            let slots: u64 = if width < 385.0 { 1 } else if width < 610.0 { 2 } else { 3 }
-            let first = if i >= slots { i - slots + 1 } else { 0u64 }
+            if entries.len() == 1 { return }
+            let slots: u64 = if width < 610.0 { 2 } else { 3 }
+            let end = if entries.len() > slots { entries.len() - slots } else { 0u64 }
+            let first = if i > slots / 2 { std.num.min(i - slots / 2, end) } else { 0u64 }
             let previous = data_neighbor(entries, i, false)
             let next = data_neighbor(entries, i, true)
             v.row("navigation", ui.Box { gap: 12.0, align: .Center }) { mut v =>
-                action(mut v, "previous", "Previous", t, Action { kind: .Ghost, disabled: previous.is_none() }, send(previous ?? i))
+                action(mut v, "previous", "Previous", t, Action { kind: .Ghost, disabled: previous.is_none() }, send(entries[previous ?? i].id))
+                if previous is .Some(prev) { v.on_key(.Left, ui.Mods {}, send(entries[prev].id)) }
+                if next is .Some(after) { v.on_key(.Right, ui.Mods {}, send(entries[after].id)) }
                 v.spacer("between", .Fill, .Hug)
                 text(mut v, "position", "${i + 1} / ${entries.len()}", t, Text { muted: true })
                 v.spacer("after", .Fill, .Hug)
-                action(mut v, "next", "Next", t, Action { kind: .Ghost, disabled: next.is_none() }, send(next ?? i))
+                action(mut v, "next", "Next", t, Action { kind: .Ghost, disabled: next.is_none() }, send(entries[next ?? i].id))
+                if previous is .Some(prev) { v.on_key(.Left, ui.Mods {}, send(entries[prev].id)) }
+                if next is .Some(after) { v.on_key(.Right, ui.Mods {}, send(entries[after].id)) }
             }
+            if width < 385.0 { return }
             v.row("strip", ui.Box { gap: 8.0, align: .Start }) { mut v =>
-                for j in first..std.num.min(entries.len(), first + slots) { data_tile(mut v, j, entries[j], chosen == j, 48.0, t, send) }
+                for j in first..std.num.min(entries.len(), first + slots) {
+                    data_tile(mut v, entries[j], chosen == entries[j].id, 42.0, t, send)
+                    if previous is .Some(prev) { v.on_key(.Left, ui.Mods {}, send(entries[prev].id)) }
+                    if next is .Some(after) { v.on_key(.Right, ui.Mods {}, send(entries[after].id)) }
+                }
+            }
+        } else {
+            text(mut v, "missing", "Choose an asset", t, Text { muted: true })
+            for e in entries {
+                data_reading_row(mut v, e, false, false, false, t, send)
             }
         }
     }
@@ -228,12 +268,12 @@ priv fn data_fact_fields<Msg>(mut v: ui.View<Msg>, key: str, fields: [Fact], ver
     v.col(key, ui.Box { gap: if vertical { 14.0 } else { 8.0 } }) { mut v =>
         for i in 0..fields.len() {
             if vertical {
-                v.col_ix(i, ui.Box { gap: 4.0 }) { mut v =>
+                v.col_ix(fields[i].id, ui.Box { gap: 4.0 }) { mut v =>
                     text(mut v, "name", fields[i].name, t, Text { muted: true, size: 12.0, fill: true })
                     text(mut v, "value", fields[i].value, t, Text { fill: true })
                 }
             } else {
-                v.row_ix(i, ui.Box { h: .Fixed { pt: 42.0 }, gap: 14.0, align: .Center }) { mut v =>
+                v.row_ix(fields[i].id, ui.Box { min_h: 42.0, gap: 14.0, align: .Center }) { mut v =>
                     text(mut v, "name", fields[i].name, t, Text { muted: true, fill: true })
                     text(mut v, "value", fields[i].value, t, Text { strong: true, fill: true })
                 }
@@ -244,37 +284,52 @@ priv fn data_fact_fields<Msg>(mut v: ui.View<Msg>, key: str, fields: [Fact], ver
 }
 
 /// Facts, disclosure details, or an inspector with application-owned live preview.
-pub fn details<Msg>(mut v: ui.View<Msg>, key: str, title: str, fields: [Fact], expanded: u64, layout: DetailLayout, t: Theme, select: (u64) -> Msg, preview: (mut ui.View<Msg>) -> ()) {
-    let narrow = v.width() < 590.0
+pub fn details<Msg>(mut v: ui.View<Msg>, key: str, title: str, fields: [Fact], expanded: Option<u64>, layout: DetailLayout, t: Theme, select: (Option<u64>) -> Msg, preview: (mut ui.View<Msg>) -> (), available: f32 = 0.0) {
+    let width = data_width(mut v, available)
+    let narrow = width < 590.0
     v.col(key, ui.Box { gap: 16.0 }) { mut v =>
         if !title.is_empty() { heading(mut v, "title", title, t, 20.0) }
-        if layout == .Preview {
+        if fields.is_empty() {
+            if layout == .Preview { preview(mut v) }
+            text(mut v, "empty", "No properties", t, Text { muted: true })
+        } else if layout == .Preview {
             if narrow {
                 v.col("content", ui.Box { gap: 16.0 }) { mut v => preview(mut v)
-                    data_fact_fields(mut v, "metadata", fields, false, t) }
+                    data_fact_fields(mut v, "metadata", fields, width < 320.0, t) }
             } else {
                 v.row("inspector", ui.Box { gap: 20.0, align: .Start }) { mut v =>
                     v.col("preview", ui.Box { w: .Fill }) { mut v => preview(mut v) }
                     v.col("inspected", ui.Box { w: .Fixed { pt: 235.0 } }) { mut v => data_fact_fields(mut v, "metadata", fields, true, t) }
                 }
             }
-        } else if layout == .Facts { data_fact_fields(mut v, "metadata", fields, false, t) }
+        } else if layout == .Facts { data_fact_fields(mut v, "metadata", fields, width < 320.0, t) }
         else {
             for i in 0..fields.len() {
                 let field = fields[i]
-                let open = i == expanded
-                v.col_ix(i, ui.Box { gap: 8.0 }) { mut v =>
+                let expandable = !field.explanation.is_empty()
+                let open = expandable && expanded == .Some(field.id)
+                v.col_ix(field.id, ui.Box { gap: 8.0 }) { mut v =>
                     let id = v.scope_id().child("header")
-                    let style = data_hit(mut v, id, t, open, true)
-                    v.row("header", ui.Box { h: .Fixed { pt: 44.0 }, gap: 12.0, align: .Center, pad: ui.Insets.xy(10.0, 0.0), style }) { mut v =>
+                    let style = if expandable { data_hit(mut v, id, t, open, true) } else { ui.StyleId.none() }
+                    v.row("header", ui.Box { min_h: 44.0, gap: 12.0, align: .Center, pad: ui.Insets.xy(10.0, 0.0), style }) { mut v =>
                         text(mut v, "name", field.name, t, Text { strong: true, fill: true })
-                        text(mut v, "value", field.value, t, Text { muted: true })
-                        text(mut v, "disclosure", if open { "−" } else { "+" }, t, Text { strong: true, muted: true })
+                        text(mut v, "value", field.value, t, Text { muted: true, fill: true })
+                        if expandable {
+                            text(mut v, "disclosure", if open { "−" } else { "+" }, t, Text { strong: true, muted: true })
+                            v.decorative()
+                        }
                     }
-                    v.on_click(select(if open { fields.len() } else { i }))
-                    data_semantic(mut v, field.name, open, true)
-                    if open && !field.explanation.is_empty() {
-                        v.col("explanation", ui.Box { pad: ui.Insets.xy(10.0, 0.0) }) { mut v => text(mut v, "text", field.explanation, t, Text { fill: true, muted: true }) }
+                    if expandable {
+                        v.on_click(select(if open { .None } else { .Some(field.id) }))
+                        if open {
+                            v.on_key(.Escape, ui.Mods {}, select(.None))
+                            v.on_key(.Left, ui.Mods {}, select(.None))
+                        } else { v.on_key(.Right, ui.Mods {}, select(.Some(field.id))) }
+                        v.describe(if open { ui.EXPANDED } else { 0u8 }, "${field.name}, ${field.value}")
+                        v.describe_click_label(if open { "Collapse" } else { "Expand" })
+                    }
+                    if open {
+                        v.col("explanation", ui.Box { style: v.style(ui.Style { fade_enter: true }), pad: ui.Insets.xy(10.0, 0.0) }) { mut v => text(mut v, "text", field.explanation, t, Text { fill: true, muted: true }) }
                     }
                 }
             }
@@ -290,57 +345,82 @@ priv fn data_score<Msg>(mut v: ui.View<Msg>, key: str, fraction: f32, chosen: bo
     }
 }
 
+// Only use independent columns if every cell fits a single line. Longer values
+// keep their criterion beside them in the stacked layout.
+priv fn matrix_fits<Msg>(mut v: ui.View<Msg>, options: [Alternative], criteria: [str], width: f32) -> bool {
+    if options.len() > 4 { return false }
+    let column = (width - 8.0 * options.len().to_f32()) / (options.len() + 1).to_f32()
+    let font = ui.Font { size_pt: BODY_SIZE, face: ui.FACE_REGULAR }
+    for name in criteria { if v.measure_text(name, font) > column { return false } }
+    for o in options {
+        if v.measure_text(o.name, ui.Font { size_pt: BODY_SIZE, face: ui.FACE_SEMIBOLD }) + 42.0 > column { return false }
+        for value in o.attributes { if v.measure_text(value, font) + 20.0 > column { return false } }
+    }
+    true
+}
+
 /// Attribute table, score bars, or choices with details revealed only for the active one.
-pub fn compare<Msg>(mut v: ui.View<Msg>, key: str, options: [Alternative], criteria: [str], chosen: u64, layout: CompareLayout, t: Theme, select: (u64) -> Msg) {
-    let width = v.width()
+pub fn compare<Msg>(mut v: ui.View<Msg>, key: str, options: [Alternative], criteria: [str], chosen: u64, layout: CompareLayout, t: Theme, select: (u64) -> Msg, available: f32 = 0.0) {
+    let width = data_width(mut v, available)
     v.col(key, ui.Box { gap: 12.0 }) { mut v =>
-        if layout == .Attributes && width >= 600.0 && options.len() <= 4 {
-            v.row("header", ui.Box { gap: 10.0, align: .Center }) { mut v =>
-                v.spacer("criteria", .Fill, .Hug)
-                for i in 0..options.len() { v.col_ix(i, ui.Box { w: .Fill }) { mut v =>
-                    action(mut v, "choice", options[i].name, t, Action { full: true, selected: chosen == i, disabled: !options[i].enabled }, select(i))
-                } }
-            }
-            divider(mut v, "rule", t, false)
-            for i in 0..criteria.len() {
-                v.row_ix(i, ui.Box { h: .Fixed { pt: 44.0 }, gap: 10.0, align: .Center }) { mut v =>
-                    text(mut v, "criterion", criteria[i], t, Text { muted: true, fill: true })
-                    for j in 0..options.len() {
-                        v.col_ix(j, ui.Box { w: .Fill }) { mut v =>
-                            text(mut v, "value", if i < options[j].attributes.len() { options[j].attributes[i] } else { "—" }, t, Text { fill: true })
+        if options.is_empty() { text(mut v, "empty", "No alternatives", t, Text { muted: true }); return }
+        if layout == .Attributes && matrix_fits(mut v, options, criteria, width) {
+            // One hit area per whole column. All columns use the same row metrics.
+            v.row("matrix", ui.Box { gap: 8.0 }) { mut v =>
+                v.col("criteria", ui.Box { gap: 4.0 }) { mut v =>
+                    v.spacer("corner", .Fill, .Fixed { pt: 46.0 })
+                    for j in 0..criteria.len() {
+                        v.row_ix(j, ui.Box { min_h: 44.0, align: .Center }) { mut v =>
+                            text(mut v, "label", criteria[j], t, Text { muted: true, fill: true })
                         }
                     }
                 }
-                if i + 1 < criteria.len() { divider(mut v, "criterion-$i", t, false) }
+                for o in options {
+                    let selected = chosen == o.id
+                    let style = data_hit(mut v, v.scope_id().index(o.id), t, selected, o.enabled)
+                    v.col_ix(o.id, ui.Box { gap: 4.0, pad: ui.Insets.xy(10.0, 0.0), style }) { mut v =>
+                        v.row("heading", ui.Box { min_h: 46.0, gap: 4.0, align: .Center }) { mut v =>
+                            text(mut v, "name", o.name, t, Text { strong: true, fill: true })
+                            data_check(mut v, "indicator", t, selected, o.enabled)
+                        }
+                        for j in 0..criteria.len() {
+                            v.row_ix(j, ui.Box { min_h: 44.0, align: .Center }) { mut v =>
+                                text(mut v, "value", if j < o.attributes.len() { o.attributes[j] } else { "—" }, t, Text { fill: true })
+                            }
+                        }
+                    }
+                    if o.enabled { v.on_click(select(o.id)) }
+                    data_semantic(mut v, o.name, selected, o.enabled)
+                }
             }
         } else {
             for i in 0..options.len() {
                 let o = options[i]
-                let id = v.scope_id().index(i)
-                let style = data_hit(mut v, id, t, i == chosen, o.enabled)
-                v.col_ix(i, ui.Box { gap: 9.0, pad: ui.Insets.all(12.0), style }) { mut v =>
+                let id = v.scope_id().index(o.id)
+                let style = data_hit(mut v, id, t, o.id == chosen, o.enabled)
+                v.col_ix(o.id, ui.Box { gap: 9.0, pad: ui.Insets.all(12.0), style }) { mut v =>
                     v.row("title", ui.Box { gap: 10.0, align: .Center }) { mut v =>
                         text(mut v, "name", o.name, t, Text { fill: true, strong: true })
-                        data_check(mut v, "indicator", t, i == chosen)
+                        data_check(mut v, "indicator", t, o.id == chosen, o.enabled)
                     }
                     if layout == .Scores {
                         v.row("score", ui.Box { gap: 10.0, align: .Center }) { mut v =>
-                            data_score(mut v, "bar", o.fraction, i == chosen, std.f32.min(320.0, width * 0.5), t)
+                            data_score(mut v, "bar", o.fraction, o.id == chosen, std.f32.min(320.0, width * 0.5), t)
                             text(mut v, "number", o.score_label, t, Text { strong: true })
                         }
                     }
                     if !o.summary.is_empty() { text(mut v, "summary", o.summary, t, Text { muted: true, fill: true }) }
-                    if layout == .Attributes || (layout == .Choices && chosen == i) {
-                        for j in 0..std.num.min(criteria.len(), o.attributes.len()) {
+                    if layout == .Attributes || (layout == .Choices && chosen == o.id) {
+                        for j in 0..criteria.len() {
                             v.row_ix(j, ui.Box { gap: 12.0, align: .Center }) { mut v =>
                                 text(mut v, "name", criteria[j], t, Text { muted: true, fill: true })
-                                text(mut v, "value", o.attributes[j], t, Text {})
+                                text(mut v, "value", if j < o.attributes.len() { o.attributes[j] } else { "—" }, t, Text { fill: true })
                             }
                         }
                     }
                 }
-                if o.enabled { v.on_click(select(i)) }
-                data_semantic(mut v, o.name, i == chosen, o.enabled)
+                if o.enabled { v.on_click(select(o.id)) }
+                data_semantic(mut v, if layout == .Scores { "${o.name}, ${o.score_label}" } else { o.name }, o.id == chosen, o.enabled)
             }
         }
     }
@@ -363,17 +443,28 @@ priv fn data_signed<Msg>(mut v: ui.View<Msg>, key: str, value: f32, low: f32, hi
 
 /// Actual signed numeric data. Trend lines are straight and square points always
 /// include the first/last or sole observation. Exact readouts remain visible.
-pub fn history<Msg>(mut v: ui.View<Msg>, key: str, points: [Observation], chosen: u64, layout: HistoryLayout, t: Theme, select: (u64) -> Msg) {
+pub fn history<Msg>(mut v: ui.View<Msg>, key: str, points: [Observation], chosen: u64, layout: HistoryLayout, t: Theme, select: (u64) -> Msg, available: f32 = 0.0) {
     let low: f32 = 0.0
     let high: f32 = 0.0
     for p in points {
         low = std.f32.min(low, data_finite(p.value))
         high = std.f32.max(high, data_finite(p.value))
     }
-    let spread = std.f32.max(0.000001, high - low)
-    let width = std.f32.max(120.0, std.f32.min(620.0, v.width() - 12.0))
+    let spread = if high > low { high - low } else { 1.0 }
+    let width = std.f32.max(32.0, data_width(mut v, available) - 2.0)
+    // Reserve the same label and readout lanes for every bar, even for negative values.
+    let readout: f32 = 0.0
+    let label: f32 = 0.0
+    let font = ui.Font { size_pt: BODY_SIZE, face: ui.FACE_REGULAR }
+    for p in points {
+        readout = std.f32.max(readout, v.measure_text(p.readout, font).ceil())
+        if layout == .Bars { label = std.f32.max(label, v.measure_text(p.label, font).ceil()) }
+    }
+    readout = std.f32.min(readout + 2.0, width * 0.3)
+    let span = std.f32.max(12.0, std.f32.min(width * 0.45, width - readout - label - 80.0))
     v.col(key, ui.Box { gap: 12.0 }) { mut v =>
-        if layout == .Trend && points.len() > 0 {
+        if points.is_empty() { text(mut v, "empty", "No observations", t, Text { muted: true }); return }
+        if layout == .Trend {
             let h: f32 = 170.0
             v.canvas("plot", ui.Size { w: width, h }) { mut ctx, _ =>
                 let ground = ui.canvas.StrokeStyle { width: 1.0, ink: color(t.border) }
@@ -387,20 +478,31 @@ pub fn history<Msg>(mut v: ui.View<Msg>, key: str, points: [Observation], chosen
                     let x = if points.len() == 1 { width * 0.5 } else { 12.0 + (width - 24.0) * i.to_f32() / (points.len() - 1).to_f32() }
                     let y = 10.0 + (h - 20.0) * (1.0 - (data_finite(points[i].value) - low) / spread)
                     if i > 0 { ctx.line(ui.canvas.Pt.new(x0, y0), ui.canvas.Pt.new(x, y), ui.canvas.StrokeStyle { width: 1.5, ink: color(t.accent) }) }
-                    let d: f32 = if i == chosen { 8.0 } else { 5.0 }
-                    ctx.line(ui.canvas.Pt.new(x - d * 0.5, y), ui.canvas.Pt.new(x + d * 0.5, y), ui.canvas.StrokeStyle { width: d, ink: color(if i == chosen { t.accent } else { t.text }) })
+                    let d: f32 = if points[i].id == chosen { 9.0 } else { 5.0 }
+                    ctx.line(ui.canvas.Pt.new(x - d * 0.5, y), ui.canvas.Pt.new(x + d * 0.5, y), ui.canvas.StrokeStyle { width: d, ink: color(if points[i].id == chosen { t.accent } else { t.text }) })
                     x0 = x
                     y0 = y
+                }
+            }
+            v.describe_image("Trend")
+            v.on_input { move ev =>
+                match ev.kind {
+                    .Down { button: .Left, clicks: _ } => {
+                        let portion = std.f32.clamp((ev.x - 12.0) / (width - 24.0), 0.0, 1.0)
+                        let i = (portion * (points.len() - 1).to_f32()).round().to_u64()
+                        .Send(select(points[i].id))
+                    }
+                    _ => .Pass
                 }
             }
         }
         for i in 0..points.len() {
             let p = points[i]
-            let id = v.scope_id().index(i)
-            let style = data_hit(mut v, id, t, i == chosen, true)
-            v.row_ix(i, ui.Box { h: .Fixed { pt: if layout == .Events { 62.0 } else { 38.0 } }, gap: 12.0, pad: ui.Insets.xy(10.0, 0.0), align: .Center, style }) { mut v =>
+            let id = v.scope_id().index(p.id)
+            let style = data_hit(mut v, id, t, p.id == chosen, true)
+            v.row_ix(p.id, ui.Box { min_h: if layout == .Events { 62.0 } else { 40.0 }, gap: 12.0, pad: ui.Insets.xy(10.0, 0.0), align: .Center, style }) { mut v =>
                 if layout == .Events {
-                    v.rect("mark", ui.Box { w: .Fixed { pt: 8.0 }, h: .Fixed { pt: 8.0 }, style: v.style(ui.Style { bg: .Some(color(if i == chosen { t.accent } else { t.muted })) }) })
+                    v.rect("mark", ui.Box { w: .Fixed { pt: 8.0 }, h: .Fixed { pt: 8.0 }, style: v.style(ui.Style { bg: .Some(color(if p.id == chosen { t.accent } else { t.muted })) }) })
                     v.col("event", ui.Box { w: .Fill, gap: 4.0 }) { mut v =>
                         text(mut v, "label", p.label, t, Text { strong: true, fill: true })
                         text(mut v, "context", p.context, t, Text { muted: true, size: 12.0, fill: true })
@@ -408,13 +510,14 @@ pub fn history<Msg>(mut v: ui.View<Msg>, key: str, points: [Observation], chosen
                 } else {
                     text(mut v, "label", p.label, t, Text { fill: true })
                     if layout == .Bars {
-                        data_signed(mut v, "magnitude", p.value, low, high, i == chosen, std.f32.min(240.0, width * 0.38), t)
+                        data_signed(mut v, "magnitude", p.value, low, high, p.id == chosen, span, t)
                     }
                 }
-                text(mut v, "readout", p.readout, t, Text { strong: true })
+                data_fixed(mut v, "readout", p.readout, t, readout, BODY_SIZE)
+                data_check(mut v, "indicator", t, p.id == chosen)
             }
-            v.on_click(select(i))
-            data_semantic(mut v, p.label, i == chosen, true)
+            v.on_click(select(p.id))
+            data_semantic(mut v, "${p.label}, ${p.readout}, ${p.context}", p.id == chosen, true)
         }
     }
 }

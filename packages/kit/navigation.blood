@@ -13,24 +13,39 @@ pub struct Destination {
 }
 
 priv fn route_target<Msg>(mut v: ui.View<Msg>, key: str, title: str, label: str, active: bool, blocked: bool, width: ui.Sizing, centered: bool, t: Theme, move event: Msg) {
-    let rgb = if active { t.accent } else { t.text }
+    let base = if active { color(t.accent_soft) } else { ui.Color.clear() }
     let st = v.style(ui.Style {
-        focus_for: v.scope_id().child(key), radius: 6.0,
-        color: .Some(color(rgb)), font: ui.Font { size_pt: 14.0, face: ui.FACE_REGULAR },
-        bg: .Some(if active { color(t.accent_soft) } else { ui.Color.clear() }),
-        hover_bg: .Some(color(t.raised)), pressed_bg: .Some(color(t.accent_soft)),
-        text_align: .Some(if centered { .Center } else { .Left }), text_trim: .Cap, pad: ui.Insets.xy(10.0, 0.0),
-        opacity: if blocked { 0.48 } else { 1.0 }
+        focus_for: if blocked { ui.Id.none() } else { v.scope_id().child(key) },
+        radius: CONTROL_RADIUS, animate: true, bg: .Some(base),
+        border_w: 1.0, border: .Some(if active && centered { color(t.accent) } else { ui.Color.clear() }),
+        hover_bg: .Some(if blocked || active { base } else { color(t.raised) }),
+        pressed_bg: .Some(if blocked { base } else { color(t.accent_soft) })
     })
-    v.button_box(key, label, width, .Fixed { pt: 38.0 }, st, move event)
+    v.row(key, ui.Box { w: width, min_h: 38.0, gap: 6.0, pad: ui.Insets.xy(10.0, 6.0), style: st,
+        justify: if centered { .Center } else { .Start }, align: .Center }) { mut v =>
+        text(mut v, "label", label, t, Text { fill: !centered, muted: blocked, ink: if active && !blocked { .Some(t.accent) } else { .None } })
+        if !centered {
+            v.row("indicator", ui.Box { w: .Fixed { pt: 18.0 }, h: .Fixed { pt: 18.0 }, align: .Center, justify: .Center }) { mut v =>
+                text(mut v, "mark", if active { "✓" } else if blocked { "−" } else { "›" }, t, Text { size: 16.0, ink: .Some(if active && !blocked { t.accent } else { t.muted }) })
+                v.decorative()
+            }
+        }
+    }
+    if !blocked { v.on_click(move event) }
     v.describe(ui.SELECTABLE | (if active { ui.SELECTED } else { 0u8 }) | (if blocked { ui.DISABLED } else { 0u8 }), title)
 }
 
 /// Narrow persistent destination column with compact and accessible labels.
 pub fn route_rail<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, routes: [Destination], selected: str, t: Theme, choose: (u64) -> Msg) {
+    if routes.is_empty() { return }
     let narrow = true
-    for i in 0..routes.len() { if routes[i].compact.is_empty() { narrow = false } }
-    v.col(key, ui.Box { w: .Fixed { pt: if narrow { 70.0 } else { 160.0 } }, gap: 4.0 }) { mut v =>
+    let width: f32 = 70.0
+    for d in routes {
+        if d.compact.is_empty() { narrow = false }
+        width = std.f32.max(width, action_width(mut v, d.compact))
+    }
+    if width > 120.0 { narrow = false }
+    v.col(key, ui.Box { w: .Fixed { pt: if narrow { width } else { 160.0 } }, gap: 4.0 }) { mut v =>
         for i in 0..routes.len() {
             let d = routes[i]
             route_target(mut v, d.id, d.title, if narrow { d.compact } else { d.title }, d.id == selected, d.unavailable, .Fill, narrow, t, choose(i))
@@ -41,6 +56,7 @@ pub fn route_rail<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, routes: [Des
 /// Full-width destination list with readable names and one selectable target per row.
 pub fn route_index<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, routes: [Destination], selected: str, t: Theme, choose: (u64) -> Msg) {
     v.col(key, ui.Box { gap: 4.0 }) { mut v =>
+        if routes.is_empty() { text(mut v, "empty", "No items", t, Text { muted: true }) }
         for i in 0..routes.len() {
             let d = routes[i]
             route_target(mut v, d.id, d.title, d.title, d.id == selected, d.unavailable, .Fill, false, t, choose(i))
@@ -50,80 +66,77 @@ pub fn route_index<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, routes: [De
 
 /// Horizontal mode navigation keeps the workspace below it. Narrow layouts use named rows.
 pub fn mode_header<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, routes: [Destination], selected: str, t: Theme, choose: (u64) -> Msg) {
-    if v.width() < 360.0 { route_index(mut v, key, routes, selected, t, choose) }
-    else {
-        v.row(key, ui.Box { align: .Center, gap: 4.0 }) { mut v =>
-            for i in 0..routes.len() {
-                let d = routes[i]
-                v.col(d.id, ui.Box { w: .Hug, gap: 0.0 }) { mut v =>
-                    route_target(mut v, "mode", d.title, d.title, d.id == selected, d.unavailable, .Hug, true, t, choose(i))
-                    v.rect("indicator", ui.Box { w: .Fill, h: .Fixed { pt: 2.0 }, style: v.style(ui.Style { bg: .Some(color(if d.id == selected { t.accent } else { t.page })) }) })
-                    v.decorative()
-                }
-            }
+    mode_group(mut v, key, routes, selected, v.width() - 56.0, t, choose)
+}
+
+priv fn mode_group<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, routes: [Destination], selected: str, available: f32, t: Theme, choose: (u64) -> Msg) {
+    let required: f32 = 0.0
+    for d in routes { required += action_width(mut v, d.title) + 4.0 }
+    if required > available || routes.is_empty() { route_index(mut v, key, routes, selected, t, choose); return }
+    v.row(key, ui.Box { align: .Center, gap: 4.0 }) { mut v =>
+        for i in 0..routes.len() {
+            let d = routes[i]
+            route_target(mut v, d.id, d.title, d.title, d.id == selected, d.unavailable, .Hug, true, t, choose(i))
         }
     }
 }
 
 /// Flow split with a caller-owned left panel. Compact view places the panel above the reading area.
 pub fn folding_sidebar<Msg: std.Clone>(mut v: ui.View<Msg>, key: str, opened: bool, width: f32, t: Theme, move toggle: Msg, index: (mut ui.View<Msg>) -> (), content: (mut ui.View<Msg>) -> ()) {
-    let compact = v.width() < width + 310.0
+    let compact = v.width() < width + 350.0
     v.col(key, ui.Box { gap: 10.0 }) { mut v =>
-        action(mut v, "sidebar-toggle", if opened { "Hide sidebar" } else { "Show sidebar" }, t, Action { kind: .Ghost }, toggle.clone())
-        if !opened { v.col("work", ui.Box { gap: 12.0 }) { mut v => content(mut v) } }
-        else if compact {
-            v.col("index", ui.Box { gap: 5.0 }) { mut v => index(mut v) }
-            divider(mut v, "boundary", t, false)
-            v.col("work", ui.Box { gap: 12.0 }) { mut v => content(mut v) }
-        } else {
-            v.row("split", ui.Box { gap: 16.0 }) { mut v =>
-                v.col("index", ui.Box { w: .Fixed { pt: width }, gap: 5.0 }) { mut v => index(mut v) }
-                divider(mut v, "boundary", t, true)
-                v.col("work", ui.Box { gap: 12.0 }) { mut v => content(mut v) }
-            }
+        action_pair(mut v, "sidebar-toggle", ["Show sidebar", "Hide sidebar"], opened, t, Action { kind: .Ghost }, toggle.clone())
+        v.describe(if opened { ui.EXPANDED } else { 0u8 }, "Sidebar")
+        if opened { v.on_key(.Escape, ui.Mods {}, move toggle) }
+        // Keep the document under the same scope when the panel folds or a split stacks.
+        let split = if compact { v.open_col("split", ui.Box { gap: 10.0 }) } else { v.open_row("split", ui.Box { gap: 16.0 }) }
+        if opened {
+            v.col("index", ui.Box { w: if compact { .Fill } else { .Fixed { pt: width } }, gap: 5.0, style: v.style(ui.Style { fade_enter: true }) }) { mut v => index(mut v) }
+            divider(mut v, "boundary", t, !compact)
         }
+        v.col("work", ui.Box { gap: 12.0, style: v.style(ui.Style { animate: true }) }) { mut v => content(mut v) }
+        v.end(move split)
     }
 }
 
-/// Inspector is a secondary contextual surface, not a modal. The explicit close target restores
-/// space to the document and neither selected state nor edit data is discarded by this component.
+/// Keep the document mounted when its adjacent inspector is hidden.
 pub fn context_pane<Msg: std.Clone>(mut v: ui.View<Msg>, key: str, visible: bool, width: f32, title: str, t: Theme, move toggle: Msg, document: (mut ui.View<Msg>) -> (), details: (mut ui.View<Msg>) -> ()) {
-    let compact = v.width() < width + 320.0
+    let compact = v.width() < width + 350.0
     v.col(key, ui.Box { gap: 10.0 }) { mut v =>
         v.row("tools", ui.Box { justify: .End }) { mut v =>
-            action(mut v, "inspector-toggle", if visible { "Hide inspector" } else { "Inspect" }, t, Action { kind: .Ghost }, toggle.clone())
+            action_pair(mut v, "inspector-toggle", ["Inspect", "Hide inspector"], visible, t, Action { kind: .Ghost }, toggle.clone())
+            v.describe(if visible { ui.EXPANDED } else { 0u8 }, title)
+            if visible { v.on_key(.Escape, ui.Mods {}, toggle.clone()) }
         }
-        if visible && !compact {
-            v.row("split", ui.Box { gap: 16.0 }) { mut v =>
-                v.col("document", ui.Box { gap: 12.0 }) { mut v => document(mut v) }
-                divider(mut v, "boundary", t, true)
-                v.col("details", ui.Box { w: .Fixed { pt: width }, gap: 10.0 }) { mut v =>
-                    heading(mut v, "title", title, t, 16.0)
-                    details(mut v)
-                    action(mut v, "close", "Close inspector", t, Action { kind: .Ghost }, move toggle)
-                }
-            }
-        } else {
-            v.col("document", ui.Box { gap: 12.0 }) { mut v => document(mut v) }
-            if visible {
-                divider(mut v, "boundary", t, false)
-                v.col("details", ui.Box { gap: 10.0 }) { mut v =>
-                    heading(mut v, "title", title, t, 16.0)
-                    details(mut v)
-                    action(mut v, "close", "Close inspector", t, Action { kind: .Ghost }, move toggle)
-                }
+        let split = if compact { v.open_col("split", ui.Box { gap: 12.0 }) } else { v.open_row("split", ui.Box { gap: 16.0 }) }
+        v.col("document", ui.Box { gap: 12.0 }) { mut v => document(mut v) }
+        if visible {
+            divider(mut v, "boundary", t, !compact)
+            v.col("details", ui.Box { w: if compact { .Fill } else { .Fixed { pt: width } }, gap: 10.0, style: v.style(ui.Style { fade_enter: true }) }) { mut v =>
+                heading(mut v, "title", title, t, 16.0)
+                details(mut v)
             }
         }
+        v.end(move split)
     }
 }
 
 /// A record index and detail working together: the owner's selected record changes the detail slot.
 pub fn record_browser<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, entries: [Destination], selected: str, width: f32, t: Theme, choose: (u64) -> Msg, detail: (mut ui.View<Msg>) -> ()) {
-    if v.width() < width + 300.0 {
+    if entries.is_empty() { route_index(mut v, key, entries, selected, t, choose); return }
+    if v.width() < width + 340.0 {
         v.col(key, ui.Box { gap: 12.0 }) { mut v =>
-            route_index(mut v, "records", entries, selected, t, choose)
-            divider(mut v, "boundary", t, false)
-            v.col("detail", ui.Box { gap: 12.0 }) { mut v => detail(mut v) }
+            v.col("index", ui.Box { gap: 4.0 }) { mut v =>
+                v.col("records", ui.Box { gap: 4.0 }) { mut v =>
+                    for i in 0..entries.len() {
+                        let d = entries[i]
+                        route_target(mut v, d.id, d.title, d.title, d.id == selected, d.unavailable, .Fill, false, t, choose(i))
+                        if d.id == selected {
+                            v.col("detail-${d.id}", ui.Box { gap: 8.0, pad: ui.Insets.all(10.0) }) { mut v => detail(mut v) }
+                        }
+                    }
+                }
+            }
         }
     } else {
         v.row(key, ui.Box { gap: 16.0 }) { mut v =>
@@ -153,16 +166,22 @@ pub fn active_file(files: [OpenFile], current: str) -> Option<u64> {
 }
 
 priv fn file_row<Msg>(mut v: ui.View<Msg>, file: OpenFile, current: str, full: bool, t: Theme, move select: Msg, move close: Msg) {
-    v.row(file.id, ui.Box { w: if full { .Fill } else { .Hug }, align: .Center, gap: 3.0 }) { mut v =>
-        let width: ui.Sizing = if full { .Fill } else { .Fixed { pt: 96.0 } }
+    let width: ui.Sizing = if full { .Fill } else { .Hug }
+    v.row(file.id, ui.Box { w: width, align: .Center, gap: 3.0 }) { mut v =>
         route_target(mut v, "file", file.title, file.title, file.id == current, false, width, !full, t, move select)
-        if !file.protected { action(mut v, "close-file", file.close_title, t, Action { kind: .Ghost, height: 32.0 }, move close) }
+        if !file.protected {
+            action(mut v, "close-file", "×", t, Action { kind: .Ghost }, move close)
+            v.describe_click_label(file.close_title)
+            v.describe(0u8, file.close_title)
+        }
     }
 }
 
 /// Open-file strip for a few short document names; narrow screens fall back to a vertical list.
 pub fn document_strip<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, files: [OpenFile], current: str, t: Theme, select: (u64) -> Msg, close: (u64) -> Msg) {
-    if v.width() < 610.0 || files.len() > 3 { document_index(mut v, key, files, current, t, select, close) }
+    let widest: f32 = 0.0
+    for file in files { widest = std.f32.max(widest, action_width(mut v, file.title) + 52.0) }
+    if files.is_empty() || widest * files.len().to_f32() > v.width() - 56.0 || files.len() > 3 { document_index(mut v, key, files, current, t, select, close) }
     else {
         v.row(key, ui.Box { align: .Center, gap: 8.0 }) { mut v =>
             for i in 0..files.len() { file_row(mut v, files[i], current, false, t, select(i), close(i)) }
@@ -173,44 +192,52 @@ pub fn document_strip<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, files: [
 /// Open documents as rows, for long file names or when the index must remain visible.
 pub fn document_index<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, files: [OpenFile], current: str, t: Theme, select: (u64) -> Msg, close: (u64) -> Msg) {
     v.col(key, ui.Box { gap: 4.0 }) { mut v =>
+        if files.is_empty() { text(mut v, "empty", "No open documents", t, Text { muted: true }) }
         for i in 0..files.len() { file_row(mut v, files[i], current, true, t, select(i), close(i)) }
     }
 }
 
 /// Two independent document panes, each with its own selection. No hidden synchronized scroll.
 pub fn comparison_workspace<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, files: [Destination], a: str, b: str, t: Theme, choose_a: (u64) -> Msg, choose_b: (u64) -> Msg, left: (mut ui.View<Msg>) -> (), right: (mut ui.View<Msg>) -> ()) {
-    if v.width() < 680.0 {
-        v.col(key, ui.Box { gap: 18.0 }) { mut v =>
-            v.col("first", ui.Box { gap: 12.0 }) { mut v => mode_header(mut v, "choose", files, a, t, choose_a)
-                left(mut v) }
-            divider(mut v, "boundary", t, false)
-            v.col("second", ui.Box { gap: 12.0 }) { mut v => mode_header(mut v, "choose", files, b, t, choose_b)
-                right(mut v) }
-        }
-    } else {
-        v.row(key, ui.Box { gap: 16.0 }) { mut v =>
-            v.col("first", ui.Box { gap: 12.0 }) { mut v => mode_header(mut v, "choose", files, a, t, choose_a)
-                left(mut v) }
-            divider(mut v, "boundary", t, true)
-            v.col("second", ui.Box { gap: 12.0 }) { mut v => mode_header(mut v, "choose", files, b, t, choose_b)
-                right(mut v) }
-        }
+    if files.is_empty() { text(mut v, key, "No open documents", t, Text { muted: true }); return }
+    let compact = v.width() < 680.0
+    let width = if compact { v.width() - 56.0 } else { (v.width() - 89.0) / 2.0 }
+    let split = if compact { v.open_col(key, ui.Box { gap: 18.0 }) } else { v.open_row(key, ui.Box { gap: 16.0 }) }
+    v.col("first", ui.Box { gap: 12.0 }) { mut v =>
+        mode_group(mut v, "choose", files, a, width, t, choose_a)
+        left(mut v)
     }
+    divider(mut v, "boundary", t, !compact)
+    v.col("second", ui.Box { gap: 12.0 }) { mut v =>
+        mode_group(mut v, "choose", files, b, width, t, choose_b)
+        right(mut v)
+    }
+    v.end(move split)
 }
 
 /// Current location and ancestors. The current location is read-only.
 pub fn location_chain<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, ancestors: [Destination], t: Theme, jump: (u64) -> Msg) {
-    v.row(key, ui.Box { align: .Center, gap: 5.0 }) { mut v =>
-        for i in 0..ancestors.len() {
-            let entry = ancestors[i]
-            v.row(entry.id, ui.Box { w: .Hug, align: .Center, gap: 4.0 }) { mut v =>
-                if i > 0 { text(mut v, "separator", "/", t, Text { muted: true })
-                    v.decorative() }
-                if i + 1 == ancestors.len() { text(mut v, "current", entry.title, t, Text { strong: true }) }
-                else { action(mut v, "jump", entry.title, t, Action { kind: .Ghost, height: 32.0 }, jump(i)) }
+    if ancestors.is_empty() { return }
+    let required: f32 = 0.0
+    for entry in ancestors { required += action_width(mut v, entry.title) + 16.0 }
+    let wrap = required > v.width() - 56.0
+    let path = if wrap { v.open_col(key, ui.Box { gap: 3.0 }) } else { v.open_row(key, ui.Box { align: .Center, gap: 5.0 }) }
+    for i in 0..ancestors.len() {
+        let entry = ancestors[i]
+        v.row(entry.id, ui.Box { w: if wrap { .Fill } else { .Hug }, align: .Center, gap: 4.0, min_h: CONTROL_HEIGHT }) { mut v =>
+            if i > 0 {
+                text(mut v, "separator", "›", t, Text { muted: true })
+                v.decorative()
+            }
+            if i + 1 == ancestors.len() {
+                text(mut v, "current", entry.title, t, Text { strong: true, fill: wrap })
+                v.describe(ui.READ_ONLY, entry.title)
+            } else {
+                action(mut v, "jump", entry.title, t, Action { kind: .Ghost, full: wrap, disabled: entry.unavailable }, jump(i))
             }
         }
     }
+    v.end(move path)
 }
 
 /// Visible row projection of a hierarchical resource navigator; callers omit collapsed children.
@@ -232,26 +259,39 @@ pub struct TreeEntry {
 /// Expand/collapse and select are independent operations, not a double-click convention.
 pub fn hierarchy_index<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, entries: [TreeEntry], selected: str, t: Theme, select: (u64) -> Msg, toggle: (u64) -> Msg) {
     v.col(key, ui.Box { gap: 4.0 }) { mut v =>
+        if entries.is_empty() { text(mut v, "empty", "No items", t, Text { muted: true }) }
+        let indent = std.f32.max(action_width(mut v, "−"), action_width(mut v, "+"))
         for i in 0..entries.len() {
             let d = entries[i]
             v.row(d.id, ui.Box { align: .Center, gap: 4.0, pad: ui.Insets { left: std.num.min(d.level, 4u64).to_f32() * 17.0 } }) { mut v =>
-                if d.folder { action(mut v, "disclosure", if d.expanded { "−" } else { "+" }, t, Action { kind: .Ghost, height: 32.0 }, toggle(i))
-                    v.describe(0u8, d.disclosure_title) }
-                else { v.spacer("indent", .Fixed { pt: 36.0 }, .Fixed { pt: 32.0 }) }
+                if d.folder {
+                    action_pair(mut v, "disclosure", ["+", "−"], d.expanded, t, Action { kind: .Ghost }, toggle(i))
+                    v.describe(if d.expanded { ui.EXPANDED } else { 0u8 }, d.disclosure_title)
+                    v.describe_click_label(if d.expanded { "Collapse ${d.title}" } else { "Expand ${d.title}" })
+                    v.on_key(if d.expanded { .Left } else { .Right }, ui.Mods {}, toggle(i))
+                } else { v.spacer("indent", .Fixed { pt: indent }, .Fixed { pt: CONTROL_HEIGHT }) }
                 route_target(mut v, "select", d.title, d.title, selected == d.id, false, .Fill, false, t, select(i))
+                if d.folder { v.on_key(if d.expanded { .Left } else { .Right }, ui.Mods {}, toggle(i)) }
             }
         }
     }
 }
 
 /// A level-at-a-time navigator for deep paths or small windows, with a bounded back target.
-pub fn level_browser<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, location: str, at_top: bool, children: [Destination], t: Theme, move back: Msg, enter: (u64) -> Msg) {
+pub fn level_browser<Msg: std.Storable + std.Clone>(mut v: ui.View<Msg>, key: str, location: str, at_top: bool, children: [Destination], t: Theme, move back: Msg, enter: (u64) -> Msg) {
     v.col(key, ui.Box { gap: 10.0 }) { mut v =>
         v.row("header", ui.Box { align: .Center, gap: 8.0 }) { mut v =>
-            action(mut v, "parent", "Back", t, Action { kind: .Ghost, disabled: at_top }, move back)
+            action(mut v, "parent", "Back", t, Action { kind: .Ghost, disabled: at_top }, back.clone())
             heading(mut v, "location", location, t, 19.0)
         }
-        route_index(mut v, "children", children, "", t, enter)
+        v.col("children", ui.Box { gap: 4.0 }) { mut v =>
+            for i in 0..children.len() {
+                let d = children[i]
+                route_target(mut v, d.id, d.title, d.title, false, d.unavailable, .Fill, false, t, enter(i))
+                if !at_top { v.on_key(.Left, ui.Mods {}, back.clone()) }
+                if !d.unavailable { v.on_key(.Right, ui.Mods {}, enter(i)) }
+            }
+        }
     }
 }
 
@@ -261,57 +301,80 @@ pub struct CommandEntry {
     pub id: str
     /// Precise operation name.
     pub title: str
+    /// Optional complementary caption. Both states occupy the larger width.
+    pub alternate: str = ""
+    pub active: bool = false
     /// True while this operation cannot currently be performed.
     pub unavailable: bool = false
 }
 
-priv fn command_entry<Msg>(mut v: ui.View<Msg>, c: CommandEntry, style: ActionStyle, move event: Msg, t: Theme) {
-    action(mut v, c.id, c.title, t, Action { kind: style, disabled: c.unavailable, height: 34.0 }, move event)
+priv fn command_width<Msg>(mut v: ui.View<Msg>, c: CommandEntry) -> f32 {
+    std.f32.max(action_width(mut v, c.title), action_width(mut v, c.alternate))
+}
+
+priv fn command_entry<Msg>(mut v: ui.View<Msg>, c: CommandEntry, style: ActionStyle, move event: Msg, t: Theme, full: bool = false) {
+    let spec = Action { kind: style, disabled: c.unavailable, full }
+    if c.alternate.is_empty() { action(mut v, c.id, c.title, t, spec, move event) }
+    else { action_pair(mut v, c.id, [c.title.clone(), c.alternate.clone()], c.active, t, spec, move event) }
+}
+
+priv fn command_span<Msg>(mut v: ui.View<Msg>, commands: [CommandEntry]) -> f32 {
+    let span: f32 = 0.0
+    for c in commands { span += command_width(mut v, c) + 5.0 }
+    span
 }
 
 /// Primary command paired with always-available secondary actions.
 pub fn command_header<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, commands: [CommandEntry], primary: CommandEntry, t: Theme, selected: (u64) -> Msg, move submit: Msg) {
-    v.col(key, ui.Box { gap: 7.0 }) { mut v =>
-        if v.width() < 500.0 {
-            v.row("primary", ui.Box { justify: .End }) { mut v => command_entry(mut v, primary, .Primary, move submit, t) }
-            v.row("secondary", ui.Box { align: .Center, gap: 4.0 }) { mut v =>
-                for i in 0..commands.len() { command_entry(mut v, commands[i], .Ghost, selected(i), t) }
-            }
-        } else {
-            v.row("toolbar", ui.Box { align: .Center, gap: 5.0 }) { mut v =>
-                for i in 0..commands.len() { command_entry(mut v, commands[i], .Ghost, selected(i), t) }
-                v.spacer("separation", .Fill, .Hug)
-                command_entry(mut v, primary, .Primary, move submit, t)
-            }
-        }
-    }
+    let available = v.width() - 56.0
+    let span = command_span(mut v, commands)
+    let stack = span + command_width(mut v, primary) + 10.0 > available
+    let bar = if stack { v.open_col(key, ui.Box { gap: 6.0 }) } else { v.open_row(key, ui.Box { gap: 5.0, align: .Center }) }
+    let items = if span > available { v.open_col("secondary", ui.Box { gap: 4.0 }) } else { v.open_row("secondary", ui.Box { gap: 5.0 }) }
+    for i in 0..commands.len() { command_entry(mut v, commands[i], .Ghost, selected(i), t, span > available) }
+    v.end(move items)
+    command_entry(mut v, primary, .Primary, move submit, t)
+    v.end(move bar)
 }
 
 /// Contextual batch action bar. Caller supplies a concise selected-count label.
-pub fn batch_command_bar<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, visible: bool, selection_label: str, commands: [CommandEntry], t: Theme, selected: (u64) -> Msg, move clear: Msg) {
+pub fn batch_command_bar<Msg: std.Storable + std.Clone>(mut v: ui.View<Msg>, key: str, visible: bool, selection_label: str, commands: [CommandEntry], t: Theme, selected: (u64) -> Msg, move clear: Msg) {
     if !visible { return }
-    v.col(key, ui.Box { gap: 5.0, pad: ui.Insets.all(6.0), style: v.style(ui.Style { bg: .Some(color(t.raised)), radius: 6.0 }) }) { mut v =>
-        v.row("selection", ui.Box { justify: .SpaceBetween, align: .Center }) { mut v =>
-            text(mut v, "selected", selection_label, t, Text { strong: true })
-            action(mut v, "clear", "Clear selection", t, Action { kind: .Ghost, height: 34.0 }, move clear)
+    let stack = command_span(mut v, commands) > v.width() - 68.0
+    v.col(key, ui.Box { gap: 4.0, pad: ui.Insets.all(6.0), style: v.style(ui.Style { bg: .Some(color(t.raised)), radius: CONTROL_RADIUS, fade_enter: true }) }) { mut v =>
+        v.row("selection", ui.Box { gap: 8.0, align: .Center }) { mut v =>
+            v.col("count", ui.Box { pad: ui.Insets { left: CONTROL_INSET } }) { mut v => text(mut v, "selected", selection_label, t, Text { strong: true, fill: true }) }
+            v.describe_live_polite()
+            action(mut v, "clear", "Clear selection", t, Action { kind: .Ghost }, clear.clone())
+            v.on_key(.Escape, ui.Mods {}, clear.clone())
         }
-        v.row("commands", ui.Box { align: .Center, gap: 4.0 }) { mut v =>
-            for i in 0..commands.len() { command_entry(mut v, commands[i], .Ghost, selected(i), t) }
+        let items = if stack { v.open_col("commands", ui.Box { gap: 4.0 }) } else { v.open_row("commands", ui.Box { gap: 5.0 }) }
+        for i in 0..commands.len() {
+            command_entry(mut v, commands[i], .Ghost, selected(i), t, stack)
+            v.on_key(.Escape, ui.Mods {}, clear.clone())
         }
+        v.end(move items)
     }
 }
 
 /// Secondary actions stay behind disclosure and expand in the flow near their trigger.
 pub fn expandable_commands<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, opened: bool, options: [CommandEntry], primary: CommandEntry, t: Theme, move toggle: Msg, move commit: Msg, selected: (u64) -> Msg) {
     v.col(key, ui.Box { gap: 8.0 }) { mut v =>
-        v.row("toolbar", ui.Box { align: .Center, gap: 6.0 }) { mut v =>
-            command_entry(mut v, primary, .Primary, move commit, t)
-            action(mut v, "more", if opened { "Fewer actions" } else { "More actions" }, t, Action { kind: .Ghost }, toggle.clone())
+        let stack = command_width(mut v, primary) + action_width(mut v, "Fewer actions") > v.width() - 62.0
+        let bar = if stack { v.open_col("toolbar", ui.Box { gap: 6.0 }) } else { v.open_row("toolbar", ui.Box { gap: 6.0 }) }
+        command_entry(mut v, primary, .Primary, move commit, t)
+        if !options.is_empty() {
+            action_pair(mut v, "more", ["More actions", "Fewer actions"], opened, t, Action { kind: .Ghost }, toggle.clone())
+            v.describe(if opened { ui.EXPANDED } else { 0u8 }, "Secondary actions")
             if opened { v.on_key(.Escape, ui.Mods {}, toggle.clone()) }
         }
-        if opened {
-            v.col("commands", ui.Box { gap: 4.0 }) { mut v =>
-                for i in 0..options.len() { command_entry(mut v, options[i], .Ghost, selected(i), t) }
+        v.end(move bar)
+        if opened && !options.is_empty() {
+            v.col("commands", ui.Box { gap: 4.0, style: v.style(ui.Style { fade_enter: true }) }) { mut v =>
+                for i in 0..options.len() {
+                    command_entry(mut v, options[i], .Ghost, selected(i), t, true)
+                    v.on_key(.Escape, ui.Mods {}, toggle.clone())
+                }
             }
         }
     }

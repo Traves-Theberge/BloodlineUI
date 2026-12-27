@@ -12,8 +12,8 @@
     {
       "family": "Navigation / Primary navigation",
       "slug": "pattern:nav-rail",
-      "title": "Compact destination rail",
-      "use": "when familiar destinations need little permanent space",
+      "title": "Compact rail",
+      "use": "Keep frequent destinations beside your files.",
       "api": "bloodkit.route_rail",
       "example": "gallery/patterns/navigation.blood",
       "group": "navigation"
@@ -22,7 +22,7 @@
       "family": "Navigation / Primary navigation",
       "slug": "pattern:nav-destinations",
       "title": "Destination index",
-      "use": "when readable section names help users orient",
+      "use": "Show full destination names before opening a section.",
       "api": "bloodkit.route_index",
       "example": "gallery/patterns/navigation.blood",
       "group": "navigation"
@@ -31,7 +31,7 @@
       "family": "Navigation / Primary navigation",
       "slug": "pattern:nav-modes",
       "title": "Mode header",
-      "use": "when views share a work surface",
+      "use": "Switch between reading, outline and properties for one document.",
       "api": "bloodkit.mode_header",
       "example": "gallery/patterns/navigation.blood",
       "group": "navigation"
@@ -40,7 +40,7 @@
       "family": "Navigation / Panel layout",
       "slug": "pattern:nav-sidebar",
       "title": "Folding sidebar",
-      "use": "when the index must give way to work",
+      "use": "Hide the folder index to make room for the files.",
       "api": "bloodkit.folding_sidebar",
       "example": "gallery/patterns/navigation.blood",
       "group": "navigation"
@@ -49,7 +49,7 @@
       "family": "Navigation / Panel layout",
       "slug": "pattern:nav-inspector",
       "title": "Context inspector",
-      "use": "when secondary properties belong next to a document",
+      "use": "Review properties without leaving the document.",
       "api": "bloodkit.context_pane",
       "example": "gallery/patterns/navigation.blood",
       "group": "navigation"
@@ -58,7 +58,7 @@
       "family": "Navigation / Panel layout",
       "slug": "pattern:nav-master-detail",
       "title": "Record browser",
-      "use": "when list position should persist during review",
+      "use": "Keep your place while reading different records.",
       "api": "bloodkit.record_browser",
       "example": "gallery/patterns/navigation.blood",
       "group": "navigation"
@@ -67,7 +67,7 @@
       "family": "Navigation / Document layout",
       "slug": "pattern:nav-tab-strip",
       "title": "Open-file strip",
-      "use": "when switching among a few documents",
+      "use": "Switch between short titles and close individual documents.",
       "api": "bloodkit.document_strip",
       "example": "gallery/patterns/navigation.blood",
       "group": "navigation"
@@ -76,7 +76,7 @@
       "family": "Navigation / Document layout",
       "slug": "pattern:nav-open-documents",
       "title": "Open-file index",
-      "use": "when long filenames benefit from rows",
+      "use": "Keep long filenames visible beside the editor.",
       "api": "bloodkit.document_index",
       "example": "gallery/patterns/navigation.blood",
       "group": "navigation"
@@ -84,8 +84,8 @@
     {
       "family": "Navigation / Document layout",
       "slug": "pattern:nav-compare",
-      "title": "Comparison workspace",
-      "use": "when two independent selections are visible together",
+      "title": "Compare documents",
+      "use": "Choose a document independently in each pane.",
       "api": "bloodkit.comparison_workspace",
       "example": "gallery/patterns/navigation.blood",
       "group": "navigation"
@@ -94,7 +94,7 @@
       "family": "Navigation / Hierarchy and location",
       "slug": "pattern:nav-breadcrumb",
       "title": "Location chain",
-      "use": "when a parent can be reached directly",
+      "use": "Jump directly to a parent folder.",
       "api": "bloodkit.location_chain",
       "example": "gallery/patterns/navigation.blood",
       "group": "navigation"
@@ -103,7 +103,7 @@
       "family": "Navigation / Hierarchy and location",
       "slug": "pattern:nav-tree",
       "title": "Hierarchy index",
-      "use": "when branches need independent disclosure",
+      "use": "Expand folders without changing the selected item.",
       "api": "bloodkit.hierarchy_index",
       "example": "gallery/patterns/navigation.blood",
       "group": "navigation"
@@ -112,7 +112,7 @@
       "family": "Navigation / Hierarchy and location",
       "slug": "pattern:nav-drilldown",
       "title": "Level browser",
-      "use": "when space favors one level at a time",
+      "use": "Move one level at a time and back up the same path.",
       "api": "bloodkit.level_browser",
       "example": "gallery/patterns/navigation.blood",
       "group": "navigation"
@@ -121,7 +121,7 @@
       "family": "Navigation / Commands",
       "slug": "pattern:nav-command-bar",
       "title": "Command header",
-      "use": "when primary and frequent operations are distinct",
+      "use": "Keep frequent actions beside the review command.",
       "api": "bloodkit.command_header",
       "example": "gallery/patterns/navigation.blood",
       "group": "navigation"
@@ -130,7 +130,7 @@
       "family": "Navigation / Commands",
       "slug": "pattern:nav-selection-bar",
       "title": "Batch commands",
-      "use": "when selection activates contextual actions",
+      "use": "Select documents to reveal group actions.",
       "api": "bloodkit.batch_command_bar",
       "example": "gallery/patterns/navigation.blood",
       "group": "navigation"
@@ -138,8 +138,8 @@
     {
       "family": "Navigation / Commands",
       "slug": "pattern:nav-command-disclosure",
-      "title": "Expanded commands",
-      "use": "when occasional operations should remain hidden until needed",
+      "title": "More actions",
+      "use": "Show occasional actions only when needed.",
       "api": "bloodkit.expandable_commands",
       "example": "gallery/patterns/navigation.blood",
       "group": "navigation"
@@ -148,7 +148,7 @@
       "family": "Forms / Entry",
       "slug": "pattern:form-quick",
       "title": "Quick creation",
-      "use": "A single name or value is enough to create an item.",
+      "use": "Create a project from its name.",
       "api": "bloodkit.form_quick",
       "example": "gallery/patterns/forms.blood",
       "group": "forms"
@@ -157,7 +157,7 @@
       "family": "Forms / Entry",
       "slug": "pattern:form-pair",
       "title": "Paired profile fields",
-      "use": "Two related drafts need independent inline validation and a shared commit.",
+      "use": "Check both fields before saving the profile.",
       "api": "bloodkit.form_pair",
       "example": "gallery/patterns/forms.blood",
       "group": "forms"
@@ -166,7 +166,7 @@
       "family": "Forms / Entry",
       "slug": "pattern:form-wizard",
       "title": "Sequential setup",
-      "use": "Collect prerequisites step by step before creating a workspace.",
+      "use": "Keep earlier answers when moving between steps.",
       "api": "bloodkit.form_wizard",
       "example": "gallery/patterns/forms.blood",
       "group": "forms"
@@ -175,7 +175,7 @@
       "family": "Forms / Entry",
       "slug": "pattern:form-form-review",
       "title": "Review before commit",
-      "use": "Let users check entered details before an explicit commitment.",
+      "use": "Review the profile before confirming it.",
       "api": "bloodkit.form_review",
       "example": "gallery/patterns/forms.blood",
       "group": "forms"
@@ -184,7 +184,7 @@
       "family": "Forms / Selection",
       "slug": "pattern:form-segments",
       "title": "Mode switch",
-      "use": "Switch rapidly between a few equally ranked presentation modes.",
+      "use": "Switch views of the same files.",
       "api": "bloodkit.form_segments",
       "example": "gallery/patterns/forms.blood",
       "group": "forms"
@@ -193,7 +193,7 @@
       "family": "Forms / Selection",
       "slug": "pattern:form-rich-choice",
       "title": "Comparative options",
-      "use": "Explain the consequences of mutually exclusive options.",
+      "use": "Compare how each sync option uses your network.",
       "api": "bloodkit.form_option_list",
       "example": "gallery/patterns/forms.blood",
       "group": "forms"
@@ -202,7 +202,7 @@
       "family": "Forms / Selection",
       "slug": "pattern:form-checklist",
       "title": "Independent selections",
-      "use": "Toggle several options with a visible count.",
+      "use": "Choose any combination of notification channels.",
       "api": "bloodkit.form_checklist",
       "example": "gallery/patterns/forms.blood",
       "group": "forms"
@@ -211,7 +211,7 @@
       "family": "Forms / Selection",
       "slug": "pattern:form-transfer",
       "title": "Available and included",
-      "use": "Add or remove multiple items from an explicit selection.",
+      "use": "Move files between two lists.",
       "api": "bloodkit.form_transfer",
       "example": "gallery/patterns/forms.blood",
       "group": "forms"
@@ -220,7 +220,7 @@
       "family": "Forms / Search",
       "slug": "pattern:form-live-search",
       "title": "Inline live results",
-      "use": "Search while typing without leaving the current surface.",
+      "use": "Find a file by name or collection.",
       "api": "bloodkit.form_live_search",
       "example": "gallery/patterns/forms.blood",
       "group": "forms"
@@ -229,7 +229,7 @@
       "family": "Forms / Search",
       "slug": "pattern:form-scoped-search",
       "title": "Query with category",
-      "use": "Search several content types while preserving the category.",
+      "use": "Keep the query when switching file types.",
       "api": "bloodkit.form_scoped_search",
       "example": "gallery/patterns/forms.blood",
       "group": "forms"
@@ -238,7 +238,7 @@
       "family": "Forms / Search",
       "slug": "pattern:form-advanced-search",
       "title": "Progressive filters",
-      "use": "Reveal uncommon conditions only when the user needs them.",
+      "use": "Apply several filters together and keep the previous results while editing.",
       "api": "bloodkit.form_advanced_search",
       "example": "gallery/patterns/forms.blood",
       "group": "forms"
@@ -247,7 +247,7 @@
       "family": "Forms / Search",
       "slug": "pattern:form-history-search",
       "title": "Recent and suggested terms",
-      "use": "Offer recent queries before typing, matching suggestions afterwards.",
+      "use": "Start with a recent search or type for suggestions.",
       "api": "bloodkit.form_history_search",
       "example": "gallery/patterns/forms.blood",
       "group": "forms"
@@ -256,7 +256,7 @@
       "family": "Forms / Values and dates",
       "slug": "pattern:form-stepper",
       "title": "Bounded quantity",
-      "use": "Adjust an exact discrete quantity without crossing its limits.",
+      "use": "Adjust the number of copies within a fixed range.",
       "api": "bloodkit.form_stepper",
       "example": "gallery/patterns/forms.blood",
       "group": "forms"
@@ -265,7 +265,7 @@
       "family": "Forms / Values and dates",
       "slug": "pattern:form-slider-presets",
       "title": "Continuous scale and presets",
-      "use": "Combine approximate slider adjustment with exact preset values.",
+      "use": "Drag to adjust zoom or choose an exact preset.",
       "api": "bloodkit.form_slider_presets",
       "example": "gallery/patterns/forms.blood",
       "group": "forms"
@@ -274,7 +274,7 @@
       "family": "Forms / Values and dates",
       "slug": "pattern:form-interval",
       "title": "Ordered interval",
-      "use": "Set the two independent bounds of a numeric range.",
+      "use": "Set start and end without crossing the other limit.",
       "api": "bloodkit.form_interval",
       "example": "gallery/patterns/forms.blood",
       "group": "forms"
@@ -283,7 +283,7 @@
       "family": "Forms / Values and dates",
       "slug": "pattern:form-schedule",
       "title": "Date and time entry",
-      "use": "Validate a specific civil date and local time before scheduling.",
+      "use": "Check the date and local time before scheduling.",
       "api": "bloodkit.form_schedule",
       "example": "gallery/patterns/forms.blood",
       "group": "forms"
@@ -292,7 +292,7 @@
       "family": "Forms / Preferences and access",
       "slug": "pattern:form-preferences",
       "title": "Immediate preferences",
-      "use": "Update low-risk personal settings immediately.",
+      "use": "Apply personal settings immediately.",
       "api": "bloodkit.form_preferences",
       "example": "gallery/patterns/forms.blood",
       "group": "forms"
@@ -301,7 +301,7 @@
       "family": "Forms / Preferences and access",
       "slug": "pattern:form-permissions",
       "title": "Permission draft",
-      "use": "Review security-sensitive permission changes before saving.",
+      "use": "Save or discard permission changes together.",
       "api": "bloodkit.form_permissions",
       "example": "gallery/patterns/forms.blood",
       "group": "forms"
@@ -310,7 +310,7 @@
       "family": "Forms / Preferences and access",
       "slug": "pattern:form-policy",
       "title": "Exclusive policy",
-      "use": "Choose a policy, restore its default and save explicitly.",
+      "use": "Compare a new sync policy with the saved one.",
       "api": "bloodkit.form_policy",
       "example": "gallery/patterns/forms.blood",
       "group": "forms"
@@ -319,7 +319,7 @@
       "family": "Forms / Preferences and access",
       "slug": "pattern:form-guarded-setting",
       "title": "Guarded reset",
-      "use": "Explain a destructive setting before the final action.",
+      "use": "Review what a reset removes before committing.",
       "api": "bloodkit.form_guarded_setting",
       "example": "gallery/patterns/forms.blood",
       "group": "forms"
@@ -328,7 +328,7 @@
       "family": "Data / Records",
       "slug": "pattern:data-record-readable",
       "title": "Reading rows",
-      "use": "Scan record names with contextual information.",
+      "use": "Scan filenames and their collections.",
       "api": "bloodkit.records · RecordLayout.Readable",
       "example": "gallery/patterns/data.blood",
       "group": "data"
@@ -337,7 +337,7 @@
       "family": "Data / Records",
       "slug": "pattern:data-record-columns",
       "title": "Aligned columns",
-      "use": "Review the same values across many records.",
+      "use": "Sort by date while keeping the selected file.",
       "api": "bloodkit.records · RecordLayout.Columns",
       "example": "gallery/patterns/data.blood",
       "group": "data"
@@ -346,7 +346,7 @@
       "family": "Data / Records",
       "slug": "pattern:data-record-sections",
       "title": "Grouped records",
-      "use": "Find items by chronological or categorical grouping.",
+      "use": "Find recent files by date group.",
       "api": "bloodkit.records · RecordLayout.Sections",
       "example": "gallery/patterns/data.blood",
       "group": "data"
@@ -354,8 +354,8 @@
     {
       "family": "Data / Asset browsing",
       "slug": "pattern:data-asset-tiles",
-      "title": "Asset identity grid",
-      "use": "Browse file names and formats in a visual grid.",
+      "title": "File grid",
+      "use": "Browse files by format and name.",
       "api": "bloodkit.assets · AssetLayout.Tiles",
       "example": "gallery/patterns/data.blood",
       "group": "data"
@@ -364,7 +364,7 @@
       "family": "Data / Asset browsing",
       "slug": "pattern:data-asset-matches",
       "title": "Search result rows",
-      "use": "Compare search matches and their context.",
+      "use": "Search by filename or collection.",
       "api": "bloodkit.assets · AssetLayout.Matches",
       "example": "gallery/patterns/data.blood",
       "group": "data"
@@ -373,7 +373,7 @@
       "family": "Data / Asset browsing",
       "slug": "pattern:data-asset-strip",
       "title": "Selected item strip",
-      "use": "Traverse a sequence without losing the selected source.",
+      "use": "Step through files without losing your place.",
       "api": "bloodkit.assets · AssetLayout.Strip",
       "example": "gallery/patterns/data.blood",
       "group": "data"
@@ -382,7 +382,7 @@
       "family": "Data / Details and preview",
       "slug": "pattern:data-detail-facts",
       "title": "Property sheet",
-      "use": "Inspect comparable properties with aligned labels.",
+      "use": "Read the properties of one file.",
       "api": "bloodkit.details · DetailLayout.Facts",
       "example": "gallery/patterns/data.blood",
       "group": "data"
@@ -391,7 +391,7 @@
       "family": "Data / Details and preview",
       "slug": "pattern:data-detail-expand",
       "title": "Expandable properties",
-      "use": "Reveal explanation only when requested.",
+      "use": "Open a property for more detail.",
       "api": "bloodkit.details · DetailLayout.Expand",
       "example": "gallery/patterns/data.blood",
       "group": "data"
@@ -399,8 +399,8 @@
     {
       "family": "Data / Details and preview",
       "slug": "pattern:data-detail-preview",
-      "title": "Content with inspector",
-      "use": "Read application-owned preview alongside metadata.",
+      "title": "Preview and details",
+      "use": "Read the findings or appendix alongside file properties.",
       "api": "bloodkit.details · DetailLayout.Preview",
       "example": "gallery/patterns/data.blood",
       "group": "data"
@@ -409,7 +409,7 @@
       "family": "Data / Comparison",
       "slug": "pattern:data-compare-attributes",
       "title": "Attribute matrix",
-      "use": "Compare each choice against the same criteria.",
+      "use": "Compare storage options by attribute.",
       "api": "bloodkit.compare · CompareLayout.Attributes",
       "example": "gallery/patterns/data.blood",
       "group": "data"
@@ -417,8 +417,8 @@
     {
       "family": "Data / Comparison",
       "slug": "pattern:data-compare-scores",
-      "title": "Aligned score bars",
-      "use": "Review exact scores with a shared quantitative scale.",
+      "title": "Score bars",
+      "use": "Compare exact scores on a common scale.",
       "api": "bloodkit.compare · CompareLayout.Scores",
       "example": "gallery/patterns/data.blood",
       "group": "data"
@@ -426,8 +426,8 @@
     {
       "family": "Data / Comparison",
       "slug": "pattern:data-compare-choices",
-      "title": "Progressive alternatives",
-      "use": "Choose an option while exposing only its relevant details.",
+      "title": "Option details",
+      "use": "Inspect the selected option in detail.",
       "api": "bloodkit.compare · CompareLayout.Choices",
       "example": "gallery/patterns/data.blood",
       "group": "data"
@@ -436,7 +436,7 @@
       "family": "Data / History and charts",
       "slug": "pattern:data-history-bars",
       "title": "Measured bars",
-      "use": "Compare values on one scale.",
+      "use": "Compare daily file counts from zero.",
       "api": "bloodkit.history · HistoryLayout.Bars",
       "example": "gallery/patterns/data.blood",
       "group": "data"
@@ -444,8 +444,8 @@
     {
       "family": "Data / History and charts",
       "slug": "pattern:data-history-trend",
-      "title": "Straight-line trend",
-      "use": "Read changes across an ordered sequence of observations.",
+      "title": "Trend line",
+      "use": "Select a point to inspect the change that day.",
       "api": "bloodkit.history · HistoryLayout.Trend",
       "example": "gallery/patterns/data.blood",
       "group": "data"
@@ -454,7 +454,7 @@
       "family": "Data / History and charts",
       "slug": "pattern:data-history-events",
       "title": "Event history",
-      "use": "Trace changes along a chronological list.",
+      "use": "Trace the people and events behind each change.",
       "api": "bloodkit.history · HistoryLayout.Events",
       "example": "gallery/patterns/data.blood",
       "group": "data"
@@ -463,7 +463,7 @@
       "family": "Feedback / Task status",
       "slug": "pattern:feedback-counter",
       "title": "Completed file count",
-      "use": "Use when a true completed-unit count and total are available.",
+      "use": "Show completed files when the total is known.",
       "api": "bloodkit.task_counter",
       "example": "gallery/patterns/feedback.blood",
       "group": "feedback"
@@ -472,7 +472,7 @@
       "family": "Feedback / Task status",
       "slug": "pattern:feedback-await",
       "title": "Response wait",
-      "use": "Use when the external response is pending and a duration cannot be estimated.",
+      "use": "Let people stop waiting for a device.",
       "api": "bloodkit.request_wait",
       "example": "gallery/patterns/feedback.blood",
       "group": "feedback"
@@ -481,7 +481,7 @@
       "family": "Feedback / Task status",
       "slug": "pattern:feedback-stages",
       "title": "Ordered task steps",
-      "use": "Use when a pipeline advances by observable completion of named stages.",
+      "use": "Track completion by stage.",
       "api": "bloodkit.task_steps",
       "example": "gallery/patterns/feedback.blood",
       "group": "feedback"
@@ -490,7 +490,7 @@
       "family": "Feedback / Task status",
       "slug": "pattern:feedback-task-tray",
       "title": "Background task tray",
-      "use": "Use for nonblocking tasks whose details are available on demand.",
+      "use": "Inspect background exports without leaving the file list.",
       "api": "bloodkit.task_tray",
       "example": "gallery/patterns/feedback.blood",
       "group": "feedback"
@@ -499,7 +499,7 @@
       "family": "Feedback / Empty and failure",
       "slug": "pattern:feedback-first-use",
       "title": "First-use workspace",
-      "use": "Use when creating the first object is the useful next step.",
+      "use": "Offer the first meaningful action in an empty workspace.",
       "api": "bloodkit.empty_start",
       "example": "gallery/patterns/feedback.blood",
       "group": "feedback"
@@ -508,7 +508,7 @@
       "family": "Feedback / Empty and failure",
       "slug": "pattern:feedback-no-results",
       "title": "Filter returned nothing",
-      "use": "Use when existing data is hidden by a query or filter.",
+      "use": "Clear a filter that hides all files.",
       "api": "bloodkit.no_matches",
       "example": "gallery/patterns/feedback.blood",
       "group": "feedback"
@@ -517,7 +517,7 @@
       "family": "Feedback / Empty and failure",
       "slug": "pattern:feedback-refresh",
       "title": "Recover while retaining data",
-      "use": "Use when refreshing fails but previous results remain usable.",
+      "use": "Keep the last file list usable after a failed refresh.",
       "api": "bloodkit.refresh_recovery",
       "example": "gallery/patterns/feedback.blood",
       "group": "feedback"
@@ -526,7 +526,7 @@
       "family": "Feedback / Empty and failure",
       "slug": "pattern:feedback-offline-access",
       "title": "Offline workspace",
-      "use": "Use when local files can still be used without connectivity.",
+      "use": "Browse downloaded files while offline.",
       "api": "bloodkit.connection_strip",
       "example": "gallery/patterns/feedback.blood",
       "group": "feedback"
@@ -535,7 +535,7 @@
       "family": "Feedback / Notification and undo",
       "slug": "pattern:feedback-acknowledge",
       "title": "Quiet acknowledgement",
-      "use": "Use for successful, low-risk operations that need no interruption.",
+      "use": "Confirm a save without interrupting work.",
       "api": "bloodkit.acknowledgement",
       "example": "gallery/patterns/feedback.blood",
       "group": "feedback"
@@ -544,7 +544,7 @@
       "family": "Feedback / Notification and undo",
       "slug": "pattern:feedback-reversal",
       "title": "Reversible operation",
-      "use": "Use when the caller has a defined undo opportunity.",
+      "use": "Undo an archive action while it can still be reversed.",
       "api": "bloodkit.reversal_strip",
       "example": "gallery/patterns/feedback.blood",
       "group": "feedback"
@@ -553,7 +553,7 @@
       "family": "Feedback / Notification and undo",
       "slug": "pattern:feedback-blocker",
       "title": "Action required",
-      "use": "Use when a condition must be repaired before continuing.",
+      "use": "Explain what blocks the next step and how to fix it.",
       "api": "bloodkit.action_needed",
       "example": "gallery/patterns/feedback.blood",
       "group": "feedback"
@@ -562,7 +562,7 @@
       "family": "Feedback / Notification and undo",
       "slug": "pattern:feedback-event-history",
       "title": "Notification history",
-      "use": "Use when events need a persistently selectable original context.",
+      "use": "Select a notification to see its context.",
       "api": "bloodkit.event_history",
       "example": "gallery/patterns/feedback.blood",
       "group": "feedback"
@@ -571,7 +571,7 @@
       "family": "Feedback / Confirmation and recovery",
       "slug": "pattern:feedback-quick-decision",
       "title": "Local confirmation",
-      "use": "Use for a small, recoverable interruption in the current task.",
+      "use": "Confirm a reversible interruption in place.",
       "api": "bloodkit.quick_decision",
       "example": "gallery/patterns/feedback.blood",
       "group": "feedback"
@@ -580,7 +580,7 @@
       "family": "Feedback / Confirmation and recovery",
       "slug": "pattern:feedback-impact-review",
       "title": "Affected items review",
-      "use": "Use before an irreversible operation on a known item list.",
+      "use": "List the files that will be permanently deleted.",
       "api": "bloodkit.impact_review",
       "example": "gallery/patterns/feedback.blood",
       "group": "feedback"
@@ -589,7 +589,7 @@
       "family": "Feedback / Confirmation and recovery",
       "slug": "pattern:feedback-phrase-gate",
       "title": "Exact typed approval",
-      "use": "Use before resetting an important workspace or irreversible scope.",
+      "use": "Require an exact phrase before resetting the workspace.",
       "api": "bloodkit.phrase_gate",
       "example": "gallery/patterns/feedback.blood",
       "group": "feedback"
@@ -598,7 +598,7 @@
       "family": "Feedback / Confirmation and recovery",
       "slug": "pattern:feedback-resolve-version",
       "title": "Resolve recoverable versions",
-      "use": "Use when restoring a draft may supersede an existing version.",
+      "use": "Compare a saved version with a recovered draft.",
       "api": "bloodkit.version_resolution",
       "example": "gallery/patterns/feedback.blood",
       "group": "feedback"
@@ -607,7 +607,7 @@
       "family": "Feedback / On-demand information",
       "slug": "pattern:feedback-local-help",
       "title": "Adjacent help",
-      "use": "Use when a setting needs optional explanation next to its control.",
+      "use": "Explain a choice next to the control.",
       "api": "bloodkit.local_help",
       "example": "gallery/patterns/feedback.blood",
       "group": "feedback"
@@ -616,7 +616,7 @@
       "family": "Feedback / On-demand information",
       "slug": "pattern:feedback-details-toggle",
       "title": "Technical detail",
-      "use": "Use when error diagnostics are optional rather than the main outcome.",
+      "use": "Reveal diagnostic details on request.",
       "api": "bloodkit.details_toggle",
       "example": "gallery/patterns/feedback.blood",
       "group": "feedback"
@@ -625,7 +625,7 @@
       "family": "Feedback / On-demand information",
       "slug": "pattern:feedback-walkthrough",
       "title": "Finite guidance",
-      "use": "Use when optional onboarding advances step-by-step with a clear exit.",
+      "use": "Offer a short guide with a way out at each step.",
       "api": "bloodkit.walkthrough",
       "example": "gallery/patterns/feedback.blood",
       "group": "feedback"
@@ -634,7 +634,7 @@
       "family": "Feedback / On-demand information",
       "slug": "pattern:feedback-context-inspector",
       "title": "Responsive inspector",
-      "use": "Use to preserve the object while viewing extra context without a modal.",
+      "use": "Inspect a file while keeping its controls in reach.",
       "api": "bloodkit.context_inspector",
       "example": "gallery/patterns/feedback.blood",
       "group": "feedback"
@@ -643,7 +643,7 @@
       "family": "Workflow / Media and timeline",
       "slug": "pattern:flow-cutline",
       "title": "Clip sequence",
-      "use": "when you need to seek through a sequence and inspect the active track",
+      "use": "Jump to a clip and inspect its timing or frame number.",
       "api": "bloodkit.workflow · FlowDesign.Timeline",
       "example": "gallery/patterns/workflows.blood",
       "group": "workflows"
@@ -652,7 +652,7 @@
       "family": "Workflow / Media and timeline",
       "slug": "pattern:flow-asset-shelf",
       "title": "Asset shelf",
-      "use": "when you need to choose media and see its contextual metadata",
+      "use": "Find local media by name or scene and keep a shortlist across searches.",
       "api": "bloodkit.workflow · FlowDesign.AssetShelf",
       "example": "gallery/patterns/workflows.blood",
       "group": "workflows"
@@ -661,7 +661,7 @@
       "family": "Workflow / Media and timeline",
       "slug": "pattern:flow-paired-preview",
       "title": "Paired comparison",
-      "use": "when you need to compare source and delivery with linked transport",
+      "use": "Compare two positions in sync or hold one frame for reference.",
       "api": "bloodkit.workflow · FlowDesign.Comparison",
       "example": "gallery/patterns/workflows.blood",
       "group": "workflows"
@@ -670,7 +670,7 @@
       "family": "Workflow / Queue and batch",
       "slug": "pattern:flow-active-queue",
       "title": "Queue monitor",
-      "use": "when you need to inspect job progress and control queue transport",
+      "use": "Check output names one at a time. Cancel or retry an individual file.",
       "api": "bloodkit.workflow · FlowDesign.Queue",
       "example": "gallery/patterns/workflows.blood",
       "group": "workflows"
@@ -679,7 +679,7 @@
       "family": "Workflow / Queue and batch",
       "slug": "pattern:flow-batch-plan",
       "title": "Batch planning",
-      "use": "when you need to choose a subset and an output profile before starting",
+      "use": "Select sources and build an output list for a video or audio preset.",
       "api": "bloodkit.workflow · FlowDesign.BatchSelection",
       "example": "gallery/patterns/workflows.blood",
       "group": "workflows"
@@ -688,7 +688,7 @@
       "family": "Workflow / Queue and batch",
       "slug": "pattern:flow-batch-status",
       "title": "Batch summary",
-      "use": "when you need to inspect aggregate progress and drill into job status groups",
+      "use": "Inspect a batch by status and retry conflicting names.",
       "api": "bloodkit.workflow · FlowDesign.BatchStatus",
       "example": "gallery/patterns/workflows.blood",
       "group": "workflows"
@@ -697,7 +697,7 @@
       "family": "Workflow / AI collaboration",
       "slug": "pattern:flow-chat",
       "title": "Conversation",
-      "use": "when you need to compose a message against supplied conversation context",
+      "use": "Ask about duration, audio or credits in the sample notes.",
       "api": "bloodkit.workflow · FlowDesign.Dialogue",
       "example": "gallery/patterns/workflows.blood",
       "group": "workflows"
@@ -706,7 +706,7 @@
       "family": "Workflow / AI collaboration",
       "slug": "pattern:flow-task-review",
       "title": "Task review",
-      "use": "when you need to inspect delegated steps and decide explicitly",
+      "use": "Review the source and destination before approving a local draft.",
       "api": "bloodkit.workflow · FlowDesign.TaskReview",
       "example": "gallery/patterns/workflows.blood",
       "group": "workflows"
@@ -715,7 +715,7 @@
       "family": "Workflow / AI collaboration",
       "slug": "pattern:flow-brief",
       "title": "Instruction builder",
-      "use": "when you need to combine a goal with selected context and scope",
+      "use": "Combine a goal, selected sources and limits into a reusable brief.",
       "api": "bloodkit.workflow · FlowDesign.Brief",
       "example": "gallery/patterns/workflows.blood",
       "group": "workflows"
@@ -724,7 +724,7 @@
       "family": "Workflow / Code and logs",
       "slug": "pattern:flow-terminal",
       "title": "Run history",
-      "use": "when you need to inspect recorded terminal output and request a new command",
+      "use": "Try ls, help or inspect in the sample console. Reuse a previous command.",
       "api": "bloodkit.workflow · FlowDesign.Terminal",
       "example": "gallery/patterns/workflows.blood",
       "group": "workflows"
@@ -733,7 +733,7 @@
       "family": "Workflow / Code and logs",
       "slug": "pattern:flow-log-stream",
       "title": "Event log",
-      "use": "when you need to filter issues and inspect an event detail",
+      "use": "Filter open issues, inspect a conflict and retry with a safe name.",
       "api": "bloodkit.workflow · FlowDesign.LogStream",
       "example": "gallery/patterns/workflows.blood",
       "group": "workflows"
@@ -742,7 +742,7 @@
       "family": "Workflow / Code and logs",
       "slug": "pattern:flow-change-review",
       "title": "Change review",
-      "use": "when you need to read proposed changes and approve selected files",
+      "use": "Compare changed lines and apply only the files you select.",
       "api": "bloodkit.workflow · FlowDesign.ChangeReview",
       "example": "gallery/patterns/workflows.blood",
       "group": "workflows"
@@ -751,7 +751,7 @@
       "family": "Workflow / Documents and files",
       "slug": "pattern:flow-import-verify",
       "title": "Import verification",
-      "use": "when you need to select supported files for import",
+      "use": "Import supported files into a temporary library and undo a selection.",
       "api": "bloodkit.workflow · FlowDesign.ImportList",
       "example": "gallery/patterns/workflows.blood",
       "group": "workflows"
@@ -760,7 +760,7 @@
       "family": "Workflow / Documents and files",
       "slug": "pattern:flow-export-form",
       "title": "Export form",
-      "use": "when you need to choose format, destination and collision policy",
+      "use": "Choose a format and handle name conflicts before adding an export.",
       "api": "bloodkit.workflow · FlowDesign.ExportForm",
       "example": "gallery/patterns/workflows.blood",
       "group": "workflows"
@@ -769,7 +769,7 @@
       "family": "Workflow / Documents and files",
       "slug": "pattern:flow-outline",
       "title": "Outline editor",
-      "use": "when you need to select a document section and enter a correction",
+      "use": "Edit several sections independently and save one at a time.",
       "api": "bloodkit.workflow · FlowDesign.OutlineEditor",
       "example": "gallery/patterns/workflows.blood",
       "group": "workflows"

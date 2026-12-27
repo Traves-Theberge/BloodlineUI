@@ -3,7 +3,7 @@
     "family": "Workflow / Media and timeline",
     "slug": "pattern:flow-cutline",
     "title": "Clip sequence",
-    "use": "when you need to seek through a sequence and inspect the active track",
+    "use": "Jump to a clip and inspect its timing or frame number.",
     "api": "bloodkit.workflow · FlowDesign.Timeline",
     "example": "gallery/patterns/workflows.blood"
   },
@@ -11,7 +11,7 @@
     "family": "Workflow / Media and timeline",
     "slug": "pattern:flow-asset-shelf",
     "title": "Asset shelf",
-    "use": "when you need to choose media and see its contextual metadata",
+    "use": "Find local media by name or scene and keep a shortlist across searches.",
     "api": "bloodkit.workflow · FlowDesign.AssetShelf",
     "example": "gallery/patterns/workflows.blood"
   },
@@ -19,7 +19,7 @@
     "family": "Workflow / Media and timeline",
     "slug": "pattern:flow-paired-preview",
     "title": "Paired comparison",
-    "use": "when you need to compare source and delivery with linked transport",
+    "use": "Compare two positions in sync or hold one frame for reference.",
     "api": "bloodkit.workflow · FlowDesign.Comparison",
     "example": "gallery/patterns/workflows.blood"
   },
@@ -27,7 +27,7 @@
     "family": "Workflow / Queue and batch",
     "slug": "pattern:flow-active-queue",
     "title": "Queue monitor",
-    "use": "when you need to inspect job progress and control queue transport",
+    "use": "Check output names one at a time. Cancel or retry an individual file.",
     "api": "bloodkit.workflow · FlowDesign.Queue",
     "example": "gallery/patterns/workflows.blood"
   },
@@ -35,7 +35,7 @@
     "family": "Workflow / Queue and batch",
     "slug": "pattern:flow-batch-plan",
     "title": "Batch planning",
-    "use": "when you need to choose a subset and an output profile before starting",
+    "use": "Select sources and build an output list for a video or audio preset.",
     "api": "bloodkit.workflow · FlowDesign.BatchSelection",
     "example": "gallery/patterns/workflows.blood"
   },
@@ -43,7 +43,7 @@
     "family": "Workflow / Queue and batch",
     "slug": "pattern:flow-batch-status",
     "title": "Batch summary",
-    "use": "when you need to inspect aggregate progress and drill into job status groups",
+    "use": "Inspect a batch by status and retry conflicting names.",
     "api": "bloodkit.workflow · FlowDesign.BatchStatus",
     "example": "gallery/patterns/workflows.blood"
   },
@@ -51,7 +51,7 @@
     "family": "Workflow / AI collaboration",
     "slug": "pattern:flow-chat",
     "title": "Conversation",
-    "use": "when you need to compose a message against supplied conversation context",
+    "use": "Ask about duration, audio or credits in the sample notes.",
     "api": "bloodkit.workflow · FlowDesign.Dialogue",
     "example": "gallery/patterns/workflows.blood"
   },
@@ -59,7 +59,7 @@
     "family": "Workflow / AI collaboration",
     "slug": "pattern:flow-task-review",
     "title": "Task review",
-    "use": "when you need to inspect delegated steps and decide explicitly",
+    "use": "Review the source and destination before approving a local draft.",
     "api": "bloodkit.workflow · FlowDesign.TaskReview",
     "example": "gallery/patterns/workflows.blood"
   },
@@ -67,7 +67,7 @@
     "family": "Workflow / AI collaboration",
     "slug": "pattern:flow-brief",
     "title": "Instruction builder",
-    "use": "when you need to combine a goal with selected context and scope",
+    "use": "Combine a goal, selected sources and limits into a reusable brief.",
     "api": "bloodkit.workflow · FlowDesign.Brief",
     "example": "gallery/patterns/workflows.blood"
   },
@@ -75,7 +75,7 @@
     "family": "Workflow / Code and logs",
     "slug": "pattern:flow-terminal",
     "title": "Run history",
-    "use": "when you need to inspect recorded terminal output and request a new command",
+    "use": "Try ls, help or inspect in the sample console. Reuse a previous command.",
     "api": "bloodkit.workflow · FlowDesign.Terminal",
     "example": "gallery/patterns/workflows.blood"
   },
@@ -83,7 +83,7 @@
     "family": "Workflow / Code and logs",
     "slug": "pattern:flow-log-stream",
     "title": "Event log",
-    "use": "when you need to filter issues and inspect an event detail",
+    "use": "Filter open issues, inspect a conflict and retry with a safe name.",
     "api": "bloodkit.workflow · FlowDesign.LogStream",
     "example": "gallery/patterns/workflows.blood"
   },
@@ -91,7 +91,7 @@
     "family": "Workflow / Code and logs",
     "slug": "pattern:flow-change-review",
     "title": "Change review",
-    "use": "when you need to read proposed changes and approve selected files",
+    "use": "Compare changed lines and apply only the files you select.",
     "api": "bloodkit.workflow · FlowDesign.ChangeReview",
     "example": "gallery/patterns/workflows.blood"
   },
@@ -99,7 +99,7 @@
     "family": "Workflow / Documents and files",
     "slug": "pattern:flow-import-verify",
     "title": "Import verification",
-    "use": "when you need to select supported files for import",
+    "use": "Import supported files into a temporary library and undo a selection.",
     "api": "bloodkit.workflow · FlowDesign.ImportList",
     "example": "gallery/patterns/workflows.blood"
   },
@@ -107,7 +107,7 @@
     "family": "Workflow / Documents and files",
     "slug": "pattern:flow-export-form",
     "title": "Export form",
-    "use": "when you need to choose format, destination and collision policy",
+    "use": "Choose a format and handle name conflicts before adding an export.",
     "api": "bloodkit.workflow · FlowDesign.ExportForm",
     "example": "gallery/patterns/workflows.blood"
   },
@@ -115,7 +115,7 @@
     "family": "Workflow / Documents and files",
     "slug": "pattern:flow-outline",
     "title": "Outline editor",
-    "use": "when you need to select a document section and enter a correction",
+    "use": "Edit several sections independently and save one at a time.",
     "api": "bloodkit.workflow · FlowDesign.OutlineEditor",
     "example": "gallery/patterns/workflows.blood"
   }

@@ -43,7 +43,7 @@ priv fn draw(s: Model, mut v: ui.View<Msg>) {
     let t = bloodkit.theme(false)
     v.col("editor", ui.Box { pad: ui.Insets.all(24.0), gap: 12.0 }) { mut v =>
         bloodkit.heading(mut v, "title", "Document", t, 24.0)
-        bloodkit.action(mut v, "save", if s.saved { "Saved" } else { "Save draft" },
+        bloodkit.action_pair(mut v, "save", ["Save draft", "Saved"], s.saved,
             t, bloodkit.Action { kind: .Primary, disabled: s.saved }, .Save)
     }
 }

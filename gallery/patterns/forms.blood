@@ -20,14 +20,23 @@ priv fn form_files() -> [bloodkit.FormOption; 5] {
 
 priv fn form_email(value: str) -> bool {
     let parts = value.split("@")
-    parts.len() == 2 && !parts[0].trim().is_empty() && parts[1].contains(".") && !parts[1].starts_with(".") && !parts[1].ends_with(".") && !value.contains(" ")
+    parts.len() == 2 && !parts[0].trim().is_empty() && parts[1].contains(".") && !parts[1].starts_with(".") && !parts[1].ends_with(".") && !value.contains(" ") && !value.contains("..") && !value.contains("\t")
+}
+
+priv fn form_name(key: str, label: str, value: str) -> bloodkit.FormField {
+    bloodkit.FormField { key: key.clone(), label: label.clone(), value: value.clone(), required: true,
+        error: if !value.is_empty() && value.trim().is_empty() { "Enter a name." } else { "" } }
+}
+
+priv fn form_email_field(label: str, value: str) -> bloodkit.FormField {
+    bloodkit.FormField { key: "email", label: label.clone(), value: value.clone(), required: true,
+        error: if !value.is_empty() && !form_email(value) { "Try a format like name@example.com." } else { "" } }
 }
 
 priv fn form_profile(s: Model) -> [bloodkit.FormField; 2] {
     [
-        bloodkit.FormField { key: "name", label: "Display name", value: s.pattern_text.clone(), required: true },
-        bloodkit.FormField { key: "email", label: "Work email", value: s.pattern_aux_text.clone(), required: true,
-            error: if !s.pattern_aux_text.is_empty() && !form_email(s.pattern_aux_text) { "Enter a valid email address." } else { "" } }
+        form_name("name", "Display name", s.pattern_text),
+        form_email_field("Work email", s.pattern_aux_text)
     ]
 }
 
@@ -39,54 +48,92 @@ priv fn form_policies() -> [bloodkit.FormOption; 3] {
     ]
 }
 
-priv fn form_pick_file(index: u64) -> Msg {
-    let files = form_files()
-    .PatternAction { label: if index < files.len() { files[index].title.clone() } else { "" } }
-}
+priv fn form_pick_file(index: u64) -> Msg { .PatternSecondary(index + 1) }
 
 priv fn form_feedback(mut v: ui.View<Msg>, t: bloodkit.Theme, value: str) {
     if !value.is_empty() {
-        bloodkit.divider(mut v, "feedback-rule", t, false)
         bloodkit.text(mut v, "feedback", value, t, bloodkit.Text { ink: .Some(t.success), fill: true })
+        v.describe_live_polite()
     }
+}
+
+priv struct FormProject { name: str, shared: bool, archived: bool }
+
+priv fn form_projects(s: Model, mut v: ui.View<Msg>) {
+    let projects = [
+        FormProject { name: "Design library", shared: true, archived: false },
+        FormProject { name: "Launch plan", shared: false, archived: false },
+        FormProject { name: "Design archive", shared: true, archived: true },
+        FormProject { name: "Field notes", shared: false, archived: true }
+    ]
+    let active = s.pattern_saved_flags[1]
+    let shared_only = s.pattern_saved_flags[2]
+    let past = s.pattern_saved_flags[3]
+    let query = s.pattern_aux_text.trim()
+    let changed = s.pattern_text != s.pattern_aux_text || s.pattern_flags[1] != active ||
+        s.pattern_flags[2] != shared_only || s.pattern_flags[3] != past
+    let t = s.theme
+    bloodkit.divider(mut v, "line", t, false)
+    bloodkit.heading(mut v, "applied", if changed { "Previous results" } else { "Projects" }, t, 16.0)
+    let matches = 0u64
+    for project in projects {
+        if active != past && project.archived != past { continue }
+        if shared_only && !project.shared { continue }
+        if !bloodkit.form_match(bloodkit.FormOption { key: project.name.clone(), title: project.name.clone() }, query) { continue }
+        matches += 1
+        v.row(project.name, ui.Box { align: .Center, gap: 12.0 }) { mut v =>
+            bloodkit.text(mut v, "name", project.name, t, bloodkit.Text { fill: true })
+            if project.shared { bloodkit.text(mut v, "shared", "Shared", t, bloodkit.Text { muted: true }) }
+            bloodkit.text(mut v, "status", if project.archived { "Archived" } else { "Active" }, t, bloodkit.Text { muted: true })
+        }
+    }
+    if matches == 0 { bloodkit.text(mut v, "none", "No matching projects", t, bloodkit.Text { muted: true }) }
 }
 
 priv fn pattern_forms(s: Model, mut v: ui.View<Msg>, scene: str) {
     let t = s.theme
     v.col("forms", ui.Box { max_w: 680.0, gap: 18.0 }) { mut v =>
+        let submitted = match scene {
+            "pattern:form-quick" | "pattern:form-pair" | "pattern:form-wizard" | "pattern:form-form-review" | "pattern:form-schedule" => !s.pattern_last.is_empty()
+            _ => false
+        }
+        if submitted {
+            form_feedback(mut v, t, s.pattern_last)
+            bloodkit.heading(mut v, "result", s.pattern_text, t, 18.0)
+            if !s.pattern_aux_text.is_empty() { bloodkit.text(mut v, "detail", s.pattern_aux_text, t, bloodkit.Text { fill: true }) }
+            if scene == "pattern:form-quick" || scene == "pattern:form-schedule" {
+                bloodkit.action(mut v, "another", if scene == "pattern:form-quick" { "Create another project" } else { "Schedule another meeting" }, t, bloodkit.Action {}, .Reset)
+            }
+            return
+        }
         match scene {
             "pattern:form-quick" => {
-                let field = bloodkit.FormField { key: "project", label: "Project name", value: s.pattern_text.clone(), required: true }
+                let field = form_name("project", "Project name", s.pattern_text)
                 bloodkit.form_quick(mut v, "quick", field, "Create project", !s.pattern_text.trim().is_empty(), t,
                     { move value => .PatternText { value: move value } }, .PatternAction { label: "Project created" })
-                form_feedback(mut v, t, s.pattern_last)
             }
             "pattern:form-pair" => {
                 let fields = form_profile(s)
                 bloodkit.form_pair(mut v, "pair", fields[0], fields[1], "Save profile", !s.pattern_text.trim().is_empty() && form_email(s.pattern_aux_text), t,
                     { move value => .PatternText { value: move value } }, { move value => .PatternAuxText { value: move value } },
                     .PatternAction { label: "Profile saved" }, .Reset)
-                form_feedback(mut v, t, s.pattern_last)
             }
             "pattern:form-wizard" => {
-                let steps = ["Workspace name", "Invite a teammate", "Confirm setup"]
-                let ready = if s.pattern_choice == 0 { !s.pattern_text.trim().is_empty() }
-                    else if s.pattern_choice == 1 { form_email(s.pattern_aux_text) } else { true }
+                let steps = ["Create a workspace", "Invite a teammate", "Confirm setup"]
+                let ready = !s.pattern_text.trim().is_empty() && (s.pattern_choice == 0 || form_email(s.pattern_aux_text))
                 bloodkit.form_wizard(mut v, "wizard", steps, s.pattern_choice, ready, "Create workspace", t,
                     { value => .PatternChoose { value } }, .PatternAction { label: "Workspace created" }) { mut v =>
                     if s.pattern_choice == 0 {
-                        bloodkit.form_field(mut v, "name", bloodkit.FormField { key: "name", label: "Workspace name", value: s.pattern_text.clone(), required: true }, t,
+                        bloodkit.form_field(mut v, "name", form_name("name", "Workspace name", s.pattern_text), t,
                             { move value => .PatternText { value: move value } })
                     } else if s.pattern_choice == 1 {
-                        let f = bloodkit.FormField { key: "invite", label: "Email", value: s.pattern_aux_text.clone(), required: true,
-                            error: if !s.pattern_aux_text.is_empty() && !form_email(s.pattern_aux_text) { "Enter a valid email address." } else { "" } }
+                        let f = form_email_field("Email", s.pattern_aux_text)
                         bloodkit.form_field(mut v, "invite", f, t, { move value => .PatternAuxText { value: move value } })
                     } else {
-                        bloodkit.text(mut v, "workspace", s.pattern_text, t, bloodkit.Text { strong: true, size: 19.0 })
+                        bloodkit.text(mut v, "workspace", s.pattern_text, t, bloodkit.Text { strong: true, size: 19.0, fill: true })
                         bloodkit.text(mut v, "teammate", s.pattern_aux_text, t, bloodkit.Text { muted: true })
                     }
                 }
-                form_feedback(mut v, t, s.pattern_last)
             }
             "pattern:form-form-review" => {
                 let fields = form_profile(s)
@@ -95,29 +142,31 @@ priv fn pattern_forms(s: Model, mut v: ui.View<Msg>, scene: str) {
                     bloodkit.form_field(mut v, "name", fields[0], t, { move value => .PatternText { value: move value } })
                     bloodkit.form_field(mut v, "email", fields[1], t, { move value => .PatternAuxText { value: move value } })
                 }
-                form_feedback(mut v, t, s.pattern_last)
             }
             "pattern:form-segments" => {
                 let labels = ["List", "Grid", "Timeline"]
                 bloodkit.form_segments(mut v, "segments", labels, s.pattern_choice, t, |value| .PatternChoose { value })
                 let selected = std.num.min(s.pattern_choice, 2u64)
                 bloodkit.divider(mut v, "line", t, false)
-                bloodkit.text(mut v, "current", labels[selected], t, bloodkit.Text { strong: true, size: 19.0 })
+                let files = ["Brief.pdf", "Cover.png", "Notes.md"]
                 if selected == 0 {
-                    for i in 0..3 { bloodkit.text(mut v, "$i", "Document $i", t, bloodkit.Text {}) }
+                    for i in 0..3 { bloodkit.text(mut v, "$i", files[i], t, bloodkit.Text {}) }
                 } else if selected == 1 {
                     v.row("grid", ui.Box { gap: 12.0 }) { mut v =>
-                        for i in 0..3 { bloodkit.surface(mut v, "$i", t, ui.Box { h: .Fixed { pt: 70.0 }, pad: ui.Insets.all(12.0) }) { mut v => bloodkit.text(mut v, "name", "File $i", t, bloodkit.Text {}) } }
+                        for i in 0..3 { bloodkit.surface(mut v, "$i", t, ui.Box { h: .Fixed { pt: 70.0 }, pad: ui.Insets.all(12.0) }) { mut v => bloodkit.text(mut v, "name", files[i], t, bloodkit.Text {}) } }
                     }
                 } else {
-                    for i in 1..4 { bloodkit.text(mut v, "$i", "Day $i — Document review", t, bloodkit.Text {}) }
+                    for i in 0..3 {
+                        v.row_ix(i, ui.Box { gap: 16.0 }) { mut v =>
+                            bloodkit.text(mut v, "date", "Day ${i + 1}", t, bloodkit.Text { muted: true })
+                            bloodkit.text(mut v, "file", files[i], t, bloodkit.Text {})
+                        }
+                    }
                 }
             }
             "pattern:form-rich-choice" => {
                 let options = form_policies()
                 bloodkit.form_option_list(mut v, "choices", options, s.pattern_choice, t, { value => .PatternChoose { value } })
-                let picked = std.num.min(s.pattern_choice, options.len() - 1)
-                form_feedback(mut v, t, options[picked].title)
             }
             "pattern:form-checklist" => {
                 let items = form_channels()
@@ -131,17 +180,20 @@ priv fn pattern_forms(s: Model, mut v: ui.View<Msg>, scene: str) {
                 ]
                 bloodkit.form_transfer(mut v, "transfer", items, s.pattern_flags[0..3], t, { index => .PatternToggle { index } })
             }
-            "pattern:form-live-search" => {
+            "pattern:form-live-search" | "pattern:form-scoped-search" => {
                 let items = form_files()
-                bloodkit.form_live_search(mut v, "search", s.pattern_text, items, t, { move value => .PatternText { value: move value } }, form_pick_file)
-                form_feedback(mut v, t, s.pattern_last)
-            }
-            "pattern:form-scoped-search" => {
-                let items = form_files()
-                let filters = ["All", "Documents", "Images", "Audio"]
-                bloodkit.form_scoped_search(mut v, "search", s.pattern_text, filters, s.pattern_choice, items, t,
-                    { move value => .PatternText { value: move value } }, |value| .PatternChoose { value }, form_pick_file)
-                form_feedback(mut v, t, s.pattern_last)
+                if s.pattern_secondary > 0 && s.pattern_secondary <= items.len() {
+                    let file = items[s.pattern_secondary - 1]
+                    bloodkit.action(mut v, "back", "Back to results", t, bloodkit.Action { kind: .Ghost }, .PatternSecondary(0))
+                    bloodkit.heading(mut v, "file", file.title, t, 18.0)
+                    bloodkit.text(mut v, "context", file.detail, t, bloodkit.Text { muted: true })
+                } else if scene == "pattern:form-scoped-search" {
+                    let filters = ["All", "Documents", "Images", "Audio"]
+                    bloodkit.form_scoped_search(mut v, "search", s.pattern_text, filters, s.pattern_choice, items, t,
+                        { move value => .PatternText { value: move value } }, |value| .PatternChoose { value }, form_pick_file)
+                } else {
+                    bloodkit.form_live_search(mut v, "search", s.pattern_text, items, t, { move value => .PatternText { value: move value } }, form_pick_file)
+                }
             }
             "pattern:form-advanced-search" => {
                 bloodkit.form_advanced_search(mut v, "advanced", s.pattern_text, s.pattern_flags[0], t,
@@ -152,15 +204,9 @@ priv fn pattern_forms(s: Model, mut v: ui.View<Msg>, scene: str) {
                         bloodkit.FormOption { key: "shared", title: "Shared with me" },
                         bloodkit.FormOption { key: "archived", title: "Archived projects" }
                     ]
-                    bloodkit.form_checklist(mut v, "filter-group", "Status", items, s.pattern_flags[1..4], t, { index => .PatternToggle { index: index + 1 } })
+                    bloodkit.form_checklist(mut v, "filter-group", "Project filters", items, s.pattern_flags[1..4], t, { index => .PatternToggle { index: index + 1 } })
                 }
-                if s.pattern_last == "Saved" {
-                    let count = (if s.pattern_saved_flags[1] { 1u64 } else { 0u64 }) + (if s.pattern_saved_flags[2] { 1u64 } else { 0u64 }) + (if s.pattern_saved_flags[3] { 1u64 } else { 0u64 })
-                    let query = s.pattern_aux_text
-                    bloodkit.divider(mut v, "line", t, false)
-                    bloodkit.text(mut v, "applied", "Applied $count status filters", t, bloodkit.Text { strong: true })
-                    if !query.is_empty() { bloodkit.text(mut v, "query", query, t, bloodkit.Text { muted: true }) }
-                }
+                if s.pattern_last == "Saved" { form_projects(s, mut v) }
             }
             "pattern:form-history-search" => {
                 let recent = ["budget", "release notes", "team photos"]
@@ -168,7 +214,7 @@ priv fn pattern_forms(s: Model, mut v: ui.View<Msg>, scene: str) {
                 bloodkit.form_history_search(mut v, "history", s.pattern_text, recent, suggestions, t,
                     { move value => .PatternText { value: move value } }, { move value => .PatternText { value: move value } })
             }
-            "pattern:form-stepper" => bloodkit.form_stepper(mut v, "quantity", "Copies", s.pattern_choice + 1, 1, 20, "copies", t, { value => .PatternChoose { value: value - 1 } })
+            "pattern:form-stepper" => bloodkit.form_stepper(mut v, "quantity", "Copies", s.pattern_choice + 1, 1, 20, "", t, { value => .PatternChoose { value: value - 1 } })
             "pattern:form-slider-presets" => bloodkit.form_slider_presets(mut v, "zoom", "Zoom (%)", s.pattern_progress, 0.0, 100.0, [25.0, 50.0, 75.0, 100.0], t, |value| .PatternProgress { value })
             "pattern:form-interval" => bloodkit.form_interval(mut v, "duration", bloodkit.FormRange { low: s.pattern_progress, high: s.pattern_secondary.to_f32() }, 0.0, 100.0, t,
                     |value| .PatternProgress { value }, |value| .PatternSecondary { value: value.round().to_u64() })
@@ -176,38 +222,38 @@ priv fn pattern_forms(s: Model, mut v: ui.View<Msg>, scene: str) {
                 bloodkit.form_schedule(mut v, "meeting", s.pattern_text, s.pattern_aux_text, t,
                     { move value => .PatternText { value: move value } }, { move value => .PatternAuxText { value: move value } },
                     .PatternAction { label: "Meeting scheduled" })
-                form_feedback(mut v, t, s.pattern_last)
             }
             "pattern:form-preferences" => {
                 let rows = [
-                    bloodkit.FormPreference { key: "updates", title: "Release notifications", consequence: "Be notified when a new version is available.", enabled: s.pattern_flags[0] },
+                    bloodkit.FormPreference { key: "updates", title: "Release notifications", enabled: s.pattern_flags[0] },
                     bloodkit.FormPreference { key: "startup", title: "Open at login", enabled: s.pattern_flags[1] },
-                    bloodkit.FormPreference { key: "privacy", title: "Local-only storage", consequence: "Required by workspace policy.", enabled: true, locked: true }
+                    bloodkit.FormPreference { key: "privacy", title: "Local-only storage", enabled: true, locked: true }
                 ]
                 bloodkit.form_preferences(mut v, "preferences", rows, t, { index => .PatternToggle { index } })
             }
             "pattern:form-permissions" => {
                 let rows = [
-                    bloodkit.FormPreference { key: "view", title: "View files", consequence: "Required to open shared documents.", enabled: true, locked: true },
-                    bloodkit.FormPreference { key: "edit", title: "Edit files", consequence: "Allow changes to shared documents.", enabled: s.pattern_flags[1] },
+                    bloodkit.FormPreference { key: "view", title: "View files", enabled: true, locked: true },
+                    bloodkit.FormPreference { key: "edit", title: "Edit files", consequence: "Changes affect everyone with access.", enabled: s.pattern_flags[1] },
                     bloodkit.FormPreference { key: "share", title: "Invite others", enabled: s.pattern_flags[2] }
                 ]
                 let dirty = s.pattern_flags[1] != s.pattern_saved_flags[1] || s.pattern_flags[2] != s.pattern_saved_flags[2]
                 bloodkit.form_permissions(mut v, "permissions", rows, dirty, t, { index => .PatternToggle { index } }, .PatternSaveFlags, .PatternRestoreFlags)
-                if !dirty { form_feedback(mut v, t, s.pattern_last) }
+                if !dirty && !s.pattern_last.is_empty() { form_feedback(mut v, t, if s.pattern_last == "Saved" { "Permissions saved" } else { "Changes discarded" }) }
             }
             "pattern:form-policy" => {
                 let items = form_policies()
                 bloodkit.form_policy(mut v, "policy", items, s.pattern_choice, s.pattern_secondary, 0, t,
                     { value => .PatternChoose { value } }, .PatternSecondary { value: s.pattern_choice })
-                let committed = std.num.min(s.pattern_secondary, items.len() - 1)
-                bloodkit.text(mut v, "saved", "Saved policy:", t, bloodkit.Text { muted: true })
-                bloodkit.text(mut v, "value", items[committed].title, t, bloodkit.Text { strong: true })
+                if s.pattern_choice != s.pattern_secondary && s.pattern_secondary < items.len() {
+                    bloodkit.action(mut v, "revert", "Revert to ${items[s.pattern_secondary].title}", t, bloodkit.Action { kind: .Ghost }, .PatternChoose(s.pattern_secondary))
+                }
             }
             "pattern:form-guarded-setting" => {
-                bloodkit.form_guarded_setting(mut v, "reset", "Local preferences", "Restoring defaults clears your custom settings. Your documents are kept.", s.pattern_flags[0], "Reset local settings", t,
-                    .PatternToggle { index: 0 }, .PatternToggle { index: 0 }, .PatternAction { label: "Reset local settings" })
-                form_feedback(mut v, t, s.pattern_last)
+                if s.pattern_last.is_empty() {
+                    bloodkit.form_guarded_setting(mut v, "reset", "Local preferences", "Custom settings will be lost. Your documents stay intact.", s.pattern_flags[0], "Reset local settings", t,
+                        .PatternToggle { index: 0 }, .PatternToggle { index: 0 }, .PatternAction { label: "Reset local settings" })
+                } else { form_feedback(mut v, t, "Default settings restored") }
             }
             _ => ()
         }

@@ -3,7 +3,7 @@
     "family": "Data / Records",
     "slug": "pattern:data-record-readable",
     "title": "Reading rows",
-    "use": "Scan record names with contextual information.",
+    "use": "Scan filenames and their collections.",
     "api": "bloodkit.records · RecordLayout.Readable",
     "example": "gallery/patterns/data.blood"
   },
@@ -11,7 +11,7 @@
     "family": "Data / Records",
     "slug": "pattern:data-record-columns",
     "title": "Aligned columns",
-    "use": "Review the same values across many records.",
+    "use": "Sort by date while keeping the selected file.",
     "api": "bloodkit.records · RecordLayout.Columns",
     "example": "gallery/patterns/data.blood"
   },
@@ -19,15 +19,15 @@
     "family": "Data / Records",
     "slug": "pattern:data-record-sections",
     "title": "Grouped records",
-    "use": "Find items by chronological or categorical grouping.",
+    "use": "Find recent files by date group.",
     "api": "bloodkit.records · RecordLayout.Sections",
     "example": "gallery/patterns/data.blood"
   },
   {
     "family": "Data / Asset browsing",
     "slug": "pattern:data-asset-tiles",
-    "title": "Asset identity grid",
-    "use": "Browse file names and formats in a visual grid.",
+    "title": "File grid",
+    "use": "Browse files by format and name.",
     "api": "bloodkit.assets · AssetLayout.Tiles",
     "example": "gallery/patterns/data.blood"
   },
@@ -35,7 +35,7 @@
     "family": "Data / Asset browsing",
     "slug": "pattern:data-asset-matches",
     "title": "Search result rows",
-    "use": "Compare search matches and their context.",
+    "use": "Search by filename or collection.",
     "api": "bloodkit.assets · AssetLayout.Matches",
     "example": "gallery/patterns/data.blood"
   },
@@ -43,7 +43,7 @@
     "family": "Data / Asset browsing",
     "slug": "pattern:data-asset-strip",
     "title": "Selected item strip",
-    "use": "Traverse a sequence without losing the selected source.",
+    "use": "Step through files without losing your place.",
     "api": "bloodkit.assets · AssetLayout.Strip",
     "example": "gallery/patterns/data.blood"
   },
@@ -51,7 +51,7 @@
     "family": "Data / Details and preview",
     "slug": "pattern:data-detail-facts",
     "title": "Property sheet",
-    "use": "Inspect comparable properties with aligned labels.",
+    "use": "Read the properties of one file.",
     "api": "bloodkit.details · DetailLayout.Facts",
     "example": "gallery/patterns/data.blood"
   },
@@ -59,15 +59,15 @@
     "family": "Data / Details and preview",
     "slug": "pattern:data-detail-expand",
     "title": "Expandable properties",
-    "use": "Reveal explanation only when requested.",
+    "use": "Open a property for more detail.",
     "api": "bloodkit.details · DetailLayout.Expand",
     "example": "gallery/patterns/data.blood"
   },
   {
     "family": "Data / Details and preview",
     "slug": "pattern:data-detail-preview",
-    "title": "Content with inspector",
-    "use": "Read application-owned preview alongside metadata.",
+    "title": "Preview and details",
+    "use": "Read the findings or appendix alongside file properties.",
     "api": "bloodkit.details · DetailLayout.Preview",
     "example": "gallery/patterns/data.blood"
   },
@@ -75,23 +75,23 @@
     "family": "Data / Comparison",
     "slug": "pattern:data-compare-attributes",
     "title": "Attribute matrix",
-    "use": "Compare each choice against the same criteria.",
+    "use": "Compare storage options by attribute.",
     "api": "bloodkit.compare · CompareLayout.Attributes",
     "example": "gallery/patterns/data.blood"
   },
   {
     "family": "Data / Comparison",
     "slug": "pattern:data-compare-scores",
-    "title": "Aligned score bars",
-    "use": "Review exact scores with a shared quantitative scale.",
+    "title": "Score bars",
+    "use": "Compare exact scores on a common scale.",
     "api": "bloodkit.compare · CompareLayout.Scores",
     "example": "gallery/patterns/data.blood"
   },
   {
     "family": "Data / Comparison",
     "slug": "pattern:data-compare-choices",
-    "title": "Progressive alternatives",
-    "use": "Choose an option while exposing only its relevant details.",
+    "title": "Option details",
+    "use": "Inspect the selected option in detail.",
     "api": "bloodkit.compare · CompareLayout.Choices",
     "example": "gallery/patterns/data.blood"
   },
@@ -99,15 +99,15 @@
     "family": "Data / History and charts",
     "slug": "pattern:data-history-bars",
     "title": "Measured bars",
-    "use": "Compare values on one scale.",
+    "use": "Compare daily file counts from zero.",
     "api": "bloodkit.history · HistoryLayout.Bars",
     "example": "gallery/patterns/data.blood"
   },
   {
     "family": "Data / History and charts",
     "slug": "pattern:data-history-trend",
-    "title": "Straight-line trend",
-    "use": "Read changes across an ordered sequence of observations.",
+    "title": "Trend line",
+    "use": "Select a point to inspect the change that day.",
     "api": "bloodkit.history · HistoryLayout.Trend",
     "example": "gallery/patterns/data.blood"
   },
@@ -115,7 +115,7 @@
     "family": "Data / History and charts",
     "slug": "pattern:data-history-events",
     "title": "Event history",
-    "use": "Trace changes along a chronological list.",
+    "use": "Trace the people and events behind each change.",
     "api": "bloodkit.history · HistoryLayout.Events",
     "example": "gallery/patterns/data.blood"
   }

@@ -2,8 +2,8 @@
   {
     "family": "Navigation / Primary navigation",
     "slug": "pattern:nav-rail",
-    "title": "Compact destination rail",
-    "use": "when familiar destinations need little permanent space",
+    "title": "Compact rail",
+    "use": "Keep frequent destinations beside your files.",
     "api": "bloodkit.route_rail",
     "example": "gallery/patterns/navigation.blood"
   },
@@ -11,7 +11,7 @@
     "family": "Navigation / Primary navigation",
     "slug": "pattern:nav-destinations",
     "title": "Destination index",
-    "use": "when readable section names help users orient",
+    "use": "Show full destination names before opening a section.",
     "api": "bloodkit.route_index",
     "example": "gallery/patterns/navigation.blood"
   },
@@ -19,7 +19,7 @@
     "family": "Navigation / Primary navigation",
     "slug": "pattern:nav-modes",
     "title": "Mode header",
-    "use": "when views share a work surface",
+    "use": "Switch between reading, outline and properties for one document.",
     "api": "bloodkit.mode_header",
     "example": "gallery/patterns/navigation.blood"
   },
@@ -27,7 +27,7 @@
     "family": "Navigation / Panel layout",
     "slug": "pattern:nav-sidebar",
     "title": "Folding sidebar",
-    "use": "when the index must give way to work",
+    "use": "Hide the folder index to make room for the files.",
     "api": "bloodkit.folding_sidebar",
     "example": "gallery/patterns/navigation.blood"
   },
@@ -35,7 +35,7 @@
     "family": "Navigation / Panel layout",
     "slug": "pattern:nav-inspector",
     "title": "Context inspector",
-    "use": "when secondary properties belong next to a document",
+    "use": "Review properties without leaving the document.",
     "api": "bloodkit.context_pane",
     "example": "gallery/patterns/navigation.blood"
   },
@@ -43,7 +43,7 @@
     "family": "Navigation / Panel layout",
     "slug": "pattern:nav-master-detail",
     "title": "Record browser",
-    "use": "when list position should persist during review",
+    "use": "Keep your place while reading different records.",
     "api": "bloodkit.record_browser",
     "example": "gallery/patterns/navigation.blood"
   },
@@ -51,7 +51,7 @@
     "family": "Navigation / Document layout",
     "slug": "pattern:nav-tab-strip",
     "title": "Open-file strip",
-    "use": "when switching among a few documents",
+    "use": "Switch between short titles and close individual documents.",
     "api": "bloodkit.document_strip",
     "example": "gallery/patterns/navigation.blood"
   },
@@ -59,15 +59,15 @@
     "family": "Navigation / Document layout",
     "slug": "pattern:nav-open-documents",
     "title": "Open-file index",
-    "use": "when long filenames benefit from rows",
+    "use": "Keep long filenames visible beside the editor.",
     "api": "bloodkit.document_index",
     "example": "gallery/patterns/navigation.blood"
   },
   {
     "family": "Navigation / Document layout",
     "slug": "pattern:nav-compare",
-    "title": "Comparison workspace",
-    "use": "when two independent selections are visible together",
+    "title": "Compare documents",
+    "use": "Choose a document independently in each pane.",
     "api": "bloodkit.comparison_workspace",
     "example": "gallery/patterns/navigation.blood"
   },
@@ -75,7 +75,7 @@
     "family": "Navigation / Hierarchy and location",
     "slug": "pattern:nav-breadcrumb",
     "title": "Location chain",
-    "use": "when a parent can be reached directly",
+    "use": "Jump directly to a parent folder.",
     "api": "bloodkit.location_chain",
     "example": "gallery/patterns/navigation.blood"
   },
@@ -83,7 +83,7 @@
     "family": "Navigation / Hierarchy and location",
     "slug": "pattern:nav-tree",
     "title": "Hierarchy index",
-    "use": "when branches need independent disclosure",
+    "use": "Expand folders without changing the selected item.",
     "api": "bloodkit.hierarchy_index",
     "example": "gallery/patterns/navigation.blood"
   },
@@ -91,7 +91,7 @@
     "family": "Navigation / Hierarchy and location",
     "slug": "pattern:nav-drilldown",
     "title": "Level browser",
-    "use": "when space favors one level at a time",
+    "use": "Move one level at a time and back up the same path.",
     "api": "bloodkit.level_browser",
     "example": "gallery/patterns/navigation.blood"
   },
@@ -99,7 +99,7 @@
     "family": "Navigation / Commands",
     "slug": "pattern:nav-command-bar",
     "title": "Command header",
-    "use": "when primary and frequent operations are distinct",
+    "use": "Keep frequent actions beside the review command.",
     "api": "bloodkit.command_header",
     "example": "gallery/patterns/navigation.blood"
   },
@@ -107,15 +107,15 @@
     "family": "Navigation / Commands",
     "slug": "pattern:nav-selection-bar",
     "title": "Batch commands",
-    "use": "when selection activates contextual actions",
+    "use": "Select documents to reveal group actions.",
     "api": "bloodkit.batch_command_bar",
     "example": "gallery/patterns/navigation.blood"
   },
   {
     "family": "Navigation / Commands",
     "slug": "pattern:nav-command-disclosure",
-    "title": "Expanded commands",
-    "use": "when occasional operations should remain hidden until needed",
+    "title": "More actions",
+    "use": "Show occasional actions only when needed.",
     "api": "bloodkit.expandable_commands",
     "example": "gallery/patterns/navigation.blood"
   }

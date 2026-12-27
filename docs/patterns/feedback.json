@@ -3,7 +3,7 @@
     "family": "Feedback / Task status",
     "slug": "pattern:feedback-counter",
     "title": "Completed file count",
-    "use": "Use when a true completed-unit count and total are available.",
+    "use": "Show completed files when the total is known.",
     "api": "bloodkit.task_counter",
     "example": "gallery/patterns/feedback.blood"
   },
@@ -11,7 +11,7 @@
     "family": "Feedback / Task status",
     "slug": "pattern:feedback-await",
     "title": "Response wait",
-    "use": "Use when the external response is pending and a duration cannot be estimated.",
+    "use": "Let people stop waiting for a device.",
     "api": "bloodkit.request_wait",
     "example": "gallery/patterns/feedback.blood"
   },
@@ -19,7 +19,7 @@
     "family": "Feedback / Task status",
     "slug": "pattern:feedback-stages",
     "title": "Ordered task steps",
-    "use": "Use when a pipeline advances by observable completion of named stages.",
+    "use": "Track completion by stage.",
     "api": "bloodkit.task_steps",
     "example": "gallery/patterns/feedback.blood"
   },
@@ -27,7 +27,7 @@
     "family": "Feedback / Task status",
     "slug": "pattern:feedback-task-tray",
     "title": "Background task tray",
-    "use": "Use for nonblocking tasks whose details are available on demand.",
+    "use": "Inspect background exports without leaving the file list.",
     "api": "bloodkit.task_tray",
     "example": "gallery/patterns/feedback.blood"
   },
@@ -35,7 +35,7 @@
     "family": "Feedback / Empty and failure",
     "slug": "pattern:feedback-first-use",
     "title": "First-use workspace",
-    "use": "Use when creating the first object is the useful next step.",
+    "use": "Offer the first meaningful action in an empty workspace.",
     "api": "bloodkit.empty_start",
     "example": "gallery/patterns/feedback.blood"
   },
@@ -43,7 +43,7 @@
     "family": "Feedback / Empty and failure",
     "slug": "pattern:feedback-no-results",
     "title": "Filter returned nothing",
-    "use": "Use when existing data is hidden by a query or filter.",
+    "use": "Clear a filter that hides all files.",
     "api": "bloodkit.no_matches",
     "example": "gallery/patterns/feedback.blood"
   },
@@ -51,7 +51,7 @@
     "family": "Feedback / Empty and failure",
     "slug": "pattern:feedback-refresh",
     "title": "Recover while retaining data",
-    "use": "Use when refreshing fails but previous results remain usable.",
+    "use": "Keep the last file list usable after a failed refresh.",
     "api": "bloodkit.refresh_recovery",
     "example": "gallery/patterns/feedback.blood"
   },
@@ -59,7 +59,7 @@
     "family": "Feedback / Empty and failure",
     "slug": "pattern:feedback-offline-access",
     "title": "Offline workspace",
-    "use": "Use when local files can still be used without connectivity.",
+    "use": "Browse downloaded files while offline.",
     "api": "bloodkit.connection_strip",
     "example": "gallery/patterns/feedback.blood"
   },
@@ -67,7 +67,7 @@
     "family": "Feedback / Notification and undo",
     "slug": "pattern:feedback-acknowledge",
     "title": "Quiet acknowledgement",
-    "use": "Use for successful, low-risk operations that need no interruption.",
+    "use": "Confirm a save without interrupting work.",
     "api": "bloodkit.acknowledgement",
     "example": "gallery/patterns/feedback.blood"
   },
@@ -75,7 +75,7 @@
     "family": "Feedback / Notification and undo",
     "slug": "pattern:feedback-reversal",
     "title": "Reversible operation",
-    "use": "Use when the caller has a defined undo opportunity.",
+    "use": "Undo an archive action while it can still be reversed.",
     "api": "bloodkit.reversal_strip",
     "example": "gallery/patterns/feedback.blood"
   },
@@ -83,7 +83,7 @@
     "family": "Feedback / Notification and undo",
     "slug": "pattern:feedback-blocker",
     "title": "Action required",
-    "use": "Use when a condition must be repaired before continuing.",
+    "use": "Explain what blocks the next step and how to fix it.",
     "api": "bloodkit.action_needed",
     "example": "gallery/patterns/feedback.blood"
   },
@@ -91,7 +91,7 @@
     "family": "Feedback / Notification and undo",
     "slug": "pattern:feedback-event-history",
     "title": "Notification history",
-    "use": "Use when events need a persistently selectable original context.",
+    "use": "Select a notification to see its context.",
     "api": "bloodkit.event_history",
     "example": "gallery/patterns/feedback.blood"
   },
@@ -99,7 +99,7 @@
     "family": "Feedback / Confirmation and recovery",
     "slug": "pattern:feedback-quick-decision",
     "title": "Local confirmation",
-    "use": "Use for a small, recoverable interruption in the current task.",
+    "use": "Confirm a reversible interruption in place.",
     "api": "bloodkit.quick_decision",
     "example": "gallery/patterns/feedback.blood"
   },
@@ -107,7 +107,7 @@
     "family": "Feedback / Confirmation and recovery",
     "slug": "pattern:feedback-impact-review",
     "title": "Affected items review",
-    "use": "Use before an irreversible operation on a known item list.",
+    "use": "List the files that will be permanently deleted.",
     "api": "bloodkit.impact_review",
     "example": "gallery/patterns/feedback.blood"
   },
@@ -115,7 +115,7 @@
     "family": "Feedback / Confirmation and recovery",
     "slug": "pattern:feedback-phrase-gate",
     "title": "Exact typed approval",
-    "use": "Use before resetting an important workspace or irreversible scope.",
+    "use": "Require an exact phrase before resetting the workspace.",
     "api": "bloodkit.phrase_gate",
     "example": "gallery/patterns/feedback.blood"
   },
@@ -123,7 +123,7 @@
     "family": "Feedback / Confirmation and recovery",
     "slug": "pattern:feedback-resolve-version",
     "title": "Resolve recoverable versions",
-    "use": "Use when restoring a draft may supersede an existing version.",
+    "use": "Compare a saved version with a recovered draft.",
     "api": "bloodkit.version_resolution",
     "example": "gallery/patterns/feedback.blood"
   },
@@ -131,7 +131,7 @@
     "family": "Feedback / On-demand information",
     "slug": "pattern:feedback-local-help",
     "title": "Adjacent help",
-    "use": "Use when a setting needs optional explanation next to its control.",
+    "use": "Explain a choice next to the control.",
     "api": "bloodkit.local_help",
     "example": "gallery/patterns/feedback.blood"
   },
@@ -139,7 +139,7 @@
     "family": "Feedback / On-demand information",
     "slug": "pattern:feedback-details-toggle",
     "title": "Technical detail",
-    "use": "Use when error diagnostics are optional rather than the main outcome.",
+    "use": "Reveal diagnostic details on request.",
     "api": "bloodkit.details_toggle",
     "example": "gallery/patterns/feedback.blood"
   },
@@ -147,7 +147,7 @@
     "family": "Feedback / On-demand information",
     "slug": "pattern:feedback-walkthrough",
     "title": "Finite guidance",
-    "use": "Use when optional onboarding advances step-by-step with a clear exit.",
+    "use": "Offer a short guide with a way out at each step.",
     "api": "bloodkit.walkthrough",
     "example": "gallery/patterns/feedback.blood"
   },
@@ -155,7 +155,7 @@
     "family": "Feedback / On-demand information",
     "slug": "pattern:feedback-context-inspector",
     "title": "Responsive inspector",
-    "use": "Use to preserve the object while viewing extra context without a modal.",
+    "use": "Inspect a file while keeping its controls in reach.",
     "api": "bloodkit.context_inspector",
     "example": "gallery/patterns/feedback.blood"
   }
