@@ -69,7 +69,7 @@ priv fn flow_options<Msg>(mut v: ui.View<Msg>, labels: [str], selected: u64, t: 
     if labels.len() > 0 {
         v.col("options", ui.Box { gap: 4.0 }) { mut v =>
             for i in 0..labels.len() {
-                action(mut v, "option-$i", labels[i], t, Action { selected: i == selected, full: true }, emit(.Option { index: i }))
+                action(mut v, "option-$i", labels[i], t, Action { kind: .Ghost, selected: i == selected, full: true }, emit(.Option { index: i }))
             }
         }
     }
@@ -78,7 +78,7 @@ priv fn flow_options<Msg>(mut v: ui.View<Msg>, labels: [str], selected: u64, t: 
 priv fn flow_primary<Msg>(mut v: ui.View<Msg>, label: str, detail: str, unavailable: bool, t: Theme, emit: (move FlowEvent) -> Msg from {}) -> () from {} {
     if !label.is_empty() {
         let result = if detail.is_empty() { label.clone() } else { "$label: $detail" }
-        action(mut v, "confirm", label, t, Action { kind: .Primary, disabled: unavailable, full: true }, emit(.Perform { label: move result }))
+        action(mut v, "confirm", label, t, Action { kind: .Primary, disabled: unavailable, full: v.width() < 600.0 }, emit(.Perform { label: move result }))
     }
 }
 

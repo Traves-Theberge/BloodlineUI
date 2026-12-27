@@ -82,8 +82,8 @@ pub fn action<Msg>(mut v: ui.View<Msg>, key: str, label: str, t: Theme, spec: Ac
         bg: .Some(base), color: .Some(color(fg)), font: ui.Font { size_pt: 14.0, face: ui.FACE_MEDIUM },
         radius: 7.0, pad: ui.Insets.xy(12.0, 0.0), text_trim: .Cap,
         text_align: .Some(if spec.full { .Left } else { .Center }), opacity: if spec.disabled { 0.48 } else { 1.0 },
-        hover_bg: .Some(color(if primary { bg } else { t.accent_soft })),
-        pressed_bg: .Some(color(if primary { bg } else { t.border })), focus_for: owner
+        hover_bg: .Some(if spec.disabled { base } else if primary { base.mix_srgb(color(fg), 0.07) } else { color(t.accent_soft) }),
+        pressed_bg: .Some(if spec.disabled { base } else if primary { base.mix_srgb(color(fg), 0.12) } else { color(t.border) }), focus_for: owner
     })
     v.button_box(key, label, if spec.full { .Fill } else { .Hug }, .Fixed { pt: spec.height }, st, move msg)
     v.describe((if spec.disabled { ui.DISABLED } else { 0u8 }) | (if spec.selected { ui.SELECTED } else { 0u8 }), label)

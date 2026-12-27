@@ -21,6 +21,7 @@ BloodKit 是面向桌面应用的原创 Blood 原生设计系统。使用 Blood 
 ```sh
 python3 /absolute/path/BloodKit/scripts/manifest.py sample > package.blood
 # 仅对已核验的本地 Git 来源启用 file URI
+export BLOOD_DB="$(mktemp -d)/store"
 BLOOD_PKG_ALLOW_LOCAL=1 blood pkg lock
 blood load .
 blood check

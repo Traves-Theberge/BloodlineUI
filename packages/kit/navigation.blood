@@ -19,7 +19,7 @@ priv fn route_target<Msg>(mut v: ui.View<Msg>, key: str, title: str, label: str,
         color: .Some(color(rgb)), font: ui.Font { size_pt: 14.0, face: ui.FACE_REGULAR },
         bg: .Some(if active { color(t.accent_soft) } else { ui.Color.clear() }),
         hover_bg: .Some(color(t.raised)), pressed_bg: .Some(color(t.accent_soft)),
-        text_align: .Some(if centered { .Center } else { .Left }), pad: ui.Insets.xy(10.0, 0.0),
+        text_align: .Some(if centered { .Center } else { .Left }), text_trim: .Cap, pad: ui.Insets.xy(10.0, 0.0),
         opacity: if blocked { 0.48 } else { 1.0 }
     })
     v.button_box(key, label, width, .Fixed { pt: 38.0 }, st, move event)

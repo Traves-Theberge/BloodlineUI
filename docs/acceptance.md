@@ -30,4 +30,6 @@
 
 证据：`artifacts/verification/report.json`、`artifacts/interactions/report.json`、对应真实原生截图、执行日志。生成产物保留本地，不把所有重复截图或二进制提交到 Git。
 
+独立消费验收：以根提交 `25eb731` 的真实本地 Git URI、固定 SHA 生成 manifest，使用隔离工作目录和外部 package store，`pkg lock`、`load`、`check`、`lint` 均通过，并成功构建 1,440,065 字节的原生示例。
+
 尚未在真实前台键鼠/系统输入法、VoiceOver、Windows/Linux 上完整验收；尚未做正式签名和安装包验证。
