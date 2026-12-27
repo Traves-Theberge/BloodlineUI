@@ -58,6 +58,14 @@ priv fn fresh(mut s: Model) {
     if s.scene == "pattern:form-schedule" { s.pattern_text = "2026-12-28"; s.pattern_aux_text = "09:30" }
 }
 
+// Command-line scenes and tests use the same navigation path as the directory.
+priv fn studio_model(dark: bool, id: str) -> Model {
+    let s = Model { theme: bloodlineui.theme(dark) }
+    let cmds = ui.Cmds.new<Msg>()
+    on(mut s, .Open { id: id.clone() }, mut cmds)
+    move s
+}
+
 priv fn on(mut s: Model, move msg: Msg, mut _cmds: ui.Cmds<Msg>) {
     match move msg {
         .Appearance => s.theme = bloodlineui.theme(!s.theme.dark)
@@ -71,7 +79,17 @@ priv fn on(mut s: Model, move msg: Msg, mut _cmds: ui.Cmds<Msg>) {
             fresh(mut s)
         }
         .ToggleGroup(index) => if index < s.expanded.len() { s.expanded[index] = !s.expanded[index] }
-        .Group(index) => { s.group = std.num.min(4u64,index); s.scene = ""; fresh(mut s) }
+        .Group(index) => {
+            if index >= GROUP_KEYS.len() { return }
+            // A folded branch represents its selected child. Reveal it without resetting the demo.
+            if index == s.group && !s.scene.is_empty() && !s.expanded[index] {
+                s.expanded[index] = true
+                return
+            }
+            s.group = index
+            s.scene = ""
+            fresh(mut s)
+        }
         .Reset => fresh(mut s)
         .PatternChoose(value) => s.pattern_choice = value
         .PatternSecondary(value) => s.pattern_secondary = value

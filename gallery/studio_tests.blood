@@ -23,25 +23,36 @@ test "opening a design resets local work but keeps the appearance" {
 test "every design builds a native semantic layout at regular and narrow widths" {
     for name in SLUGS {
         for width in [1200.0f32, 640.0f32] {
-            let model = Model { theme: bloodlineui.theme(width < 700.0), scene: name.clone() }
-            fresh(mut model)
+            let model = studio_model(width < 700.0, name)
+            assert model.scene == name && model.expanded[model.group]
             let scene = ui.Scene.open<Msg>(1200, width, 800.0)
             let shell = ui.FakeShell {}
             scene.prefer(.Instant)
             let _ = scene.step_outline(model, mut shell, ui.OutlineText {})
-            assert scene.node_count() > 5
+            let body = ui.key("root").child("body").child("content")
+            assert scene.rect_of(body.child("live")).is_some()
+            assert scene.rect_of(body.child("variants").child(name)).is_some()
             assert scene.a11y_count() > 0
         }
     }
 }
 
 test "disclosing a group keeps keyboard focus, location and draft" {
-    let m = Model { theme: bloodlineui.theme(false), group: 1, scene: "pattern:form-quick", pattern_text: "Studio" }
+    let m = studio_model(false, "pattern:form-quick")
+    m.pattern_text = "Studio"
     let scene = ui.Scene.open<Msg>(1200, 1200.0, 800.0)
     let shell = ui.FakeShell {}
     scene.prefer(.Instant)
     let _ = scene.step_outline(m, mut shell, ui.OutlineText {})
-    let data = ui.key("root").child("sidebar").child("groups").child("data")
+    let groups = ui.key("root").child("sidebar").child("groups")
+    let forms = groups.child("forms").child("header")
+    scene.input(mut m, .Activate { id: forms.child("toggle") })
+    let _ = scene.step_outline(m, mut shell, ui.OutlineText {})
+    assert !m.expanded[1]
+    scene.input(mut m, .Activate { id: forms.child("open") })
+    let _ = scene.step_outline(m, mut shell, ui.OutlineText {})
+    assert m.expanded[1] && m.scene == "pattern:form-quick" && m.pattern_text == "Studio"
+    let data = groups.child("data")
     let id = data.child("header").child("toggle")
     let records = data.child("items").child("pattern:data-record-readable")
     assert scene.rect_of(records).is_none()
@@ -62,7 +73,7 @@ test "disclosing a group keeps keyboard focus, location and draft" {
 
 test "studio keeps heading, demo and numeric columns on a common grid" {
     for width in [380.0f32, 640.0f32, 959.0f32, 960.0f32, 1200.0f32, 1440.0f32] {
-        let m = Model { theme: bloodlineui.theme(false), group: 2, scene: "pattern:data-record-columns" }
+        let m = studio_model(false, "pattern:data-record-columns")
         let scene = ui.Scene.open<Msg>(1200, width, 800.0)
         let shell = ui.FakeShell {}
         scene.prefer(.Instant)

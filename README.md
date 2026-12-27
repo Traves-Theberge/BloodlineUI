@@ -28,7 +28,7 @@ mkdir -p artifacts
 ./start.sh --scene pattern:data-record-columns
 ```
 
-旧版通过 `git archive` 从本地提交构建，临时源码和包缓存随进程退出清理。新版在 960 点起显示固定侧栏，点击大类进入目录，点击右侧箭头独立展开或收起。可切换到 `pattern:data-history-trend` 选取折线上的一天，或到 `pattern:flow-active-queue` 取消、重试并核验输出名。[布局与复验记录](docs/grid.md)
+旧版通过 `git archive` 从本地提交构建，临时源码和包缓存随进程退出清理。新版在 960 点起显示固定侧栏，点击大类进入目录，点击右侧箭头独立展开或收起。当前分组收起后，点击高亮父项可重新显示当前示例。可切换到 `pattern:data-history-trend` 选取折线上的一天，或到 `pattern:flow-active-queue` 取消、重试并核验输出名。[布局与复验记录](docs/grid.md)
 
 ## 使用组件
 
