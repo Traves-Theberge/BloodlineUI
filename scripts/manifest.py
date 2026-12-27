@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Print a local Git package manifest pinned to this independent repository's HEAD."""
+"""Print a Git package manifest pinned to this repository's HEAD."""
 import argparse
 from pathlib import Path
 import re
@@ -7,11 +7,13 @@ import subprocess
 
 parser = argparse.ArgumentParser()
 parser.add_argument("name", nargs="?", default="sample")
+parser.add_argument("--public", action="store_true", help="use the public GitHub repository instead of a local file URI")
 a = parser.parse_args()
 if not re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]*", a.name):
     parser.error("choose a single Blood namespace identifier")
 root = Path(__file__).resolve().parents[1]
 revision = subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD"], text=True).strip()
+url = "https://github.com/boomytc/BloodlineUI.git" if a.public else root.as_uri()
 print(f'''Package {{
     name: "{a.name}"
     entry: "{a.name}.main"
@@ -19,6 +21,6 @@ print(f'''Package {{
     deps: [
         Dep {{ name: "ui", source: .Blood, allow_ffi: true, allow_callbacks: ["blood_ui_live_relayout_cb"] }}
         Dep {{ name: "ui.app", source: .Blood, allow_ffi: true }}
-        Dep {{ name: "bloodkit", source: .Git {{ url: "{root.as_uri()}", rev: "{revision}", path: "packages/kit" }} }}
+        Dep {{ name: "bloodlineui", source: .Git {{ url: "{url}", rev: "{revision}", path: "packages/kit" }} }}
     ]
 }}''')

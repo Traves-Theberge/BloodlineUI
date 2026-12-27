@@ -1,12 +1,19 @@
-# BloodKit
+# BloodlineUI
 
-BloodKit 是面向桌面应用的原创 Blood 原生设计系统。使用 Blood 0.0.24 官方标准 UI API 构建，不依赖 WebView、前端框架或第三方组件库。
+An independent native design system for Blood desktop apps. 25 interaction scenarios, 85 purpose-built designs, light and dark appearance, and a native interactive component studio. MIT licensed.
 
-## 启动组件工作室
+BloodlineUI 是面向桌面应用的原创 Blood 原生设计系统。使用 Blood 0.0.24 官方标准 UI API 构建，不依赖 WebView、前端框架或第三方组件库。
+
+## 启动组件工作室 / Run the studio
+
+Prerequisites: [Blood 0.0.24](https://github.com/anomalyco/blood/releases/tag/v0.0.24), Python 3 and native UI build tools for the platform. The verified host is macOS.
 
 ```sh
+git clone https://github.com/boomytc/BloodlineUI.git
+cd BloodlineUI
 ./start.sh
 ./start.sh --list-scenes
+mkdir -p artifacts
 ./start.sh --scene pattern:feedback-counter --dark --snap artifacts/counter.png
 ```
 
@@ -14,19 +21,20 @@ BloodKit 是面向桌面应用的原创 Blood 原生设计系统。使用 Blood 
 
 ## 使用组件
 
-`packages/kit` 是可独立消费的本地 Git 包，`gallery` 是组件工作室，并非运行时依赖。参照各公开函数、目录及画廊效果选择合适的组件组合。通过场景语义选择不同交互设计，而不是靠装饰风格决定。
+`packages/kit` 是可独立消费的 Git 包，`gallery` 是组件工作室，并非运行时依赖。参照各公开函数、目录及画廊效果选择合适的组件组合。通过场景语义选择不同交互设计，而不是靠装饰风格决定。
 
 在独立应用目录运行：
 
 ```sh
-python3 /absolute/path/BloodKit/scripts/manifest.py sample > package.blood
-# 仅对已核验的本地 Git 来源启用 file URI
+python3 /absolute/path/BloodlineUI/scripts/manifest.py sample --public > package.blood
 export BLOOD_DB="$(mktemp -d)/store"
-BLOOD_PKG_ALLOW_LOCAL=1 blood pkg lock
+blood pkg lock
 blood load .
 blood check
 blood build -o demo
 ```
+
+`--public` 使用 GitHub 仓库和当前 checkout 的准确提交。使用未推送的本地提交时，省略 `--public`，并仅对已核验的本地 Git 来源设置 `BLOOD_PKG_ALLOW_LOCAL=1`。
 
 将以下示例保存为 `main.blood`。
 
@@ -40,11 +48,11 @@ priv enum Msg { Save }
 priv struct Model { saved: bool = false }
 
 priv fn draw(s: Model, mut v: ui.View<Msg>) {
-    let t = bloodkit.theme(false)
+    let t = bloodlineui.theme(false)
     v.col("editor", ui.Box { pad: ui.Insets.all(24.0), gap: 12.0 }) { mut v =>
-        bloodkit.heading(mut v, "title", "Document", t, 24.0)
-        bloodkit.action_pair(mut v, "save", ["Save draft", "Saved"], s.saved,
-            t, bloodkit.Action { kind: .Primary, disabled: s.saved }, .Save)
+        bloodlineui.heading(mut v, "title", "Document", t, 24.0)
+        bloodlineui.action_pair(mut v, "save", ["Save draft", "Saved"], s.saved,
+            t, bloodlineui.Action { kind: .Primary, disabled: s.saved }, .Save)
     }
 }
 
@@ -61,4 +69,4 @@ pub fn main() -> u8 {
 - [设计与交互准则](docs/design.md)
 - [本地验收记录](docs/acceptance.md)
 
-Blood 仍处于早期阶段；本库首先在 macOS 原生渲染及独立调用场景验证，其他平台不作未经实测的承诺。目前仅在本地维护。
+Blood 仍处于早期阶段；本库首先在 macOS 原生渲染及独立调用场景验证，其他平台不作未经实测的承诺。源代码以 MIT 许可公开；依赖保留各自许可。

@@ -1,4 +1,4 @@
-namespace bloodkit
+namespace bloodlineui
 
 /// Controlled work surfaces. The caller owns media, jobs, messages and documents.
 @derive(Copy, Eq)

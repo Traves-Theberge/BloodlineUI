@@ -1,4 +1,4 @@
-namespace bloodkit
+namespace bloodlineui
 
 /// A caller-owned draft; errors are provided only when validation is due.
 pub struct FormField {

@@ -27,7 +27,7 @@ priv struct CaptureOptions {
 }
 
 priv fn capture(mut s: Model, opts: CaptureOptions) -> u8 needs { ui.WindowHost, std.sys.Host } {
-    let w = ui.Window.open(opts.width, opts.height, "BloodKit Studio", theme_mode(s.theme.dark), .Headless { scale: .Scale1x })
+    let w = ui.Window.open(opts.width, opts.height, "BloodlineUI Studio", theme_mode(s.theme.dark), .Headless { scale: .Scale1x })
     if !w.is_open() { return 3 }
     defer w.close()
     let scene = ui.Scene.open<Msg>(1200, opts.width, opts.height)
@@ -99,7 +99,7 @@ pub fn main() -> u8 {
             }
             i += 1
         }
-        let model = Model { theme: bloodkit.theme(dark), scene: id.clone() }
+        let model = Model { theme: bloodlineui.theme(dark), scene: id.clone() }
         if !id.is_empty() {
             if index_of(id) is .Some(at) {
                 for g in 0..GROUP_KEYS.len() { if GROUP_KEYS[g] == GROUPS[at] { model.group = g } }
@@ -107,6 +107,6 @@ pub fn main() -> u8 {
         }
         fresh(mut model)
         if !dest.is_empty() { return capture(mut model, CaptureOptions { width, height, dest: dest.clone(), target: target.clone(), input: input.clone(), follow: follow.clone(), pointer }) }
-        ui.app.run("BloodKit Studio", width, height, move model, draw, on)
+        ui.app.run("BloodlineUI Studio", width, height, move model, draw, on)
     }
 }

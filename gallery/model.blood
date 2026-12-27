@@ -17,7 +17,7 @@ priv enum Msg {
 }
 
 priv struct Model {
-    theme: bloodkit.Theme
+    theme: bloodlineui.Theme
     group: u64 = 0
     scene: str = ""
     pattern_choice: u64 = 0
@@ -53,7 +53,7 @@ priv fn fresh(mut s: Model) {
 
 priv fn on(mut s: Model, move msg: Msg, mut _cmds: ui.Cmds<Msg>) {
     match move msg {
-        .Appearance => s.theme = bloodkit.theme(!s.theme.dark)
+        .Appearance => s.theme = bloodlineui.theme(!s.theme.dark)
         .Open(id) => { s.scene = id.clone(); fresh(mut s) }
         .Group(index) => { s.group = std.num.min(4u64,index); s.scene = ""; fresh(mut s) }
         .Reset => fresh(mut s)

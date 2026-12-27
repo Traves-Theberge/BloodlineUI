@@ -1,4 +1,4 @@
-namespace bloodkit
+namespace bloodlineui
 
 /// A destination. The caller owns the key and its current route.
 pub struct Destination {

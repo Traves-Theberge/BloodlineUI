@@ -1,4 +1,4 @@
-namespace bloodkit
+namespace bloodlineui
 
 @derive(Copy)
 priv struct Probe { active: bool = false, disabled: bool = false, pressed: u64 = 0 }

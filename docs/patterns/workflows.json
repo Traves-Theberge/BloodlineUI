@@ -4,7 +4,7 @@
     "slug": "pattern:flow-cutline",
     "title": "Clip sequence",
     "use": "Jump to a clip and inspect its timing or frame number.",
-    "api": "bloodkit.workflow · FlowDesign.Timeline",
+    "api": "bloodlineui.workflow · FlowDesign.Timeline",
     "example": "gallery/patterns/workflows.blood"
   },
   {
@@ -12,7 +12,7 @@
     "slug": "pattern:flow-asset-shelf",
     "title": "Asset shelf",
     "use": "Find local media by name or scene and keep a shortlist across searches.",
-    "api": "bloodkit.workflow · FlowDesign.AssetShelf",
+    "api": "bloodlineui.workflow · FlowDesign.AssetShelf",
     "example": "gallery/patterns/workflows.blood"
   },
   {
@@ -20,7 +20,7 @@
     "slug": "pattern:flow-paired-preview",
     "title": "Paired comparison",
     "use": "Compare two positions in sync or hold one frame for reference.",
-    "api": "bloodkit.workflow · FlowDesign.Comparison",
+    "api": "bloodlineui.workflow · FlowDesign.Comparison",
     "example": "gallery/patterns/workflows.blood"
   },
   {
@@ -28,7 +28,7 @@
     "slug": "pattern:flow-active-queue",
     "title": "Queue monitor",
     "use": "Check output names one at a time. Cancel or retry an individual file.",
-    "api": "bloodkit.workflow · FlowDesign.Queue",
+    "api": "bloodlineui.workflow · FlowDesign.Queue",
     "example": "gallery/patterns/workflows.blood"
   },
   {
@@ -36,7 +36,7 @@
     "slug": "pattern:flow-batch-plan",
     "title": "Batch planning",
     "use": "Select sources and build an output list for a video or audio preset.",
-    "api": "bloodkit.workflow · FlowDesign.BatchSelection",
+    "api": "bloodlineui.workflow · FlowDesign.BatchSelection",
     "example": "gallery/patterns/workflows.blood"
   },
   {
@@ -44,7 +44,7 @@
     "slug": "pattern:flow-batch-status",
     "title": "Batch summary",
     "use": "Inspect a batch by status and retry conflicting names.",
-    "api": "bloodkit.workflow · FlowDesign.BatchStatus",
+    "api": "bloodlineui.workflow · FlowDesign.BatchStatus",
     "example": "gallery/patterns/workflows.blood"
   },
   {
@@ -52,7 +52,7 @@
     "slug": "pattern:flow-chat",
     "title": "Conversation",
     "use": "Ask about duration, audio or credits in the sample notes.",
-    "api": "bloodkit.workflow · FlowDesign.Dialogue",
+    "api": "bloodlineui.workflow · FlowDesign.Dialogue",
     "example": "gallery/patterns/workflows.blood"
   },
   {
@@ -60,7 +60,7 @@
     "slug": "pattern:flow-task-review",
     "title": "Task review",
     "use": "Review the source and destination before approving a local draft.",
-    "api": "bloodkit.workflow · FlowDesign.TaskReview",
+    "api": "bloodlineui.workflow · FlowDesign.TaskReview",
     "example": "gallery/patterns/workflows.blood"
   },
   {
@@ -68,7 +68,7 @@
     "slug": "pattern:flow-brief",
     "title": "Instruction builder",
     "use": "Combine a goal, selected sources and limits into a reusable brief.",
-    "api": "bloodkit.workflow · FlowDesign.Brief",
+    "api": "bloodlineui.workflow · FlowDesign.Brief",
     "example": "gallery/patterns/workflows.blood"
   },
   {
@@ -76,7 +76,7 @@
     "slug": "pattern:flow-terminal",
     "title": "Run history",
     "use": "Try ls, help or inspect in the sample console. Reuse a previous command.",
-    "api": "bloodkit.workflow · FlowDesign.Terminal",
+    "api": "bloodlineui.workflow · FlowDesign.Terminal",
     "example": "gallery/patterns/workflows.blood"
   },
   {
@@ -84,7 +84,7 @@
     "slug": "pattern:flow-log-stream",
     "title": "Event log",
     "use": "Filter open issues, inspect a conflict and retry with a safe name.",
-    "api": "bloodkit.workflow · FlowDesign.LogStream",
+    "api": "bloodlineui.workflow · FlowDesign.LogStream",
     "example": "gallery/patterns/workflows.blood"
   },
   {
@@ -92,7 +92,7 @@
     "slug": "pattern:flow-change-review",
     "title": "Change review",
     "use": "Compare changed lines and apply only the files you select.",
-    "api": "bloodkit.workflow · FlowDesign.ChangeReview",
+    "api": "bloodlineui.workflow · FlowDesign.ChangeReview",
     "example": "gallery/patterns/workflows.blood"
   },
   {
@@ -100,7 +100,7 @@
     "slug": "pattern:flow-import-verify",
     "title": "Import verification",
     "use": "Import supported files into a temporary library and undo a selection.",
-    "api": "bloodkit.workflow · FlowDesign.ImportList",
+    "api": "bloodlineui.workflow · FlowDesign.ImportList",
     "example": "gallery/patterns/workflows.blood"
   },
   {
@@ -108,7 +108,7 @@
     "slug": "pattern:flow-export-form",
     "title": "Export form",
     "use": "Choose a format and handle name conflicts before adding an export.",
-    "api": "bloodkit.workflow · FlowDesign.ExportForm",
+    "api": "bloodlineui.workflow · FlowDesign.ExportForm",
     "example": "gallery/patterns/workflows.blood"
   },
   {
@@ -116,7 +116,7 @@
     "slug": "pattern:flow-outline",
     "title": "Outline editor",
     "use": "Edit several sections independently and save one at a time.",
-    "api": "bloodkit.workflow · FlowDesign.OutlineEditor",
+    "api": "bloodlineui.workflow · FlowDesign.OutlineEditor",
     "example": "gallery/patterns/workflows.blood"
   }
 ]

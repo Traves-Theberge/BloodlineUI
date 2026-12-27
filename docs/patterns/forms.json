@@ -4,7 +4,7 @@
     "slug": "pattern:form-quick",
     "title": "Quick creation",
     "use": "Create a project from its name.",
-    "api": "bloodkit.form_quick",
+    "api": "bloodlineui.form_quick",
     "example": "gallery/patterns/forms.blood"
   },
   {
@@ -12,7 +12,7 @@
     "slug": "pattern:form-pair",
     "title": "Paired profile fields",
     "use": "Check both fields before saving the profile.",
-    "api": "bloodkit.form_pair",
+    "api": "bloodlineui.form_pair",
     "example": "gallery/patterns/forms.blood"
   },
   {
@@ -20,7 +20,7 @@
     "slug": "pattern:form-wizard",
     "title": "Sequential setup",
     "use": "Keep earlier answers when moving between steps.",
-    "api": "bloodkit.form_wizard",
+    "api": "bloodlineui.form_wizard",
     "example": "gallery/patterns/forms.blood"
   },
   {
@@ -28,7 +28,7 @@
     "slug": "pattern:form-form-review",
     "title": "Review before commit",
     "use": "Review the profile before confirming it.",
-    "api": "bloodkit.form_review",
+    "api": "bloodlineui.form_review",
     "example": "gallery/patterns/forms.blood"
   },
   {
@@ -36,7 +36,7 @@
     "slug": "pattern:form-segments",
     "title": "Mode switch",
     "use": "Switch views of the same files.",
-    "api": "bloodkit.form_segments",
+    "api": "bloodlineui.form_segments",
     "example": "gallery/patterns/forms.blood"
   },
   {
@@ -44,7 +44,7 @@
     "slug": "pattern:form-rich-choice",
     "title": "Comparative options",
     "use": "Compare how each sync option uses your network.",
-    "api": "bloodkit.form_option_list",
+    "api": "bloodlineui.form_option_list",
     "example": "gallery/patterns/forms.blood"
   },
   {
@@ -52,7 +52,7 @@
     "slug": "pattern:form-checklist",
     "title": "Independent selections",
     "use": "Choose any combination of notification channels.",
-    "api": "bloodkit.form_checklist",
+    "api": "bloodlineui.form_checklist",
     "example": "gallery/patterns/forms.blood"
   },
   {
@@ -60,7 +60,7 @@
     "slug": "pattern:form-transfer",
     "title": "Available and included",
     "use": "Move files between two lists.",
-    "api": "bloodkit.form_transfer",
+    "api": "bloodlineui.form_transfer",
     "example": "gallery/patterns/forms.blood"
   },
   {
@@ -68,7 +68,7 @@
     "slug": "pattern:form-live-search",
     "title": "Inline live results",
     "use": "Find a file by name or collection.",
-    "api": "bloodkit.form_live_search",
+    "api": "bloodlineui.form_live_search",
     "example": "gallery/patterns/forms.blood"
   },
   {
@@ -76,7 +76,7 @@
     "slug": "pattern:form-scoped-search",
     "title": "Query with category",
     "use": "Keep the query when switching file types.",
-    "api": "bloodkit.form_scoped_search",
+    "api": "bloodlineui.form_scoped_search",
     "example": "gallery/patterns/forms.blood"
   },
   {
@@ -84,7 +84,7 @@
     "slug": "pattern:form-advanced-search",
     "title": "Progressive filters",
     "use": "Apply several filters together and keep the previous results while editing.",
-    "api": "bloodkit.form_advanced_search",
+    "api": "bloodlineui.form_advanced_search",
     "example": "gallery/patterns/forms.blood"
   },
   {
@@ -92,7 +92,7 @@
     "slug": "pattern:form-history-search",
     "title": "Recent and suggested terms",
     "use": "Start with a recent search or type for suggestions.",
-    "api": "bloodkit.form_history_search",
+    "api": "bloodlineui.form_history_search",
     "example": "gallery/patterns/forms.blood"
   },
   {
@@ -100,7 +100,7 @@
     "slug": "pattern:form-stepper",
     "title": "Bounded quantity",
     "use": "Adjust the number of copies within a fixed range.",
-    "api": "bloodkit.form_stepper",
+    "api": "bloodlineui.form_stepper",
     "example": "gallery/patterns/forms.blood"
   },
   {
@@ -108,7 +108,7 @@
     "slug": "pattern:form-slider-presets",
     "title": "Continuous scale and presets",
     "use": "Drag to adjust zoom or choose an exact preset.",
-    "api": "bloodkit.form_slider_presets",
+    "api": "bloodlineui.form_slider_presets",
     "example": "gallery/patterns/forms.blood"
   },
   {
@@ -116,7 +116,7 @@
     "slug": "pattern:form-interval",
     "title": "Ordered interval",
     "use": "Set start and end without crossing the other limit.",
-    "api": "bloodkit.form_interval",
+    "api": "bloodlineui.form_interval",
     "example": "gallery/patterns/forms.blood"
   },
   {
@@ -124,7 +124,7 @@
     "slug": "pattern:form-schedule",
     "title": "Date and time entry",
     "use": "Check the date and local time before scheduling.",
-    "api": "bloodkit.form_schedule",
+    "api": "bloodlineui.form_schedule",
     "example": "gallery/patterns/forms.blood"
   },
   {
@@ -132,7 +132,7 @@
     "slug": "pattern:form-preferences",
     "title": "Immediate preferences",
     "use": "Apply personal settings immediately.",
-    "api": "bloodkit.form_preferences",
+    "api": "bloodlineui.form_preferences",
     "example": "gallery/patterns/forms.blood"
   },
   {
@@ -140,7 +140,7 @@
     "slug": "pattern:form-permissions",
     "title": "Permission draft",
     "use": "Save or discard permission changes together.",
-    "api": "bloodkit.form_permissions",
+    "api": "bloodlineui.form_permissions",
     "example": "gallery/patterns/forms.blood"
   },
   {
@@ -148,7 +148,7 @@
     "slug": "pattern:form-policy",
     "title": "Exclusive policy",
     "use": "Compare a new sync policy with the saved one.",
-    "api": "bloodkit.form_policy",
+    "api": "bloodlineui.form_policy",
     "example": "gallery/patterns/forms.blood"
   },
   {
@@ -156,7 +156,7 @@
     "slug": "pattern:form-guarded-setting",
     "title": "Guarded reset",
     "use": "Review what a reset removes before committing.",
-    "api": "bloodkit.form_guarded_setting",
+    "api": "bloodlineui.form_guarded_setting",
     "example": "gallery/patterns/forms.blood"
   }
 ]

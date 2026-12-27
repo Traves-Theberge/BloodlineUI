@@ -1,38 +1,38 @@
 namespace studio
 
-priv fn nav_sections() -> [bloodkit.Destination;3] {
-    [bloodkit.Destination { id: "files", title: "All files", compact: "Files" },
-     bloodkit.Destination { id: "recent", title: "Recently opened", compact: "Recent" },
-     bloodkit.Destination { id: "trash", title: "Deleted files", compact: "Trash" }]
+priv fn nav_sections() -> [bloodlineui.Destination;3] {
+    [bloodlineui.Destination { id: "files", title: "All files", compact: "Files" },
+     bloodlineui.Destination { id: "recent", title: "Recently opened", compact: "Recent" },
+     bloodlineui.Destination { id: "trash", title: "Deleted files", compact: "Trash" }]
 }
 
-priv fn nav_documents() -> [bloodkit.Destination;3] {
-    [bloodkit.Destination { id: "a", title: "Notes" }, bloodkit.Destination { id: "b", title: "Plan" }, bloodkit.Destination { id: "c", title: "Brief" }]
+priv fn nav_documents() -> [bloodlineui.Destination;3] {
+    [bloodlineui.Destination { id: "a", title: "Notes" }, bloodlineui.Destination { id: "b", title: "Plan" }, bloodlineui.Destination { id: "c", title: "Brief" }]
 }
 
-priv fn nav_doc(mut v: ui.View<Msg>, t: bloodkit.Theme, which: u64) {
+priv fn nav_doc(mut v: ui.View<Msg>, t: bloodlineui.Theme, which: u64) {
     let ix = std.num.min(2u64, which)
     let names = ["Meeting notes", "Release plan", "Design brief"]
     let sentences = ["Review the prototype before Thursday.", "Test the installer and prepare the release notes.", "Keep the work surface clear and put controls next to their object."]
-    bloodkit.heading(mut v, "name", names[ix], t, 23.0)
-    bloodkit.text(mut v, "copy", sentences[ix], t, bloodkit.Text { fill: true, size: 15.0 })
+    bloodlineui.heading(mut v, "name", names[ix], t, 23.0)
+    bloodlineui.text(mut v, "copy", sentences[ix], t, bloodlineui.Text { fill: true, size: 15.0 })
     v.describe_live_polite()
 }
 
 priv fn nav_folder(s: Model, mut v: ui.View<Msg>, which: u64) {
     let t = s.theme
     let sections = nav_sections()
-    let brief = bloodkit.Fact { id: 1, name: "Project brief", value: "12 Dec", explanation: "Research for the new library view." }
-    let plan = bloodkit.Fact { id: 2, name: "Release plan", value: "11 Dec", explanation: "Installer checks and release notes." }
-    let notes = bloodkit.Fact { id: 3, name: "Interview notes", value: "10 Dec", explanation: "Five interviews from December." }
+    let brief = bloodlineui.Fact { id: 1, name: "Project brief", value: "12 Dec", explanation: "Research for the new library view." }
+    let plan = bloodlineui.Fact { id: 2, name: "Release plan", value: "11 Dec", explanation: "Installer checks and release notes." }
+    let notes = bloodlineui.Fact { id: 3, name: "Interview notes", value: "10 Dec", explanation: "Five interviews from December." }
     let deleted = [
-        bloodkit.Fact { id: 4, name: "Old mockup", value: "8 Dec", explanation: "First draft of the toolbar." },
-        bloodkit.Fact { id: 5, name: "Archive.zip", value: "3 Dec", explanation: "The September project snapshot." },
-        bloodkit.Fact { id: 6, name: "Export.csv", value: "1 Dec", explanation: "A list of archived projects." }
+        bloodlineui.Fact { id: 4, name: "Old mockup", value: "8 Dec", explanation: "First draft of the toolbar." },
+        bloodlineui.Fact { id: 5, name: "Archive.zip", value: "3 Dec", explanation: "The September project snapshot." },
+        bloodlineui.Fact { id: 6, name: "Export.csv", value: "1 Dec", explanation: "A list of archived projects." }
     ]
     let files = match which { 1 => [notes, brief, plan], 2 => deleted, _ => [brief, plan, notes] }
     let length = if which == 1 { 2u64 } else { 3u64 }
-    bloodkit.details(mut v, "files", sections[which].title, files[0..length],
+    bloodlineui.details(mut v, "files", sections[which].title, files[0..length],
         if s.pattern_secondary == 0 { .None } else { .Some(s.pattern_secondary) }, .Expand, t,
         { id => .PatternSecondary { value: id ?? 0 } }, { mut _v => () })
 }
@@ -40,28 +40,28 @@ priv fn nav_folder(s: Model, mut v: ui.View<Msg>, which: u64) {
 priv fn nav_modes(s: Model, mut v: ui.View<Msg>, ix: u64) {
     let t = s.theme
     let topic = std.num.min(2u64, s.pattern_secondary)
-    let modes = [bloodkit.Destination { id: "read", title: "Read" },
-                 bloodkit.Destination { id: "outline", title: "Outline" },
-                 bloodkit.Destination { id: "info", title: "Properties" }]
-    bloodkit.mode_header(mut v, "modes", modes, modes[ix].id, t) { i => .PatternChoose { value: i } }
-    bloodkit.heading(mut v, "name", "Release plan", t, 22.0)
+    let modes = [bloodlineui.Destination { id: "read", title: "Read" },
+                 bloodlineui.Destination { id: "outline", title: "Outline" },
+                 bloodlineui.Destination { id: "info", title: "Properties" }]
+    bloodlineui.mode_header(mut v, "modes", modes, modes[ix].id, t) { i => .PatternChoose { value: i } }
+    bloodlineui.heading(mut v, "name", "Release plan", t, 22.0)
     let topics = ["Installer", "Release notes", "Distribution"]
     let notes = ["Verify the installer on a clean machine.", "List the changes since the last release.", "Publish the signed build after review."]
     if ix == 2 {
-        let fields = [bloodkit.Fact { id: 0, name: "Owner", value: "Mina" }, bloodkit.Fact { id: 1, name: "Folder", value: "Project" }]
-        bloodkit.details(mut v, "info", "", fields, .None, .Facts, t, { _ => .PatternChoose { value: 2 } }, { mut _v => () })
+        let fields = [bloodlineui.Fact { id: 0, name: "Owner", value: "Mina" }, bloodlineui.Fact { id: 1, name: "Folder", value: "Project" }]
+        bloodlineui.details(mut v, "info", "", fields, .None, .Facts, t, { _ => .PatternChoose { value: 2 } }, { mut _v => () })
     } else {
         if ix == 1 {
-            let destinations = [bloodkit.Destination { id: "installer", title: topics[0].clone() },
-                                bloodkit.Destination { id: "notes", title: topics[1].clone() },
-                                bloodkit.Destination { id: "delivery", title: topics[2].clone() }]
-            bloodkit.route_index(mut v, "outline", destinations, destinations[topic].id, t) { i => .PatternSecondary { value: i } }
+            let destinations = [bloodlineui.Destination { id: "installer", title: topics[0].clone() },
+                                bloodlineui.Destination { id: "notes", title: topics[1].clone() },
+                                bloodlineui.Destination { id: "delivery", title: topics[2].clone() }]
+            bloodlineui.route_index(mut v, "outline", destinations, destinations[topic].id, t) { i => .PatternSecondary { value: i } }
         }
         for i in 0..topics.len() {
             if ix == 1 && i != topic { continue }
             v.col_ix(i, ui.Box { gap: 6.0 }) { mut v =>
-                if ix == 0 { bloodkit.heading(mut v, "title", topics[i], t, 16.0) }
-                bloodkit.text(mut v, "paragraph", notes[i], t, bloodkit.Text { fill: true })
+                if ix == 0 { bloodlineui.heading(mut v, "title", topics[i], t, 16.0) }
+                bloodlineui.text(mut v, "paragraph", notes[i], t, bloodlineui.Text { fill: true })
             }
         }
     }
@@ -69,10 +69,10 @@ priv fn nav_modes(s: Model, mut v: ui.View<Msg>, ix: u64) {
 
 priv fn nav_index_for_key(key: str) -> u64 { match key { "b" => 1, "c" => 2, _ => 0 } }
 
-priv fn nav_open_files(s: Model, vertical: bool) -> [bloodkit.OpenFile;3] {
-    let notes = bloodkit.OpenFile { id: "a", title: if vertical { "Meeting notes.md" } else { "Notes" }, protected: true }
-    let plan = bloodkit.OpenFile { id: "b", title: if vertical { "Release plan.md" } else { "Plan" }, close_title: "Close Plan" }
-    let brief = bloodkit.OpenFile { id: "c", title: if vertical { "Design brief.md" } else { "Brief" }, close_title: "Close Brief" }
+priv fn nav_open_files(s: Model, vertical: bool) -> [bloodlineui.OpenFile;3] {
+    let notes = bloodlineui.OpenFile { id: "a", title: if vertical { "Meeting notes.md" } else { "Notes" }, protected: true }
+    let plan = bloodlineui.OpenFile { id: "b", title: if vertical { "Release plan.md" } else { "Plan" }, close_title: "Close Plan" }
+    let brief = bloodlineui.OpenFile { id: "c", title: if vertical { "Design brief.md" } else { "Brief" }, close_title: "Close Brief" }
     if s.pattern_flags[1] { [notes, brief, plan] } else { [notes, plan, brief] }
 }
 
@@ -82,35 +82,35 @@ priv fn nav_open_work(s: Model, mut v: ui.View<Msg>, vertical: bool) {
     let files = nav_open_files(s, vertical)
     let count = (if s.pattern_flags[1] { 0u64 } else { 1u64 }) + (if s.pattern_flags[2] { 0u64 } else { 1u64 }) + 1u64
     let visible = files[0..count]
-    let selected = bloodkit.active_file(visible, keys[std.num.min(s.pattern_choice,2u64)]) ?? 0
+    let selected = bloodlineui.active_file(visible, keys[std.num.min(s.pattern_choice,2u64)]) ?? 0
     let current = visible[selected].id
     if s.pattern_flags[1] || s.pattern_flags[2] {
         v.row("reopen", ui.Box { justify: .End, gap: 5.0 }) { mut v =>
-            if s.pattern_flags[1] { bloodkit.action(mut v, "plan", "Reopen Plan", t, bloodkit.Action {}, .PatternToggle { index: 1 }) }
-            if s.pattern_flags[2] { bloodkit.action(mut v, "brief", "Reopen Brief", t, bloodkit.Action {}, .PatternToggle { index: 2 }) }
+            if s.pattern_flags[1] { bloodlineui.action(mut v, "plan", "Reopen Plan", t, bloodlineui.Action {}, .PatternToggle { index: 1 }) }
+            if s.pattern_flags[2] { bloodlineui.action(mut v, "brief", "Reopen Brief", t, bloodlineui.Action {}, .PatternToggle { index: 2 }) }
         }
     }
     if vertical && v.width() >= 570.0 {
         v.row("workspace", ui.Box { gap: 14.0 }) { mut v =>
             v.col("open", ui.Box { w: .Fixed { pt: 220.0 }, gap: 5.0 }) { mut v =>
-                bloodkit.document_index(mut v, "files", visible, current, t,
+                bloodlineui.document_index(mut v, "files", visible, current, t,
                     { i => .PatternChoose { value: nav_index_for_key(visible[i].id) } },
                     { i => .PatternToggle { index: nav_index_for_key(visible[i].id) } })
             }
-            bloodkit.divider(mut v, "rule", t, true)
+            bloodlineui.divider(mut v, "rule", t, true)
             v.col("editor", ui.Box { gap: 12.0 }) { mut v => nav_doc(mut v, t, nav_index_for_key(current)) }
         }
     } else {
         if vertical {
-            bloodkit.document_index(mut v, "files", visible, current, t,
+            bloodlineui.document_index(mut v, "files", visible, current, t,
                 { i => .PatternChoose { value: nav_index_for_key(visible[i].id) } },
                 { i => .PatternToggle { index: nav_index_for_key(visible[i].id) } })
         } else {
-            bloodkit.document_strip(mut v, "files", visible, current, t,
+            bloodlineui.document_strip(mut v, "files", visible, current, t,
                 { i => .PatternChoose { value: nav_index_for_key(visible[i].id) } },
                 { i => .PatternToggle { index: nav_index_for_key(visible[i].id) } })
         }
-        bloodkit.divider(mut v, "rule", t, false)
+        bloodlineui.divider(mut v, "rule", t, false)
         nav_doc(mut v, t, nav_index_for_key(current))
     }
 }
@@ -119,69 +119,69 @@ priv fn nav_tree_id(id: str) -> u64 { match id { "home" => 0, "work" => 1, "note
 
 priv fn nav_tree(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
-    let home = bloodkit.TreeEntry { id: "home", title: "Workspace", folder: true, expanded: !s.pattern_flags[0], disclosure_title: "Expand or collapse Workspace" }
-    let project = bloodkit.TreeEntry { id: "work", title: "Project", folder: true, expanded: !s.pattern_flags[1], level: 1, disclosure_title: "Expand or collapse Project" }
-    let notes = bloodkit.TreeEntry { id: "notes", title: "Notes.md", level: 2 }
-    let plan = bloodkit.TreeEntry { id: "plan", title: "Plan.md", level: 2 }
-    let archive = bloodkit.TreeEntry { id: "old", title: "Archive.zip", level: 1 }
+    let home = bloodlineui.TreeEntry { id: "home", title: "Workspace", folder: true, expanded: !s.pattern_flags[0], disclosure_title: "Expand or collapse Workspace" }
+    let project = bloodlineui.TreeEntry { id: "work", title: "Project", folder: true, expanded: !s.pattern_flags[1], level: 1, disclosure_title: "Expand or collapse Project" }
+    let notes = bloodlineui.TreeEntry { id: "notes", title: "Notes.md", level: 2 }
+    let plan = bloodlineui.TreeEntry { id: "plan", title: "Plan.md", level: 2 }
+    let archive = bloodlineui.TreeEntry { id: "old", title: "Archive.zip", level: 1 }
     let rows = if s.pattern_flags[1] { [home, project, archive, notes, plan] } else { [home, project, notes, plan, archive] }
     let length = if s.pattern_flags[0] { 1u64 } else if s.pattern_flags[1] { 3u64 } else { 5u64 }
     let keys = ["home","work","notes","plan","old"]
     let summaries = ["Project and Archive.zip", "Notes.md and Plan.md", "Review the prototype before Thursday.", "Test the installer and prepare the release notes.", "42 files, 162 MB"]
     let ix = std.num.min(4u64, s.pattern_choice)
-    bloodkit.hierarchy_index(mut v, "tree", rows[0..length], keys[ix], t,
+    bloodlineui.hierarchy_index(mut v, "tree", rows[0..length], keys[ix], t,
         { i => .PatternChoose { value: nav_tree_id(rows[i].id) } },
         { i => .PatternToggle { index: nav_tree_id(rows[i].id) } })
-    bloodkit.divider(mut v, "rule", t, false)
-    bloodkit.text(mut v, "selected", summaries[ix], t, bloodkit.Text { fill: true })
+    bloodlineui.divider(mut v, "rule", t, false)
+    bloodlineui.text(mut v, "selected", summaries[ix], t, bloodlineui.Text { fill: true })
     v.describe_live_polite()
 }
 
 priv fn nav_location(s: Model, mut v: ui.View<Msg>, drill: bool) {
     let t = s.theme
-    let levels = [bloodkit.Destination { id: "root", title: "Workspace" },
-                  bloodkit.Destination { id: "work", title: "Project" },
-                  bloodkit.Destination { id: "plan", title: "Plan" }]
+    let levels = [bloodlineui.Destination { id: "root", title: "Workspace" },
+                  bloodlineui.Destination { id: "work", title: "Project" },
+                  bloodlineui.Destination { id: "plan", title: "Plan" }]
     let depth = if drill { std.num.min(2u64, s.pattern_choice) } else { 2u64 - std.num.min(2u64, s.pattern_choice) }
     let children = levels[std.num.min(depth+1,3u64)..std.num.min(depth+2,3u64)]
     if drill {
-        bloodkit.level_browser(mut v, "levels", levels[depth].title, depth == 0, children, t,
+        bloodlineui.level_browser(mut v, "levels", levels[depth].title, depth == 0, children, t,
             .PatternChoose { value: if depth == 0 { 0 } else { depth - 1 } },
             { _ => .PatternChoose { value: depth + 1 } })
     } else {
-        bloodkit.location_chain(mut v, "path", levels[0..(depth + 1)], t) { i => .PatternChoose { value: 2 - i } }
-        bloodkit.divider(mut v, "rule", t, false)
+        bloodlineui.location_chain(mut v, "path", levels[0..(depth + 1)], t) { i => .PatternChoose { value: 2 - i } }
+        bloodlineui.divider(mut v, "rule", t, false)
         if !children.is_empty() {
-            bloodkit.route_index(mut v, "children", children, "", t) { _ => .PatternChoose { value: 1 - depth } }
+            bloodlineui.route_index(mut v, "children", children, "", t) { _ => .PatternChoose { value: 1 - depth } }
         }
     }
     if depth == 2 { nav_doc(mut v, t, 1) }
 }
 
-priv fn nav_review_actions(showing: bool) -> [bloodkit.CommandEntry;3] {
-    [bloodkit.CommandEntry { id: "previous", title: "Previous" },
-     bloodkit.CommandEntry { id: "next", title: "Next" },
-     bloodkit.CommandEntry { id: "details", title: "Details", alternate: "Hide details", active: showing }]
+priv fn nav_review_actions(showing: bool) -> [bloodlineui.CommandEntry;3] {
+    [bloodlineui.CommandEntry { id: "previous", title: "Previous" },
+     bloodlineui.CommandEntry { id: "next", title: "Next" },
+     bloodlineui.CommandEntry { id: "details", title: "Details", alternate: "Hide details", active: showing }]
 }
 
-priv fn nav_batch_actions(filtered: bool, all: bool) -> [bloodkit.CommandEntry;3] {
-    [bloodkit.CommandEntry { id: "all", title: "Select all", unavailable: all },
-     bloodkit.CommandEntry { id: "invert", title: "Invert" },
-     bloodkit.CommandEntry { id: "filter", title: "Show selected", alternate: "Show all", active: filtered, unavailable: all && !filtered }]
+priv fn nav_batch_actions(filtered: bool, all: bool) -> [bloodlineui.CommandEntry;3] {
+    [bloodlineui.CommandEntry { id: "all", title: "Select all", unavailable: all },
+     bloodlineui.CommandEntry { id: "invert", title: "Invert" },
+     bloodlineui.CommandEntry { id: "filter", title: "Show selected", alternate: "Show all", active: filtered, unavailable: all && !filtered }]
 }
 
 priv fn nav_review_change(i: u64, current: u64) -> Msg {
     match i { 0 => .PatternChoose { value: (current + 2) % 3 }, 1 => .PatternChoose { value: (current + 1) % 3 }, _ => .PatternToggle { index: 0 } }
 }
 
-priv fn nav_review_body(s: Model, mut v: ui.View<Msg>, t: bloodkit.Theme, ix: u64) {
+priv fn nav_review_body(s: Model, mut v: ui.View<Msg>, t: bloodlineui.Theme, ix: u64) {
     nav_doc(mut v, t, ix)
-    bloodkit.text(mut v, "review-state", if s.pattern_flags[3 + ix] { "Reviewed" } else { "Draft" }, t, bloodkit.Text { ink: .Some(if s.pattern_flags[3 + ix] { t.success } else { t.muted }) })
+    bloodlineui.text(mut v, "review-state", if s.pattern_flags[3 + ix] { "Reviewed" } else { "Draft" }, t, bloodlineui.Text { ink: .Some(if s.pattern_flags[3 + ix] { t.success } else { t.muted }) })
     if s.pattern_flags[0] {
-        bloodkit.divider(mut v, "detail-rule", t, false)
+        bloodlineui.divider(mut v, "detail-rule", t, false)
         let authors = ["Mina", "Noah", "Lena"]
         let updates = ["12 Dec", "10 Dec", "8 Dec"]
-        bloodkit.text(mut v, "owner", "Edited by ${authors[ix]} on ${updates[ix]}", t, bloodkit.Text { muted: true })
+        bloodlineui.text(mut v, "owner", "Edited by ${authors[ix]} on ${updates[ix]}", t, bloodlineui.Text { muted: true })
     }
 }
 
@@ -194,41 +194,41 @@ priv fn pattern_navigation(s: Model, mut v: ui.View<Msg>, scene: str) {
     match scene {
         "pattern:nav-rail" => {
             v.row("workspace", ui.Box { gap: 16.0 }) { mut v =>
-                bloodkit.route_rail(mut v, "rail", sections, sections[ix].id, t) { i => .PatternChoose { value: i } }
-                bloodkit.divider(mut v, "rule", t, true)
+                bloodlineui.route_rail(mut v, "rail", sections, sections[ix].id, t) { i => .PatternChoose { value: i } }
+                bloodlineui.divider(mut v, "rule", t, true)
                 v.col("work", ui.Box { gap: 10.0 }) { mut v => nav_folder(s, mut v, ix) }
             }
         }
         "pattern:nav-destinations" => {
-            bloodkit.route_index(mut v, "destinations", sections, sections[ix].id, t) { i => .PatternChoose { value: i } }
-            bloodkit.divider(mut v, "rule", t, false)
+            bloodlineui.route_index(mut v, "destinations", sections, sections[ix].id, t) { i => .PatternChoose { value: i } }
+            bloodlineui.divider(mut v, "rule", t, false)
             nav_folder(s, mut v, ix)
         }
         "pattern:nav-modes" => nav_modes(s, mut v, ix)
         "pattern:nav-sidebar" => {
-            bloodkit.folding_sidebar(mut v, "layout", !s.pattern_flags[0], 165.0, t, .PatternToggle { index: 0 },
-                { mut v => bloodkit.route_index(mut v, "folders", sections, sections[ix].id, t) { i => .PatternChoose { value: i } } },
+            bloodlineui.folding_sidebar(mut v, "layout", !s.pattern_flags[0], 165.0, t, .PatternToggle { index: 0 },
+                { mut v => bloodlineui.route_index(mut v, "folders", sections, sections[ix].id, t) { i => .PatternChoose { value: i } } },
                 { mut v => nav_folder(s, mut v, ix) })
         }
         "pattern:nav-inspector" => {
-            bloodkit.context_pane(mut v, "layout", !s.pattern_flags[0], 200.0, "Properties", t, .PatternToggle { index: 0 },
+            bloodlineui.context_pane(mut v, "layout", !s.pattern_flags[0], 200.0, "Properties", t, .PatternToggle { index: 0 },
                 { mut v =>
                     nav_doc(mut v, t, ix)
-                    bloodkit.text(mut v, "review", if s.pattern_flags[1] { "Reviewed" } else { "Draft" }, t, bloodkit.Text { ink: .Some(if s.pattern_flags[1] { t.success } else { t.muted }) })
+                    bloodlineui.text(mut v, "review", if s.pattern_flags[1] { "Reviewed" } else { "Draft" }, t, bloodlineui.Text { ink: .Some(if s.pattern_flags[1] { t.success } else { t.muted }) })
                     if s.pattern_flags[2] {
-                        bloodkit.heading(mut v, "notes-title", "Notes", t, 17.0)
-                        bloodkit.text(mut v, "notes-copy", "Check formatting before publication.", t, bloodkit.Text { fill: true })
+                        bloodlineui.heading(mut v, "notes-title", "Notes", t, 17.0)
+                        bloodlineui.text(mut v, "notes-copy", "Check formatting before publication.", t, bloodlineui.Text { fill: true })
                     }
                 },
                 { mut v =>
-                    bloodkit.action(mut v, "review", if s.pattern_flags[1] { "Mark as draft" } else { "Mark reviewed" }, t, bloodkit.Action { selected: s.pattern_flags[1], full: true }, .PatternToggle { index: 1 })
+                    bloodlineui.action(mut v, "review", if s.pattern_flags[1] { "Mark as draft" } else { "Mark reviewed" }, t, bloodlineui.Action { selected: s.pattern_flags[1], full: true }, .PatternToggle { index: 1 })
                     v.on_key(.Escape, ui.Mods {}, .PatternToggle { index: 0 })
-                    bloodkit.action(mut v, "notes", if s.pattern_flags[2] { "Hide notes" } else { "Show notes" }, t, bloodkit.Action { selected: s.pattern_flags[2], full: true }, .PatternToggle { index: 2 })
+                    bloodlineui.action(mut v, "notes", if s.pattern_flags[2] { "Hide notes" } else { "Show notes" }, t, bloodlineui.Action { selected: s.pattern_flags[2], full: true }, .PatternToggle { index: 2 })
                     v.on_key(.Escape, ui.Mods {}, .PatternToggle { index: 0 })
                 })
         }
         "pattern:nav-master-detail" => {
-            bloodkit.record_browser(mut v, "browser", docs, docs[ix].id, 180.0, t, { i => .PatternChoose { value: i } }) { mut v =>
+            bloodlineui.record_browser(mut v, "browser", docs, docs[ix].id, 180.0, t, { i => .PatternChoose { value: i } }) { mut v =>
                 nav_doc(mut v, t, ix)
             }
         }
@@ -236,7 +236,7 @@ priv fn pattern_navigation(s: Model, mut v: ui.View<Msg>, scene: str) {
         "pattern:nav-open-documents" => nav_open_work(s, mut v, true)
         "pattern:nav-compare" => {
             let right = (s.pattern_secondary + 1) % 3
-            bloodkit.comparison_workspace(mut v, "comparison", docs, docs[ix].id, docs[right].id, t,
+            bloodlineui.comparison_workspace(mut v, "comparison", docs, docs[ix].id, docs[right].id, t,
                 { i => .PatternChoose { value: i } }, { i => .PatternSecondary { value: (i + 2) % 3 } },
                 { mut v => nav_doc(mut v, t, ix) }, { mut v => nav_doc(mut v, t, right) })
         }
@@ -244,8 +244,8 @@ priv fn pattern_navigation(s: Model, mut v: ui.View<Msg>, scene: str) {
         "pattern:nav-tree" => nav_tree(s, mut v)
         "pattern:nav-drilldown" => nav_location(s, mut v, true)
         "pattern:nav-command-bar" => {
-            let primary = bloodkit.CommandEntry { id: "review", title: "Mark reviewed", alternate: "Mark as draft", active: s.pattern_flags[ix + 3] }
-            bloodkit.command_header(mut v, "commands", commands, primary, t, { i => nav_review_change(i, ix) }, .PatternToggle { index: ix + 3 })
+            let primary = bloodlineui.CommandEntry { id: "review", title: "Mark reviewed", alternate: "Mark as draft", active: s.pattern_flags[ix + 3] }
+            bloodlineui.command_header(mut v, "commands", commands, primary, t, { i => nav_review_change(i, ix) }, .PatternToggle { index: ix + 3 })
             nav_review_body(s, mut v, t, ix)
         }
         "pattern:nav-selection-bar" => {
@@ -256,29 +256,29 @@ priv fn pattern_navigation(s: Model, mut v: ui.View<Msg>, scene: str) {
             for i in 0..docs.len() {
                 if s.pattern_flags[3] && count > 0 && !s.pattern_flags[i] { continue }
                 let checked = s.pattern_flags[i]
-                let style = v.style(ui.Style { radius: bloodkit.CONTROL_RADIUS, focus_for: v.scope_id().child(docs[i].id),
-                    bg: .Some(bloodkit.color(if checked { t.accent_soft } else { t.panel })),
-                    hover_bg: .Some(bloodkit.color(t.raised)), pressed_bg: .Some(bloodkit.color(t.accent_soft)) })
+                let style = v.style(ui.Style { radius: bloodlineui.CONTROL_RADIUS, focus_for: v.scope_id().child(docs[i].id),
+                    bg: .Some(bloodlineui.color(if checked { t.accent_soft } else { t.panel })),
+                    hover_bg: .Some(bloodlineui.color(t.raised)), pressed_bg: .Some(bloodlineui.color(t.accent_soft)) })
                 v.row(docs[i].id, ui.Box { gap: 10.0, align: .Center, pad: ui.Insets.xy(12.0, 8.0), min_h: 42.0, style }) { mut v =>
                     v.row("box", ui.Box { w: .Fixed { pt: 18.0 }, h: .Fixed { pt: 18.0 }, align: .Center, justify: .Center,
-                        style: v.style(ui.Style { border_w: 1.0, border: .Some(bloodkit.color(if checked { t.accent } else { t.muted })), radius: 4.0 }) }) { mut v =>
-                        if checked { bloodkit.text(mut v, "check", "✓", t, bloodkit.Text { ink: .Some(t.accent) }) }
+                        style: v.style(ui.Style { border_w: 1.0, border: .Some(bloodlineui.color(if checked { t.accent } else { t.muted })), radius: 4.0 }) }) { mut v =>
+                        if checked { bloodlineui.text(mut v, "check", "✓", t, bloodlineui.Text { ink: .Some(t.accent) }) }
                     }
                     v.decorative()
-                    bloodkit.text(mut v, "title", docs[i].title, t, bloodkit.Text { fill: true })
+                    bloodlineui.text(mut v, "title", docs[i].title, t, bloodlineui.Text { fill: true })
                 }
                 v.on_click(if checked && count == 1 { .PatternAction { label: "Clear selection" } } else { .PatternToggle { index: i } })
                 v.describe(ui.SELECTABLE | (if checked { ui.SELECTED | ui.CHECKED } else { 0u8 }), docs[i].title)
                 if count > 0 { v.on_key(.Escape, ui.Mods {}, .PatternAction { label: "Clear selection" }) }
                 if !all { v.on_key(.Char { ch: 'a' }, ui.Mods { cmd: true }, .PatternAction { label: "Select all" }) }
             }
-            bloodkit.batch_command_bar(mut v, "selection", count > 0, labels[count], batch, t,
+            bloodlineui.batch_command_bar(mut v, "selection", count > 0, labels[count], batch, t,
                 { i => match i { 0 => .PatternAction { label: "Select all" }, 1 => .PatternAction { label: if all { "Clear selection" } else { "Invert selection" } }, _ => .PatternToggle { index: 3 } } },
                 .PatternAction { label: "Clear selection" })
         }
         "pattern:nav-command-disclosure" => {
-            let primary = bloodkit.CommandEntry { id: "review", title: "Mark reviewed", alternate: "Mark as draft", active: s.pattern_flags[ix + 3] }
-            bloodkit.expandable_commands(mut v, "commands", s.pattern_flags[1], commands, primary, t,
+            let primary = bloodlineui.CommandEntry { id: "review", title: "Mark reviewed", alternate: "Mark as draft", active: s.pattern_flags[ix + 3] }
+            bloodlineui.expandable_commands(mut v, "commands", s.pattern_flags[1], commands, primary, t,
                 .PatternToggle { index: 1 }, .PatternToggle { index: ix + 3 }, { i => nav_review_change(i, ix) })
             nav_review_body(s, mut v, t, ix)
         }

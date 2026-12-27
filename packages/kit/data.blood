@@ -1,6 +1,6 @@
 /// Native, application-controlled layouts for viewing and selecting data.
 /// The caller owns ordering, selection, content, and all effects.
-namespace bloodkit
+namespace bloodlineui
 
 /// IDs are unique within a collection and survive filtering, sorting and reflow.
 /// Selection and callback values are these IDs, never visible offsets.

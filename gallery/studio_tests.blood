@@ -10,7 +10,7 @@ test "scene catalog has named, unique and inspectable alternatives" {
 }
 
 test "opening a design resets local work but keeps the appearance" {
-    let m = Model { theme: bloodkit.theme(true), scene: SLUGS[0].clone() }
+    let m = Model { theme: bloodlineui.theme(true), scene: SLUGS[0].clone() }
     let cmds = ui.Cmds.new<Msg>()
     on(mut m, .PatternChoose(2), mut cmds)
     on(mut m, .PatternToggle(0), mut cmds)
@@ -23,7 +23,7 @@ test "opening a design resets local work but keeps the appearance" {
 test "every design builds a native semantic layout at regular and narrow widths" {
     for name in SLUGS {
         for width in [1200.0f32, 640.0f32] {
-            let model = Model { theme: bloodkit.theme(width < 700.0), scene: name.clone() }
+            let model = Model { theme: bloodlineui.theme(width < 700.0), scene: name.clone() }
             fresh(mut model)
             let scene = ui.Scene.open<Msg>(1200, width, 800.0)
             let shell = ui.FakeShell {}

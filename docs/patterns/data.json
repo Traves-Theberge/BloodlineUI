@@ -4,7 +4,7 @@
     "slug": "pattern:data-record-readable",
     "title": "Reading rows",
     "use": "Scan filenames and their collections.",
-    "api": "bloodkit.records · RecordLayout.Readable",
+    "api": "bloodlineui.records · RecordLayout.Readable",
     "example": "gallery/patterns/data.blood"
   },
   {
@@ -12,7 +12,7 @@
     "slug": "pattern:data-record-columns",
     "title": "Aligned columns",
     "use": "Sort by date while keeping the selected file.",
-    "api": "bloodkit.records · RecordLayout.Columns",
+    "api": "bloodlineui.records · RecordLayout.Columns",
     "example": "gallery/patterns/data.blood"
   },
   {
@@ -20,7 +20,7 @@
     "slug": "pattern:data-record-sections",
     "title": "Grouped records",
     "use": "Find recent files by date group.",
-    "api": "bloodkit.records · RecordLayout.Sections",
+    "api": "bloodlineui.records · RecordLayout.Sections",
     "example": "gallery/patterns/data.blood"
   },
   {
@@ -28,7 +28,7 @@
     "slug": "pattern:data-asset-tiles",
     "title": "File grid",
     "use": "Browse files by format and name.",
-    "api": "bloodkit.assets · AssetLayout.Tiles",
+    "api": "bloodlineui.assets · AssetLayout.Tiles",
     "example": "gallery/patterns/data.blood"
   },
   {
@@ -36,7 +36,7 @@
     "slug": "pattern:data-asset-matches",
     "title": "Search result rows",
     "use": "Search by filename or collection.",
-    "api": "bloodkit.assets · AssetLayout.Matches",
+    "api": "bloodlineui.assets · AssetLayout.Matches",
     "example": "gallery/patterns/data.blood"
   },
   {
@@ -44,7 +44,7 @@
     "slug": "pattern:data-asset-strip",
     "title": "Selected item strip",
     "use": "Step through files without losing your place.",
-    "api": "bloodkit.assets · AssetLayout.Strip",
+    "api": "bloodlineui.assets · AssetLayout.Strip",
     "example": "gallery/patterns/data.blood"
   },
   {
@@ -52,7 +52,7 @@
     "slug": "pattern:data-detail-facts",
     "title": "Property sheet",
     "use": "Read the properties of one file.",
-    "api": "bloodkit.details · DetailLayout.Facts",
+    "api": "bloodlineui.details · DetailLayout.Facts",
     "example": "gallery/patterns/data.blood"
   },
   {
@@ -60,7 +60,7 @@
     "slug": "pattern:data-detail-expand",
     "title": "Expandable properties",
     "use": "Open a property for more detail.",
-    "api": "bloodkit.details · DetailLayout.Expand",
+    "api": "bloodlineui.details · DetailLayout.Expand",
     "example": "gallery/patterns/data.blood"
   },
   {
@@ -68,7 +68,7 @@
     "slug": "pattern:data-detail-preview",
     "title": "Preview and details",
     "use": "Read the findings or appendix alongside file properties.",
-    "api": "bloodkit.details · DetailLayout.Preview",
+    "api": "bloodlineui.details · DetailLayout.Preview",
     "example": "gallery/patterns/data.blood"
   },
   {
@@ -76,7 +76,7 @@
     "slug": "pattern:data-compare-attributes",
     "title": "Attribute matrix",
     "use": "Compare storage options by attribute.",
-    "api": "bloodkit.compare · CompareLayout.Attributes",
+    "api": "bloodlineui.compare · CompareLayout.Attributes",
     "example": "gallery/patterns/data.blood"
   },
   {
@@ -84,7 +84,7 @@
     "slug": "pattern:data-compare-scores",
     "title": "Score bars",
     "use": "Compare exact scores on a common scale.",
-    "api": "bloodkit.compare · CompareLayout.Scores",
+    "api": "bloodlineui.compare · CompareLayout.Scores",
     "example": "gallery/patterns/data.blood"
   },
   {
@@ -92,7 +92,7 @@
     "slug": "pattern:data-compare-choices",
     "title": "Option details",
     "use": "Inspect the selected option in detail.",
-    "api": "bloodkit.compare · CompareLayout.Choices",
+    "api": "bloodlineui.compare · CompareLayout.Choices",
     "example": "gallery/patterns/data.blood"
   },
   {
@@ -100,7 +100,7 @@
     "slug": "pattern:data-history-bars",
     "title": "Measured bars",
     "use": "Compare daily file counts from zero.",
-    "api": "bloodkit.history · HistoryLayout.Bars",
+    "api": "bloodlineui.history · HistoryLayout.Bars",
     "example": "gallery/patterns/data.blood"
   },
   {
@@ -108,7 +108,7 @@
     "slug": "pattern:data-history-trend",
     "title": "Trend line",
     "use": "Select a point to inspect the change that day.",
-    "api": "bloodkit.history · HistoryLayout.Trend",
+    "api": "bloodlineui.history · HistoryLayout.Trend",
     "example": "gallery/patterns/data.blood"
   },
   {
@@ -116,7 +116,7 @@
     "slug": "pattern:data-history-events",
     "title": "Event history",
     "use": "Trace the people and events behind each change.",
-    "api": "bloodkit.history · HistoryLayout.Events",
+    "api": "bloodlineui.history · HistoryLayout.Events",
     "example": "gallery/patterns/data.blood"
   }
 ]

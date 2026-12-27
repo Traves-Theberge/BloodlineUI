@@ -12,23 +12,23 @@ priv fn flow_marked(s: Model, id: u64) -> bool {
     id < s.pattern_flags.len() && s.pattern_flags[id]
 }
 
-priv fn flow_names(items: Vec<bloodkit.FlowItem>) -> Vec<str> {
+priv fn flow_names(items: Vec<bloodlineui.FlowItem>) -> Vec<str> {
     let names: Vec<str> = []
     for item in items { if item.marked && !item.blocked { names.push(item.label.clone()) } }
     move names
 }
 
-priv fn flow_media_demo(s: Model, scene: str, mut state: bloodkit.FlowView) -> (bloodkit.FlowDesign, bloodkit.FlowSpec) {
+priv fn flow_media_demo(s: Model, scene: str, mut state: bloodlineui.FlowView) -> (bloodlineui.FlowDesign, bloodlineui.FlowSpec) {
     let number = std.num.min(749u64, (state.fraction * 750.0 + 0.0001).floor().to_u64())
     let at = number / 25
     let frame = if at < 6 { "Stage entrance" } else if at < 24 { "Screen recording" } else { "Closing credits" }
     if scene == "pattern:flow-cutline" {
         let close = state.running
         state.selected = if at < 6 { 0 } else if at < 24 { 1 } else { 2 }
-        let items: Vec<bloodkit.FlowItem> = [
-            bloodkit.FlowItem { id: 0, label: "Opening", summary: "0–6 s", fraction: 0.2, content: "Wide shot of the stage" },
-            bloodkit.FlowItem { id: 1, label: "Demo", summary: "6–24 s", fraction: 0.6, content: "Presenter switches to the screen recording" },
-            bloodkit.FlowItem { id: 2, label: "Credits", summary: "24–30 s", fraction: 0.2, content: "Fade to the title slate" }
+        let items: Vec<bloodlineui.FlowItem> = [
+            bloodlineui.FlowItem { id: 0, label: "Opening", summary: "0–6 s", fraction: 0.2, content: "Wide shot of the stage" },
+            bloodlineui.FlowItem { id: 1, label: "Demo", summary: "6–24 s", fraction: 0.6, content: "Presenter switches to the screen recording" },
+            bloodlineui.FlowItem { id: 2, label: "Credits", summary: "24–30 s", fraction: 0.2, content: "Fade to the title slate" }
         ]
         if close {
             for i in 0..items.len() {
@@ -37,29 +37,29 @@ priv fn flow_media_demo(s: Model, scene: str, mut state: bloodkit.FlowView) -> (
                 items[i].content = "$frame at frame $number"
             }
         }
-        return (.Timeline, bloodkit.FlowSpec { title: "Workshop cut", primary: "Inspect frames", pause: "Show clip times", duration_seconds: 30, frame_count: if close { 750 } else { 0 }, items: move items })
+        return (.Timeline, bloodlineui.FlowSpec { title: "Workshop cut", primary: "Inspect frames", pause: "Show clip times", duration_seconds: 30, frame_count: if close { 750 } else { 0 }, items: move items })
     }
     if scene == "pattern:flow-paired-preview" {
         let master = if state.running && state.selected == 0 { 0u64 } else { number }
         let delivery = if state.running && state.selected == 1 { 0u64 } else { number }
         let original = if master == 0 { "Stage entrance" } else { frame.clone() }
         let output = if delivery == 0 { "Stage entrance" } else { frame.clone() }
-        return (.Comparison, bloodkit.FlowSpec {
+        return (.Comparison, bloodlineui.FlowSpec {
             title: "Delivery check", primary: "Hold first frame", pause: "Sync positions", duration_seconds: 30, frame_count: 750,
             items: [
-                bloodkit.FlowItem { id: 0, label: "Master", summary: "3840 × 2160", content: "$original\nFrame $master\nH.264   42 MB" },
-                bloodkit.FlowItem { id: 1, label: "Delivery", summary: "1920 × 1080", content: "$output\nFrame $delivery\nHEVC   10 MB" }
+                bloodlineui.FlowItem { id: 0, label: "Master", summary: "3840 × 2160", content: "$original\nFrame $master\nH.264   42 MB" },
+                bloodlineui.FlowItem { id: 1, label: "Delivery", summary: "1920 × 1080", content: "$output\nFrame $delivery\nHEVC   10 MB" }
             ]
         })
     }
     let assets = [
-        bloodkit.FlowItem { id: 0, label: "Workshop.mov", summary: "30 s", content: "Stage entrance at 0 s\nScreen recording at 6 s\nClosing credits at 24 s" },
-        bloodkit.FlowItem { id: 1, label: "Narration.wav", summary: "25 s", content: "Voice track for the workshop demo\nStereo PCM at 48 kHz" },
-        bloodkit.FlowItem { id: 2, label: "Cover.png", summary: "1600 × 900", content: "Title slate for the stage entrance" }
+        bloodlineui.FlowItem { id: 0, label: "Workshop.mov", summary: "30 s", content: "Stage entrance at 0 s\nScreen recording at 6 s\nClosing credits at 24 s" },
+        bloodlineui.FlowItem { id: 1, label: "Narration.wav", summary: "25 s", content: "Voice track for the workshop demo\nStereo PCM at 48 kHz" },
+        bloodlineui.FlowItem { id: 2, label: "Cover.png", summary: "1600 × 900", content: "Title slate for the stage entrance" }
     ]
     let query = flow_fold(state.draft.trim())
     let picked: Vec<str> = []
-    let items: Vec<bloodkit.FlowItem> = []
+    let items: Vec<bloodlineui.FlowItem> = []
     for item in assets {
         if flow_marked(s, item.id) { picked.push(item.label.clone()) }
         if query.is_empty() || flow_fold(item.label).contains(query) || flow_fold(item.content).contains(query) {
@@ -72,11 +72,11 @@ priv fn flow_media_demo(s: Model, scene: str, mut state: bloodkit.FlowView) -> (
         if !found { state.selected = items[0].id }
     }
     state.receipt = if picked.is_empty() { "" } else { "Shortlist: ${std.text.join(picked, ", ")}" }
-    (.AssetShelf, bloodkit.FlowSpec { title: "Local media", input_label: "Find a file or scene", empty_label: "No matches. Try “stage” or “voice”.",
+    (.AssetShelf, bloodlineui.FlowSpec { title: "Local media", input_label: "Find a file or scene", empty_label: "No matches. Try “stage” or “voice”.",
         reserve_label: "Remove from shortlist", primary: if flow_marked(s, state.selected) { "Remove from shortlist" } else { "Add to shortlist" }, items: move items })
 }
 
-priv fn flow_outputs(items: Vec<bloodkit.FlowItem>, option: u64) -> str {
+priv fn flow_outputs(items: Vec<bloodlineui.FlowItem>, option: u64) -> str {
     let suffix = if option == 0 { "mp4" } else { "wav" }
     let outputs: Vec<str> = []
     for item in items {
@@ -85,20 +85,20 @@ priv fn flow_outputs(items: Vec<bloodkit.FlowItem>, option: u64) -> str {
     std.text.join(outputs, "\n")
 }
 
-priv fn flow_queue_demo(s: Model, scene: str, mut state: bloodkit.FlowView) -> (bloodkit.FlowDesign, bloodkit.FlowSpec) {
+priv fn flow_queue_demo(s: Model, scene: str, mut state: bloodlineui.FlowView) -> (bloodlineui.FlowDesign, bloodlineui.FlowSpec) {
     if scene == "pattern:flow-batch-plan" {
-        let items: Vec<bloodkit.FlowItem> = []
+        let items: Vec<bloodlineui.FlowItem> = []
         let size = 0u64
         let sources = ["Opening", "Workshop", "Credits"]
         let sizes = [28u64, 46u64, 31u64]
         for i in 0..sources.len() {
             let marked = flow_marked(s, i)
             if marked { size += sizes[i] }
-            items.push(bloodkit.FlowItem { id: i, label: "${sources[i]}.mov", summary: "${sizes[i]} MB", marked })
+            items.push(bloodlineui.FlowItem { id: i, label: "${sources[i]}.mov", summary: "${sizes[i]} MB", marked })
         }
         let plan = flow_outputs(items, state.option)
         state.receipt = s.pattern_aux_text.clone()
-        return (.BatchSelection, bloodkit.FlowSpec { title: "Batch preset", primary: "Build output list", choices: ["Video 1080p", "Audio only"],
+        return (.BatchSelection, bloodlineui.FlowSpec { title: "Batch preset", primary: "Build output list", choices: ["Video 1080p", "Audio only"],
             status: if size > 0 { "$size MB of source media" } else { "Select at least one source" },
             blocked: plan == state.receipt, items: move items })
     }
@@ -108,7 +108,7 @@ priv fn flow_queue_demo(s: Model, scene: str, mut state: bloodkit.FlowView) -> (
     let finished: Vec<str> = []
     let pending: Vec<str> = []
     let stopped: Vec<str> = []
-    let items: Vec<bloodkit.FlowItem> = []
+    let items: Vec<bloodlineui.FlowItem> = []
     for i in 0..jobs.len() {
         let name = if i == 1 && flow_marked(s, 8) { "Demo-2.mov" } else { jobs[i] }
         let done = i == 3 || flow_marked(s, 4 + i)
@@ -118,7 +118,7 @@ priv fn flow_queue_demo(s: Model, scene: str, mut state: bloodkit.FlowView) -> (
         if done { finished.push(name.clone()) }
         else if held { stopped.push(name.clone()) }
         else { pending.push(name.clone()) }
-        items.push(bloodkit.FlowItem { id: i, label: name.clone(),
+        items.push(bloodlineui.FlowItem { id: i, label: name.clone(),
             summary: if done { "Verified" } else if cancelled { "Cancelled" } else if failed { "Conflict" } else { "Queued" },
             issue: held, fraction: if done { 1.0 } else { 0.0 },
             action: if done { .None } else if held { .Retry } else { .Cancel },
@@ -128,17 +128,17 @@ priv fn flow_queue_demo(s: Model, scene: str, mut state: bloodkit.FlowView) -> (
     let n = finished.len()
     let summary = "$n of ${jobs.len()} verified"
     if scene == "pattern:flow-active-queue" {
-        return (.Queue, bloodkit.FlowSpec { title: "Output preflight", primary: "Verify next", status: summary, blocked: pending.is_empty(), items: move items })
+        return (.Queue, bloodlineui.FlowSpec { title: "Output preflight", primary: "Verify next", status: summary, blocked: pending.is_empty(), items: move items })
     }
     state.fraction = n.to_f32() / jobs.len().to_f32()
-    let groups: Vec<bloodkit.FlowItem> = []
+    let groups: Vec<bloodlineui.FlowItem> = []
     for i in 0..3 {
         let list = if i == 0 { stopped } else if i == 1 { pending } else { finished }
-        groups.push(bloodkit.FlowItem { id: i, label: ["Needs review", "Waiting", "Verified"][i].clone(),
+        groups.push(bloodlineui.FlowItem { id: i, label: ["Needs review", "Waiting", "Verified"][i].clone(),
             summary: "${list.len()}", issue: i == 0 && !list.is_empty(), content: if list.is_empty() { "No files" } else { std.text.join(list, "\n") },
             action: if i == 0 && !list.is_empty() { .Retry } else { .None } })
     }
-    (.BatchStatus, bloodkit.FlowSpec { title: "Batch preflight", status: summary, primary: "Verify next", blocked: pending.is_empty(), items: move groups })
+    (.BatchStatus, bloodlineui.FlowSpec { title: "Batch preflight", status: summary, primary: "Verify next", blocked: pending.is_empty(), items: move groups })
 }
 
 priv fn flow_command(line: str) -> (str, bool) {
@@ -153,13 +153,13 @@ priv fn flow_command(line: str) -> (str, bool) {
 }
 
 // A submitted line becomes part of the transcript. Only its last line remains editable.
-priv fn flow_history_demo(s: Model, chat: bool, mut state: bloodkit.FlowView) -> (bloodkit.FlowDesign, bloodkit.FlowSpec) {
+priv fn flow_history_demo(s: Model, chat: bool, mut state: bloodlineui.FlowView) -> (bloodlineui.FlowDesign, bloodlineui.FlowSpec) {
     let lines = s.pattern_text.split("\n")
     let count = lines.len() - 1
     state.draft = lines[count].clone()
-    let items: Vec<bloodkit.FlowItem> = []
+    let items: Vec<bloodlineui.FlowItem> = []
     if chat {
-        items.push(bloodkit.FlowItem { id: 0, label: "Assistant", content: "Which detail do you need from the workshop notes? Try duration, audio or credits." })
+        items.push(bloodlineui.FlowItem { id: 0, label: "Assistant", content: "Which detail do you need from the workshop notes? Try duration, audio or credits." })
         for i in 0..count {
             if i + 2 < count { continue }
             let question = flow_fold(lines[i])
@@ -167,37 +167,37 @@ priv fn flow_history_demo(s: Model, chat: bool, mut state: bloodkit.FlowView) ->
                 else if question.contains("audio") { "Narration.wav is a 25-second stereo recording." }
                 else if question.contains("credits") { "Credits start at 24 seconds." }
                 else { "I found no match. Ask about duration, audio or credits." }
-            items.push(bloodkit.FlowItem { id: i * 2 + 1, label: "You", content: lines[i].clone() })
-            items.push(bloodkit.FlowItem { id: i * 2 + 2, label: "Assistant", content: reply })
+            items.push(bloodlineui.FlowItem { id: i * 2 + 1, label: "You", content: lines[i].clone() })
+            items.push(bloodlineui.FlowItem { id: i * 2 + 2, label: "Assistant", content: reply })
         }
-        return (.Dialogue, bloodkit.FlowSpec { title: "Workshop notes", primary: "Send", input_label: "Question", items: move items })
+        return (.Dialogue, bloodlineui.FlowSpec { title: "Workshop notes", primary: "Send", input_label: "Question", items: move items })
     }
     for i in 0..count + 1 {
         let index = count - i
         if i >= 4 { break }
         let line = if index == 0 { "ls" } else { lines[index - 1] }
         let (output, issue) = flow_command(line)
-        items.push(bloodkit.FlowItem { id: index, label: line.clone(), summary: if issue { "Exit 1" } else { "Exit 0" }, issue, content: move output, action: .Reuse })
+        items.push(bloodlineui.FlowItem { id: index, label: line.clone(), summary: if issue { "Exit 1" } else { "Exit 0" }, issue, content: move output, action: .Reuse })
     }
     if s.pattern_choice == 0 || s.pattern_choice > count + 1 || count + 1 - s.pattern_choice >= items.len() {
         state.selected = count
     } else { state.selected = s.pattern_choice - 1 }
-    (.Terminal, bloodkit.FlowSpec { title: "Sample console", input_label: "Command", primary: "Run locally", items: move items })
+    (.Terminal, bloodlineui.FlowSpec { title: "Sample console", input_label: "Command", primary: "Run locally", items: move items })
 }
 
-priv fn flow_brief_text(spec: bloodkit.FlowSpec, state: bloodkit.FlowView) -> str {
+priv fn flow_brief_text(spec: bloodlineui.FlowSpec, state: bloodlineui.FlowView) -> str {
     let names = flow_names(spec.items)
     "${state.draft.trim()}\n${spec.choices[state.option]}\nSources: ${std.text.join(names, ", ")}"
 }
 
-priv fn flow_review_demo(s: Model, scene: str, mut state: bloodkit.FlowView) -> (bloodkit.FlowDesign, bloodkit.FlowSpec) {
+priv fn flow_review_demo(s: Model, scene: str, mut state: bloodlineui.FlowView) -> (bloodlineui.FlowDesign, bloodlineui.FlowSpec) {
     if scene == "pattern:flow-brief" {
-        let spec = bloodkit.FlowSpec {
+        let spec = bloodlineui.FlowSpec {
             title: "Task brief", input_label: "Goal", primary: "Build brief", choices: ["Plan only", "Draft for review"],
             items: [
-                bloodkit.FlowItem { id: 0, label: "Workshop notes", summary: "Text", marked: flow_marked(s, 0) },
-                bloodkit.FlowItem { id: 1, label: "Transcript", summary: "Audio notes", marked: flow_marked(s, 1) },
-                bloodkit.FlowItem { id: 2, label: "Contact sheet", summary: "Images", marked: flow_marked(s, 2) }
+                bloodlineui.FlowItem { id: 0, label: "Workshop notes", summary: "Text", marked: flow_marked(s, 0) },
+                bloodlineui.FlowItem { id: 1, label: "Transcript", summary: "Audio notes", marked: flow_marked(s, 1) },
+                bloodlineui.FlowItem { id: 2, label: "Contact sheet", summary: "Images", marked: flow_marked(s, 2) }
             ]
         }
         state.receipt = s.pattern_aux_text.clone()
@@ -211,39 +211,39 @@ priv fn flow_review_demo(s: Model, scene: str, mut state: bloodkit.FlowView) -> 
         state.option = if s.pattern_secondary == 0 { choices.len() } else { s.pattern_secondary - 1 }
         if decided && state.option == 2 { state.receipt = s.pattern_last.clone() }
         let result = if !decided { "Awaiting decision" } else if state.option == 0 { "Edits requested" } else if state.option == 1 { "Declined" } else { "Approved" }
-        return (.TaskReview, bloodkit.FlowSpec {
+        return (.TaskReview, bloodlineui.FlowSpec {
             title: "Review delegation", reserve_label: "Confirm decision", primary: if decided { "Reopen review" } else { "Confirm decision" },
             choices: move choices, choices_locked: decided,
             items: [
-                bloodkit.FlowItem { id: 0, label: "Draft outline", summary: result, content: "Opening, screen demo and credits. Exclude speaker names." },
-                bloodkit.FlowItem { id: 1, label: "Read access", summary: "One source", content: "Use Workshop notes only. No external sharing." },
-                bloodkit.FlowItem { id: 2, label: "Destination", summary: "Local draft", content: "Approval adds the outline to the local draft list." }
+                bloodlineui.FlowItem { id: 0, label: "Draft outline", summary: result, content: "Opening, screen demo and credits. Exclude speaker names." },
+                bloodlineui.FlowItem { id: 1, label: "Read access", summary: "One source", content: "Use Workshop notes only. No external sharing." },
+                bloodlineui.FlowItem { id: 2, label: "Destination", summary: "Local draft", content: "Approval adds the outline to the local draft list." }
             ]
         })
     }
     if scene == "pattern:flow-log-stream" {
         let resolved = flow_marked(s, 1)
-        let items: Vec<bloodkit.FlowItem> = []
+        let items: Vec<bloodlineui.FlowItem> = []
         if state.option == 0 {
-            items.push(bloodkit.FlowItem { id: 0, label: "Queue opened", summary: "Info", content: "2 sources in preflight" })
+            items.push(bloodlineui.FlowItem { id: 0, label: "Queue opened", summary: "Info", content: "2 sources in preflight" })
         }
         if !resolved || state.option == 0 {
-            items.push(bloodkit.FlowItem { id: 1, label: if resolved { "Name reserved" } else { "Name conflict" },
+            items.push(bloodlineui.FlowItem { id: 1, label: if resolved { "Name reserved" } else { "Name conflict" },
                 summary: if resolved { "Resolved" } else { "Error" }, issue: !resolved,
                 content: if resolved { "Reserved Demo-2.mov" } else { "Demo.mov exists. Retry as Demo-2.mov." }, action: if resolved { .None } else { .Retry } })
         }
         if state.option == 1 { state.selected = 1 }
-        return (.LogStream, bloodkit.FlowSpec { title: "Preflight events", choices: ["All events", "Open issues"], empty_label: "No open issues", items: move items })
+        return (.LogStream, bloodlineui.FlowSpec { title: "Preflight events", choices: ["All events", "Open issues"], empty_label: "No open issues", items: move items })
     }
-    let items: Vec<bloodkit.FlowItem> = []
+    let items: Vec<bloodlineui.FlowItem> = []
     for i in 0..2 {
         let saved = s.pattern_saved_flags[i]
         let old = ["scale = 2", "Replace original"][i]
         let new = ["scale = 1", "Preserve original"][i]
-        items.push(bloodkit.FlowItem { id: i, label: ["settings.toml", "manual.md"][i].clone(), summary: if saved { "Applied" } else { "1 change" },
+        items.push(bloodlineui.FlowItem { id: i, label: ["settings.toml", "manual.md"][i].clone(), summary: if saved { "Applied" } else { "1 change" },
             marked: flow_marked(s, i), blocked: saved, content: if saved { new.clone() } else { "- $old\n+ $new" } })
     }
-    (.ChangeReview, bloodkit.FlowSpec { title: "Review patch", primary: "Apply selected", items: move items })
+    (.ChangeReview, bloodlineui.FlowSpec { title: "Review patch", primary: "Apply selected", items: move items })
 }
 
 priv fn flow_document(text: str) -> Vec<str> {
@@ -251,7 +251,7 @@ priv fn flow_document(text: str) -> Vec<str> {
     text.split("\n")
 }
 
-priv fn flow_export_path(state: bloodkit.FlowView, files: str) -> str {
+priv fn flow_export_path(state: bloodlineui.FlowView, files: str) -> str {
     let suffix = if state.selected == 0 { "md" } else { "txt" }
     let name = state.draft.trim()
     let path = "$name.$suffix"
@@ -265,21 +265,21 @@ priv fn flow_export_path(state: bloodkit.FlowView, files: str) -> str {
     move path
 }
 
-priv fn flow_files_demo(s: Model, scene: str, mut state: bloodkit.FlowView) -> (bloodkit.FlowDesign, bloodkit.FlowSpec) {
+priv fn flow_files_demo(s: Model, scene: str, mut state: bloodlineui.FlowView) -> (bloodlineui.FlowDesign, bloodlineui.FlowSpec) {
     if scene == "pattern:flow-import-verify" {
         let library = s.pattern_last.split(", ")
-        let items: Vec<bloodkit.FlowItem> = []
+        let items: Vec<bloodlineui.FlowItem> = []
         for i in 0..2 {
             let marked = flow_marked(s, i)
             let name = ["slides.pdf", "outline.md"][i]
             let imported = false
             for entry in library { if entry == name { imported = true } }
-            items.push(bloodkit.FlowItem { id: i, label: name.clone(), blocked: imported, marked,
+            items.push(bloodlineui.FlowItem { id: i, label: name.clone(), blocked: imported, marked,
                 summary: if imported { "In library" } else { ["2.4 MB", "12 KB"][i].clone() },
                 action: if imported { .Undo } else { .None } })
         }
-        items.push(bloodkit.FlowItem { id: 2, label: "legacy.zip", summary: "Unsupported", blocked: true, issue: true })
-        return (.ImportList, bloodkit.FlowSpec { title: "Import into library", primary: "Import selected", items: move items })
+        items.push(bloodlineui.FlowItem { id: 2, label: "legacy.zip", summary: "Unsupported", blocked: true, issue: true })
+        return (.ImportList, bloodlineui.FlowSpec { title: "Import into library", primary: "Import selected", items: move items })
     }
     if scene == "pattern:flow-export-form" {
         let path = flow_export_path(state, s.pattern_aux_text)
@@ -288,28 +288,28 @@ priv fn flow_files_demo(s: Model, scene: str, mut state: bloodkit.FlowView) -> (
         let status = if invalid { "Enter a file name without a path." } else if state.draft.trim().is_empty() { "" }
             else if collision { "$path exists. Choose Keep both." } else { "Output: $path" }
         if !s.pattern_aux_text.is_empty() { state.receipt = "Export list\n${s.pattern_aux_text}" }
-        return (.ExportForm, bloodkit.FlowSpec {
+        return (.ExportForm, bloodlineui.FlowSpec {
             title: "Report export", primary: "Add to export list", input_label: "File name", choices: ["Keep both", "Skip existing"],
             blocked: collision || invalid, status: move status, items: [
-                bloodkit.FlowItem { id: 0, label: "Markdown", summary: ".md", content: "Keep headings and links" },
-                bloodkit.FlowItem { id: 1, label: "Plain text", summary: ".txt", content: "Strip formatting" }
+                bloodlineui.FlowItem { id: 0, label: "Markdown", summary: ".md", content: "Keep headings and links" },
+                bloodlineui.FlowItem { id: 1, label: "Plain text", summary: ".txt", content: "Strip formatting" }
             ]
         })
     }
     let saved = flow_document(s.pattern_aux_text)
     let drafts = flow_document(s.pattern_text)
-    let items: Vec<bloodkit.FlowItem> = []
+    let items: Vec<bloodlineui.FlowItem> = []
     for i in 0..3 {
         let changed = drafts[i] != saved[i]
-        items.push(bloodkit.FlowItem { id: i, label: ["Overview", "Workflow", "Delivery"][i].clone(), content: saved[i].clone(),
+        items.push(bloodlineui.FlowItem { id: i, label: ["Overview", "Workflow", "Delivery"][i].clone(), content: saved[i].clone(),
             summary: if changed { "Edited" } else { "" } })
     }
     state.draft = drafts[state.selected].clone()
-    (.OutlineEditor, bloodkit.FlowSpec { title: "Workshop guide", primary: "Save section", input_label: "Section text",
+    (.OutlineEditor, bloodlineui.FlowSpec { title: "Workshop guide", primary: "Save section", input_label: "Section text",
         blocked: state.draft == saved[state.selected], items: move items })
 }
 
-priv fn flow_draft(s: Model, design: bloodkit.FlowDesign, id: u64, value: str) -> Msg {
+priv fn flow_draft(s: Model, design: bloodlineui.FlowDesign, id: u64, value: str) -> Msg {
     if design == .OutlineEditor {
         let sections = flow_document(s.pattern_text)
         sections[id] = value.clone()
@@ -325,7 +325,7 @@ priv fn flow_draft(s: Model, design: bloodkit.FlowDesign, id: u64, value: str) -
 }
 
 // Keep the imported filenames as an in-memory manifest. Undo operates on one ID.
-priv fn flow_import_manifest(spec: bloodkit.FlowSpec, remove: Option<u64>) -> Msg {
+priv fn flow_import_manifest(spec: bloodlineui.FlowSpec, remove: Option<u64>) -> Msg {
     let names: Vec<str> = []
     for item in spec.items {
         if remove is .Some(id) && item.id == id { continue }
@@ -335,7 +335,7 @@ priv fn flow_import_manifest(spec: bloodkit.FlowSpec, remove: Option<u64>) -> Ms
     .PatternAction { label: "Import selected: ${names.len()} files, ${std.text.join(names, ", ")}" }
 }
 
-priv fn flow_commit(s: Model, design: bloodkit.FlowDesign, spec: bloodkit.FlowSpec, state: bloodkit.FlowView) -> Msg {
+priv fn flow_commit(s: Model, design: bloodlineui.FlowDesign, spec: bloodlineui.FlowSpec, state: bloodlineui.FlowView) -> Msg {
     match design {
         .AssetShelf => .PatternToggle { index: state.selected }
         .ImportList => flow_import_manifest(spec, .None)
@@ -361,7 +361,7 @@ priv fn flow_commit(s: Model, design: bloodkit.FlowDesign, spec: bloodkit.FlowSp
     }
 }
 
-priv fn flow_message(s: Model, design: bloodkit.FlowDesign, spec: bloodkit.FlowSpec, state: bloodkit.FlowView, move message: bloodkit.FlowEvent) -> Msg {
+priv fn flow_message(s: Model, design: bloodlineui.FlowDesign, spec: bloodlineui.FlowSpec, state: bloodlineui.FlowView, move message: bloodlineui.FlowEvent) -> Msg {
     match move message {
         .Select { id } => {
             if design == .Timeline { return .PatternProgress { value: [0.0f32, 0.2f32, 0.8f32][id] } }
@@ -395,14 +395,14 @@ priv fn flow_message(s: Model, design: bloodkit.FlowDesign, spec: bloodkit.FlowS
             .PatternToggle { index: id }
         }
         .Perform => {
-            if bloodkit.workflow_ready(design, spec, state) { return flow_commit(s, design, spec, state) }
+            if bloodlineui.workflow_ready(design, spec, state) { return flow_commit(s, design, spec, state) }
             .PatternChoose { value: s.pattern_choice }
         }
     }
 }
 
 priv fn pattern_workflows(s: Model, mut v: ui.View<Msg>, scene: str) {
-    let state = bloodkit.FlowView { selected: s.pattern_choice, option: s.pattern_secondary, draft: s.pattern_text.clone(),
+    let state = bloodlineui.FlowView { selected: s.pattern_choice, option: s.pattern_secondary, draft: s.pattern_text.clone(),
         fraction: s.pattern_progress, running: s.pattern_flags[31] }
     let (design, spec) = match scene {
         "pattern:flow-cutline" | "pattern:flow-asset-shelf" | "pattern:flow-paired-preview" => flow_media_demo(s, scene, mut state)
@@ -413,7 +413,7 @@ priv fn pattern_workflows(s: Model, mut v: ui.View<Msg>, scene: str) {
         _ => return
     }
     v.col("workflow-stage", ui.Box {}) { mut v =>
-        bloodkit.workflow(mut v, "professional-flow", design, spec, state, s.theme) { move event =>
+        bloodlineui.workflow(mut v, "professional-flow", design, spec, state, s.theme) { move event =>
             flow_message(s, design, spec, state, move event)
         }
     }

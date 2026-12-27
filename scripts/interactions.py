@@ -32,7 +32,7 @@ out.mkdir(parents=True, exist_ok=True)
 results=[]
 for name, scene, method, target, extra, expected in cases:
  f=out / f"{name}.png"
- cp=subprocess.run([str(root/"build/bloodkit-studio"),"--scene",scene,method,target,*extra,"--snap",str(f)],capture_output=True,text=True,timeout=25)
+ cp=subprocess.run([str(root/"build/bloodlineui-studio"),"--scene",scene,method,target,*extra,"--snap",str(f)],capture_output=True,text=True,timeout=25)
  ok=cp.returncode==0 and bool(re.search(expected,cp.stdout)) and f.is_file()
  r={"name":name,"scene":scene,"ok":ok,"expected":expected,"output":cp.stdout.strip(),"stderr":cp.stderr.strip()}
  if ok: r["sha256"]=hashlib.sha256(f.read_bytes()).hexdigest()

@@ -10,7 +10,7 @@ import time
 
 root = Path(__file__).resolve().parents[1]
 p = argparse.ArgumentParser()
-p.add_argument("--binary", type=Path, default=root / "build/bloodkit-studio")
+p.add_argument("--binary", type=Path, default=root / "build/bloodlineui-studio")
 p.add_argument("--output", type=Path, default=root / "artifacts/verification")
 p.add_argument("--representative", action="store_true", help="one alternative of each scenario, both appearances")
 a = p.parse_args()

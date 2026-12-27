@@ -4,7 +4,7 @@
     "slug": "pattern:feedback-counter",
     "title": "Completed file count",
     "use": "Show completed files when the total is known.",
-    "api": "bloodkit.task_counter",
+    "api": "bloodlineui.task_counter",
     "example": "gallery/patterns/feedback.blood"
   },
   {
@@ -12,7 +12,7 @@
     "slug": "pattern:feedback-await",
     "title": "Response wait",
     "use": "Let people stop waiting for a device.",
-    "api": "bloodkit.request_wait",
+    "api": "bloodlineui.request_wait",
     "example": "gallery/patterns/feedback.blood"
   },
   {
@@ -20,7 +20,7 @@
     "slug": "pattern:feedback-stages",
     "title": "Ordered task steps",
     "use": "Track completion by stage.",
-    "api": "bloodkit.task_steps",
+    "api": "bloodlineui.task_steps",
     "example": "gallery/patterns/feedback.blood"
   },
   {
@@ -28,7 +28,7 @@
     "slug": "pattern:feedback-task-tray",
     "title": "Background task tray",
     "use": "Inspect background exports without leaving the file list.",
-    "api": "bloodkit.task_tray",
+    "api": "bloodlineui.task_tray",
     "example": "gallery/patterns/feedback.blood"
   },
   {
@@ -36,7 +36,7 @@
     "slug": "pattern:feedback-first-use",
     "title": "First-use workspace",
     "use": "Offer the first meaningful action in an empty workspace.",
-    "api": "bloodkit.empty_start",
+    "api": "bloodlineui.empty_start",
     "example": "gallery/patterns/feedback.blood"
   },
   {
@@ -44,7 +44,7 @@
     "slug": "pattern:feedback-no-results",
     "title": "Filter returned nothing",
     "use": "Clear a filter that hides all files.",
-    "api": "bloodkit.no_matches",
+    "api": "bloodlineui.no_matches",
     "example": "gallery/patterns/feedback.blood"
   },
   {
@@ -52,7 +52,7 @@
     "slug": "pattern:feedback-refresh",
     "title": "Recover while retaining data",
     "use": "Keep the last file list usable after a failed refresh.",
-    "api": "bloodkit.refresh_recovery",
+    "api": "bloodlineui.refresh_recovery",
     "example": "gallery/patterns/feedback.blood"
   },
   {
@@ -60,7 +60,7 @@
     "slug": "pattern:feedback-offline-access",
     "title": "Offline workspace",
     "use": "Browse downloaded files while offline.",
-    "api": "bloodkit.connection_strip",
+    "api": "bloodlineui.connection_strip",
     "example": "gallery/patterns/feedback.blood"
   },
   {
@@ -68,7 +68,7 @@
     "slug": "pattern:feedback-acknowledge",
     "title": "Quiet acknowledgement",
     "use": "Confirm a save without interrupting work.",
-    "api": "bloodkit.acknowledgement",
+    "api": "bloodlineui.acknowledgement",
     "example": "gallery/patterns/feedback.blood"
   },
   {
@@ -76,7 +76,7 @@
     "slug": "pattern:feedback-reversal",
     "title": "Reversible operation",
     "use": "Undo an archive action while it can still be reversed.",
-    "api": "bloodkit.reversal_strip",
+    "api": "bloodlineui.reversal_strip",
     "example": "gallery/patterns/feedback.blood"
   },
   {
@@ -84,7 +84,7 @@
     "slug": "pattern:feedback-blocker",
     "title": "Action required",
     "use": "Explain what blocks the next step and how to fix it.",
-    "api": "bloodkit.action_needed",
+    "api": "bloodlineui.action_needed",
     "example": "gallery/patterns/feedback.blood"
   },
   {
@@ -92,7 +92,7 @@
     "slug": "pattern:feedback-event-history",
     "title": "Notification history",
     "use": "Select a notification to see its context.",
-    "api": "bloodkit.event_history",
+    "api": "bloodlineui.event_history",
     "example": "gallery/patterns/feedback.blood"
   },
   {
@@ -100,7 +100,7 @@
     "slug": "pattern:feedback-quick-decision",
     "title": "Local confirmation",
     "use": "Confirm a reversible interruption in place.",
-    "api": "bloodkit.quick_decision",
+    "api": "bloodlineui.quick_decision",
     "example": "gallery/patterns/feedback.blood"
   },
   {
@@ -108,7 +108,7 @@
     "slug": "pattern:feedback-impact-review",
     "title": "Affected items review",
     "use": "List the files that will be permanently deleted.",
-    "api": "bloodkit.impact_review",
+    "api": "bloodlineui.impact_review",
     "example": "gallery/patterns/feedback.blood"
   },
   {
@@ -116,7 +116,7 @@
     "slug": "pattern:feedback-phrase-gate",
     "title": "Exact typed approval",
     "use": "Require an exact phrase before resetting the workspace.",
-    "api": "bloodkit.phrase_gate",
+    "api": "bloodlineui.phrase_gate",
     "example": "gallery/patterns/feedback.blood"
   },
   {
@@ -124,7 +124,7 @@
     "slug": "pattern:feedback-resolve-version",
     "title": "Resolve recoverable versions",
     "use": "Compare a saved version with a recovered draft.",
-    "api": "bloodkit.version_resolution",
+    "api": "bloodlineui.version_resolution",
     "example": "gallery/patterns/feedback.blood"
   },
   {
@@ -132,7 +132,7 @@
     "slug": "pattern:feedback-local-help",
     "title": "Adjacent help",
     "use": "Explain a choice next to the control.",
-    "api": "bloodkit.local_help",
+    "api": "bloodlineui.local_help",
     "example": "gallery/patterns/feedback.blood"
   },
   {
@@ -140,7 +140,7 @@
     "slug": "pattern:feedback-details-toggle",
     "title": "Technical detail",
     "use": "Reveal diagnostic details on request.",
-    "api": "bloodkit.details_toggle",
+    "api": "bloodlineui.details_toggle",
     "example": "gallery/patterns/feedback.blood"
   },
   {
@@ -148,7 +148,7 @@
     "slug": "pattern:feedback-walkthrough",
     "title": "Finite guidance",
     "use": "Offer a short guide with a way out at each step.",
-    "api": "bloodkit.walkthrough",
+    "api": "bloodlineui.walkthrough",
     "example": "gallery/patterns/feedback.blood"
   },
   {
@@ -156,7 +156,7 @@
     "slug": "pattern:feedback-context-inspector",
     "title": "Responsive inspector",
     "use": "Inspect a file while keeping its controls in reach.",
-    "api": "bloodkit.context_inspector",
+    "api": "bloodlineui.context_inspector",
     "example": "gallery/patterns/feedback.blood"
   }
 ]

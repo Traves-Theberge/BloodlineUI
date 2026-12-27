@@ -14,7 +14,7 @@
       "slug": "pattern:nav-rail",
       "title": "Compact rail",
       "use": "Keep frequent destinations beside your files.",
-      "api": "bloodkit.route_rail",
+      "api": "bloodlineui.route_rail",
       "example": "gallery/patterns/navigation.blood",
       "group": "navigation"
     },
@@ -23,7 +23,7 @@
       "slug": "pattern:nav-destinations",
       "title": "Destination index",
       "use": "Show full destination names before opening a section.",
-      "api": "bloodkit.route_index",
+      "api": "bloodlineui.route_index",
       "example": "gallery/patterns/navigation.blood",
       "group": "navigation"
     },
@@ -32,7 +32,7 @@
       "slug": "pattern:nav-modes",
       "title": "Mode header",
       "use": "Switch between reading, outline and properties for one document.",
-      "api": "bloodkit.mode_header",
+      "api": "bloodlineui.mode_header",
       "example": "gallery/patterns/navigation.blood",
       "group": "navigation"
     },
@@ -41,7 +41,7 @@
       "slug": "pattern:nav-sidebar",
       "title": "Folding sidebar",
       "use": "Hide the folder index to make room for the files.",
-      "api": "bloodkit.folding_sidebar",
+      "api": "bloodlineui.folding_sidebar",
       "example": "gallery/patterns/navigation.blood",
       "group": "navigation"
     },
@@ -50,7 +50,7 @@
       "slug": "pattern:nav-inspector",
       "title": "Context inspector",
       "use": "Review properties without leaving the document.",
-      "api": "bloodkit.context_pane",
+      "api": "bloodlineui.context_pane",
       "example": "gallery/patterns/navigation.blood",
       "group": "navigation"
     },
@@ -59,7 +59,7 @@
       "slug": "pattern:nav-master-detail",
       "title": "Record browser",
       "use": "Keep your place while reading different records.",
-      "api": "bloodkit.record_browser",
+      "api": "bloodlineui.record_browser",
       "example": "gallery/patterns/navigation.blood",
       "group": "navigation"
     },
@@ -68,7 +68,7 @@
       "slug": "pattern:nav-tab-strip",
       "title": "Open-file strip",
       "use": "Switch between short titles and close individual documents.",
-      "api": "bloodkit.document_strip",
+      "api": "bloodlineui.document_strip",
       "example": "gallery/patterns/navigation.blood",
       "group": "navigation"
     },
@@ -77,7 +77,7 @@
       "slug": "pattern:nav-open-documents",
       "title": "Open-file index",
       "use": "Keep long filenames visible beside the editor.",
-      "api": "bloodkit.document_index",
+      "api": "bloodlineui.document_index",
       "example": "gallery/patterns/navigation.blood",
       "group": "navigation"
     },
@@ -86,7 +86,7 @@
       "slug": "pattern:nav-compare",
       "title": "Compare documents",
       "use": "Choose a document independently in each pane.",
-      "api": "bloodkit.comparison_workspace",
+      "api": "bloodlineui.comparison_workspace",
       "example": "gallery/patterns/navigation.blood",
       "group": "navigation"
     },
@@ -95,7 +95,7 @@
       "slug": "pattern:nav-breadcrumb",
       "title": "Location chain",
       "use": "Jump directly to a parent folder.",
-      "api": "bloodkit.location_chain",
+      "api": "bloodlineui.location_chain",
       "example": "gallery/patterns/navigation.blood",
       "group": "navigation"
     },
@@ -104,7 +104,7 @@
       "slug": "pattern:nav-tree",
       "title": "Hierarchy index",
       "use": "Expand folders without changing the selected item.",
-      "api": "bloodkit.hierarchy_index",
+      "api": "bloodlineui.hierarchy_index",
       "example": "gallery/patterns/navigation.blood",
       "group": "navigation"
     },
@@ -113,7 +113,7 @@
       "slug": "pattern:nav-drilldown",
       "title": "Level browser",
       "use": "Move one level at a time and back up the same path.",
-      "api": "bloodkit.level_browser",
+      "api": "bloodlineui.level_browser",
       "example": "gallery/patterns/navigation.blood",
       "group": "navigation"
     },
@@ -122,7 +122,7 @@
       "slug": "pattern:nav-command-bar",
       "title": "Command header",
       "use": "Keep frequent actions beside the review command.",
-      "api": "bloodkit.command_header",
+      "api": "bloodlineui.command_header",
       "example": "gallery/patterns/navigation.blood",
       "group": "navigation"
     },
@@ -131,7 +131,7 @@
       "slug": "pattern:nav-selection-bar",
       "title": "Batch commands",
       "use": "Select documents to reveal group actions.",
-      "api": "bloodkit.batch_command_bar",
+      "api": "bloodlineui.batch_command_bar",
       "example": "gallery/patterns/navigation.blood",
       "group": "navigation"
     },
@@ -140,7 +140,7 @@
       "slug": "pattern:nav-command-disclosure",
       "title": "More actions",
       "use": "Show occasional actions only when needed.",
-      "api": "bloodkit.expandable_commands",
+      "api": "bloodlineui.expandable_commands",
       "example": "gallery/patterns/navigation.blood",
       "group": "navigation"
     },
@@ -149,7 +149,7 @@
       "slug": "pattern:form-quick",
       "title": "Quick creation",
       "use": "Create a project from its name.",
-      "api": "bloodkit.form_quick",
+      "api": "bloodlineui.form_quick",
       "example": "gallery/patterns/forms.blood",
       "group": "forms"
     },
@@ -158,7 +158,7 @@
       "slug": "pattern:form-pair",
       "title": "Paired profile fields",
       "use": "Check both fields before saving the profile.",
-      "api": "bloodkit.form_pair",
+      "api": "bloodlineui.form_pair",
       "example": "gallery/patterns/forms.blood",
       "group": "forms"
     },
@@ -167,7 +167,7 @@
       "slug": "pattern:form-wizard",
       "title": "Sequential setup",
       "use": "Keep earlier answers when moving between steps.",
-      "api": "bloodkit.form_wizard",
+      "api": "bloodlineui.form_wizard",
       "example": "gallery/patterns/forms.blood",
       "group": "forms"
     },
@@ -176,7 +176,7 @@
       "slug": "pattern:form-form-review",
       "title": "Review before commit",
       "use": "Review the profile before confirming it.",
-      "api": "bloodkit.form_review",
+      "api": "bloodlineui.form_review",
       "example": "gallery/patterns/forms.blood",
       "group": "forms"
     },
@@ -185,7 +185,7 @@
       "slug": "pattern:form-segments",
       "title": "Mode switch",
       "use": "Switch views of the same files.",
-      "api": "bloodkit.form_segments",
+      "api": "bloodlineui.form_segments",
       "example": "gallery/patterns/forms.blood",
       "group": "forms"
     },
@@ -194,7 +194,7 @@
       "slug": "pattern:form-rich-choice",
       "title": "Comparative options",
       "use": "Compare how each sync option uses your network.",
-      "api": "bloodkit.form_option_list",
+      "api": "bloodlineui.form_option_list",
       "example": "gallery/patterns/forms.blood",
       "group": "forms"
     },
@@ -203,7 +203,7 @@
       "slug": "pattern:form-checklist",
       "title": "Independent selections",
       "use": "Choose any combination of notification channels.",
-      "api": "bloodkit.form_checklist",
+      "api": "bloodlineui.form_checklist",
       "example": "gallery/patterns/forms.blood",
       "group": "forms"
     },
@@ -212,7 +212,7 @@
       "slug": "pattern:form-transfer",
       "title": "Available and included",
       "use": "Move files between two lists.",
-      "api": "bloodkit.form_transfer",
+      "api": "bloodlineui.form_transfer",
       "example": "gallery/patterns/forms.blood",
       "group": "forms"
     },
@@ -221,7 +221,7 @@
       "slug": "pattern:form-live-search",
       "title": "Inline live results",
       "use": "Find a file by name or collection.",
-      "api": "bloodkit.form_live_search",
+      "api": "bloodlineui.form_live_search",
       "example": "gallery/patterns/forms.blood",
       "group": "forms"
     },
@@ -230,7 +230,7 @@
       "slug": "pattern:form-scoped-search",
       "title": "Query with category",
       "use": "Keep the query when switching file types.",
-      "api": "bloodkit.form_scoped_search",
+      "api": "bloodlineui.form_scoped_search",
       "example": "gallery/patterns/forms.blood",
       "group": "forms"
     },
@@ -239,7 +239,7 @@
       "slug": "pattern:form-advanced-search",
       "title": "Progressive filters",
       "use": "Apply several filters together and keep the previous results while editing.",
-      "api": "bloodkit.form_advanced_search",
+      "api": "bloodlineui.form_advanced_search",
       "example": "gallery/patterns/forms.blood",
       "group": "forms"
     },
@@ -248,7 +248,7 @@
       "slug": "pattern:form-history-search",
       "title": "Recent and suggested terms",
       "use": "Start with a recent search or type for suggestions.",
-      "api": "bloodkit.form_history_search",
+      "api": "bloodlineui.form_history_search",
       "example": "gallery/patterns/forms.blood",
       "group": "forms"
     },
@@ -257,7 +257,7 @@
       "slug": "pattern:form-stepper",
       "title": "Bounded quantity",
       "use": "Adjust the number of copies within a fixed range.",
-      "api": "bloodkit.form_stepper",
+      "api": "bloodlineui.form_stepper",
       "example": "gallery/patterns/forms.blood",
       "group": "forms"
     },
@@ -266,7 +266,7 @@
       "slug": "pattern:form-slider-presets",
       "title": "Continuous scale and presets",
       "use": "Drag to adjust zoom or choose an exact preset.",
-      "api": "bloodkit.form_slider_presets",
+      "api": "bloodlineui.form_slider_presets",
       "example": "gallery/patterns/forms.blood",
       "group": "forms"
     },
@@ -275,7 +275,7 @@
       "slug": "pattern:form-interval",
       "title": "Ordered interval",
       "use": "Set start and end without crossing the other limit.",
-      "api": "bloodkit.form_interval",
+      "api": "bloodlineui.form_interval",
       "example": "gallery/patterns/forms.blood",
       "group": "forms"
     },
@@ -284,7 +284,7 @@
       "slug": "pattern:form-schedule",
       "title": "Date and time entry",
       "use": "Check the date and local time before scheduling.",
-      "api": "bloodkit.form_schedule",
+      "api": "bloodlineui.form_schedule",
       "example": "gallery/patterns/forms.blood",
       "group": "forms"
     },
@@ -293,7 +293,7 @@
       "slug": "pattern:form-preferences",
       "title": "Immediate preferences",
       "use": "Apply personal settings immediately.",
-      "api": "bloodkit.form_preferences",
+      "api": "bloodlineui.form_preferences",
       "example": "gallery/patterns/forms.blood",
       "group": "forms"
     },
@@ -302,7 +302,7 @@
       "slug": "pattern:form-permissions",
       "title": "Permission draft",
       "use": "Save or discard permission changes together.",
-      "api": "bloodkit.form_permissions",
+      "api": "bloodlineui.form_permissions",
       "example": "gallery/patterns/forms.blood",
       "group": "forms"
     },
@@ -311,7 +311,7 @@
       "slug": "pattern:form-policy",
       "title": "Exclusive policy",
       "use": "Compare a new sync policy with the saved one.",
-      "api": "bloodkit.form_policy",
+      "api": "bloodlineui.form_policy",
       "example": "gallery/patterns/forms.blood",
       "group": "forms"
     },
@@ -320,7 +320,7 @@
       "slug": "pattern:form-guarded-setting",
       "title": "Guarded reset",
       "use": "Review what a reset removes before committing.",
-      "api": "bloodkit.form_guarded_setting",
+      "api": "bloodlineui.form_guarded_setting",
       "example": "gallery/patterns/forms.blood",
       "group": "forms"
     },
@@ -329,7 +329,7 @@
       "slug": "pattern:data-record-readable",
       "title": "Reading rows",
       "use": "Scan filenames and their collections.",
-      "api": "bloodkit.records · RecordLayout.Readable",
+      "api": "bloodlineui.records · RecordLayout.Readable",
       "example": "gallery/patterns/data.blood",
       "group": "data"
     },
@@ -338,7 +338,7 @@
       "slug": "pattern:data-record-columns",
       "title": "Aligned columns",
       "use": "Sort by date while keeping the selected file.",
-      "api": "bloodkit.records · RecordLayout.Columns",
+      "api": "bloodlineui.records · RecordLayout.Columns",
       "example": "gallery/patterns/data.blood",
       "group": "data"
     },
@@ -347,7 +347,7 @@
       "slug": "pattern:data-record-sections",
       "title": "Grouped records",
       "use": "Find recent files by date group.",
-      "api": "bloodkit.records · RecordLayout.Sections",
+      "api": "bloodlineui.records · RecordLayout.Sections",
       "example": "gallery/patterns/data.blood",
       "group": "data"
     },
@@ -356,7 +356,7 @@
       "slug": "pattern:data-asset-tiles",
       "title": "File grid",
       "use": "Browse files by format and name.",
-      "api": "bloodkit.assets · AssetLayout.Tiles",
+      "api": "bloodlineui.assets · AssetLayout.Tiles",
       "example": "gallery/patterns/data.blood",
       "group": "data"
     },
@@ -365,7 +365,7 @@
       "slug": "pattern:data-asset-matches",
       "title": "Search result rows",
       "use": "Search by filename or collection.",
-      "api": "bloodkit.assets · AssetLayout.Matches",
+      "api": "bloodlineui.assets · AssetLayout.Matches",
       "example": "gallery/patterns/data.blood",
       "group": "data"
     },
@@ -374,7 +374,7 @@
       "slug": "pattern:data-asset-strip",
       "title": "Selected item strip",
       "use": "Step through files without losing your place.",
-      "api": "bloodkit.assets · AssetLayout.Strip",
+      "api": "bloodlineui.assets · AssetLayout.Strip",
       "example": "gallery/patterns/data.blood",
       "group": "data"
     },
@@ -383,7 +383,7 @@
       "slug": "pattern:data-detail-facts",
       "title": "Property sheet",
       "use": "Read the properties of one file.",
-      "api": "bloodkit.details · DetailLayout.Facts",
+      "api": "bloodlineui.details · DetailLayout.Facts",
       "example": "gallery/patterns/data.blood",
       "group": "data"
     },
@@ -392,7 +392,7 @@
       "slug": "pattern:data-detail-expand",
       "title": "Expandable properties",
       "use": "Open a property for more detail.",
-      "api": "bloodkit.details · DetailLayout.Expand",
+      "api": "bloodlineui.details · DetailLayout.Expand",
       "example": "gallery/patterns/data.blood",
       "group": "data"
     },
@@ -401,7 +401,7 @@
       "slug": "pattern:data-detail-preview",
       "title": "Preview and details",
       "use": "Read the findings or appendix alongside file properties.",
-      "api": "bloodkit.details · DetailLayout.Preview",
+      "api": "bloodlineui.details · DetailLayout.Preview",
       "example": "gallery/patterns/data.blood",
       "group": "data"
     },
@@ -410,7 +410,7 @@
       "slug": "pattern:data-compare-attributes",
       "title": "Attribute matrix",
       "use": "Compare storage options by attribute.",
-      "api": "bloodkit.compare · CompareLayout.Attributes",
+      "api": "bloodlineui.compare · CompareLayout.Attributes",
       "example": "gallery/patterns/data.blood",
       "group": "data"
     },
@@ -419,7 +419,7 @@
       "slug": "pattern:data-compare-scores",
       "title": "Score bars",
       "use": "Compare exact scores on a common scale.",
-      "api": "bloodkit.compare · CompareLayout.Scores",
+      "api": "bloodlineui.compare · CompareLayout.Scores",
       "example": "gallery/patterns/data.blood",
       "group": "data"
     },
@@ -428,7 +428,7 @@
       "slug": "pattern:data-compare-choices",
       "title": "Option details",
       "use": "Inspect the selected option in detail.",
-      "api": "bloodkit.compare · CompareLayout.Choices",
+      "api": "bloodlineui.compare · CompareLayout.Choices",
       "example": "gallery/patterns/data.blood",
       "group": "data"
     },
@@ -437,7 +437,7 @@
       "slug": "pattern:data-history-bars",
       "title": "Measured bars",
       "use": "Compare daily file counts from zero.",
-      "api": "bloodkit.history · HistoryLayout.Bars",
+      "api": "bloodlineui.history · HistoryLayout.Bars",
       "example": "gallery/patterns/data.blood",
       "group": "data"
     },
@@ -446,7 +446,7 @@
       "slug": "pattern:data-history-trend",
       "title": "Trend line",
       "use": "Select a point to inspect the change that day.",
-      "api": "bloodkit.history · HistoryLayout.Trend",
+      "api": "bloodlineui.history · HistoryLayout.Trend",
       "example": "gallery/patterns/data.blood",
       "group": "data"
     },
@@ -455,7 +455,7 @@
       "slug": "pattern:data-history-events",
       "title": "Event history",
       "use": "Trace the people and events behind each change.",
-      "api": "bloodkit.history · HistoryLayout.Events",
+      "api": "bloodlineui.history · HistoryLayout.Events",
       "example": "gallery/patterns/data.blood",
       "group": "data"
     },
@@ -464,7 +464,7 @@
       "slug": "pattern:feedback-counter",
       "title": "Completed file count",
       "use": "Show completed files when the total is known.",
-      "api": "bloodkit.task_counter",
+      "api": "bloodlineui.task_counter",
       "example": "gallery/patterns/feedback.blood",
       "group": "feedback"
     },
@@ -473,7 +473,7 @@
       "slug": "pattern:feedback-await",
       "title": "Response wait",
       "use": "Let people stop waiting for a device.",
-      "api": "bloodkit.request_wait",
+      "api": "bloodlineui.request_wait",
       "example": "gallery/patterns/feedback.blood",
       "group": "feedback"
     },
@@ -482,7 +482,7 @@
       "slug": "pattern:feedback-stages",
       "title": "Ordered task steps",
       "use": "Track completion by stage.",
-      "api": "bloodkit.task_steps",
+      "api": "bloodlineui.task_steps",
       "example": "gallery/patterns/feedback.blood",
       "group": "feedback"
     },
@@ -491,7 +491,7 @@
       "slug": "pattern:feedback-task-tray",
       "title": "Background task tray",
       "use": "Inspect background exports without leaving the file list.",
-      "api": "bloodkit.task_tray",
+      "api": "bloodlineui.task_tray",
       "example": "gallery/patterns/feedback.blood",
       "group": "feedback"
     },
@@ -500,7 +500,7 @@
       "slug": "pattern:feedback-first-use",
       "title": "First-use workspace",
       "use": "Offer the first meaningful action in an empty workspace.",
-      "api": "bloodkit.empty_start",
+      "api": "bloodlineui.empty_start",
       "example": "gallery/patterns/feedback.blood",
       "group": "feedback"
     },
@@ -509,7 +509,7 @@
       "slug": "pattern:feedback-no-results",
       "title": "Filter returned nothing",
       "use": "Clear a filter that hides all files.",
-      "api": "bloodkit.no_matches",
+      "api": "bloodlineui.no_matches",
       "example": "gallery/patterns/feedback.blood",
       "group": "feedback"
     },
@@ -518,7 +518,7 @@
       "slug": "pattern:feedback-refresh",
       "title": "Recover while retaining data",
       "use": "Keep the last file list usable after a failed refresh.",
-      "api": "bloodkit.refresh_recovery",
+      "api": "bloodlineui.refresh_recovery",
       "example": "gallery/patterns/feedback.blood",
       "group": "feedback"
     },
@@ -527,7 +527,7 @@
       "slug": "pattern:feedback-offline-access",
       "title": "Offline workspace",
       "use": "Browse downloaded files while offline.",
-      "api": "bloodkit.connection_strip",
+      "api": "bloodlineui.connection_strip",
       "example": "gallery/patterns/feedback.blood",
       "group": "feedback"
     },
@@ -536,7 +536,7 @@
       "slug": "pattern:feedback-acknowledge",
       "title": "Quiet acknowledgement",
       "use": "Confirm a save without interrupting work.",
-      "api": "bloodkit.acknowledgement",
+      "api": "bloodlineui.acknowledgement",
       "example": "gallery/patterns/feedback.blood",
       "group": "feedback"
     },
@@ -545,7 +545,7 @@
       "slug": "pattern:feedback-reversal",
       "title": "Reversible operation",
       "use": "Undo an archive action while it can still be reversed.",
-      "api": "bloodkit.reversal_strip",
+      "api": "bloodlineui.reversal_strip",
       "example": "gallery/patterns/feedback.blood",
       "group": "feedback"
     },
@@ -554,7 +554,7 @@
       "slug": "pattern:feedback-blocker",
       "title": "Action required",
       "use": "Explain what blocks the next step and how to fix it.",
-      "api": "bloodkit.action_needed",
+      "api": "bloodlineui.action_needed",
       "example": "gallery/patterns/feedback.blood",
       "group": "feedback"
     },
@@ -563,7 +563,7 @@
       "slug": "pattern:feedback-event-history",
       "title": "Notification history",
       "use": "Select a notification to see its context.",
-      "api": "bloodkit.event_history",
+      "api": "bloodlineui.event_history",
       "example": "gallery/patterns/feedback.blood",
       "group": "feedback"
     },
@@ -572,7 +572,7 @@
       "slug": "pattern:feedback-quick-decision",
       "title": "Local confirmation",
       "use": "Confirm a reversible interruption in place.",
-      "api": "bloodkit.quick_decision",
+      "api": "bloodlineui.quick_decision",
       "example": "gallery/patterns/feedback.blood",
       "group": "feedback"
     },
@@ -581,7 +581,7 @@
       "slug": "pattern:feedback-impact-review",
       "title": "Affected items review",
       "use": "List the files that will be permanently deleted.",
-      "api": "bloodkit.impact_review",
+      "api": "bloodlineui.impact_review",
       "example": "gallery/patterns/feedback.blood",
       "group": "feedback"
     },
@@ -590,7 +590,7 @@
       "slug": "pattern:feedback-phrase-gate",
       "title": "Exact typed approval",
       "use": "Require an exact phrase before resetting the workspace.",
-      "api": "bloodkit.phrase_gate",
+      "api": "bloodlineui.phrase_gate",
       "example": "gallery/patterns/feedback.blood",
       "group": "feedback"
     },
@@ -599,7 +599,7 @@
       "slug": "pattern:feedback-resolve-version",
       "title": "Resolve recoverable versions",
       "use": "Compare a saved version with a recovered draft.",
-      "api": "bloodkit.version_resolution",
+      "api": "bloodlineui.version_resolution",
       "example": "gallery/patterns/feedback.blood",
       "group": "feedback"
     },
@@ -608,7 +608,7 @@
       "slug": "pattern:feedback-local-help",
       "title": "Adjacent help",
       "use": "Explain a choice next to the control.",
-      "api": "bloodkit.local_help",
+      "api": "bloodlineui.local_help",
       "example": "gallery/patterns/feedback.blood",
       "group": "feedback"
     },
@@ -617,7 +617,7 @@
       "slug": "pattern:feedback-details-toggle",
       "title": "Technical detail",
       "use": "Reveal diagnostic details on request.",
-      "api": "bloodkit.details_toggle",
+      "api": "bloodlineui.details_toggle",
       "example": "gallery/patterns/feedback.blood",
       "group": "feedback"
     },
@@ -626,7 +626,7 @@
       "slug": "pattern:feedback-walkthrough",
       "title": "Finite guidance",
       "use": "Offer a short guide with a way out at each step.",
-      "api": "bloodkit.walkthrough",
+      "api": "bloodlineui.walkthrough",
       "example": "gallery/patterns/feedback.blood",
       "group": "feedback"
     },
@@ -635,7 +635,7 @@
       "slug": "pattern:feedback-context-inspector",
       "title": "Responsive inspector",
       "use": "Inspect a file while keeping its controls in reach.",
-      "api": "bloodkit.context_inspector",
+      "api": "bloodlineui.context_inspector",
       "example": "gallery/patterns/feedback.blood",
       "group": "feedback"
     },
@@ -644,7 +644,7 @@
       "slug": "pattern:flow-cutline",
       "title": "Clip sequence",
       "use": "Jump to a clip and inspect its timing or frame number.",
-      "api": "bloodkit.workflow · FlowDesign.Timeline",
+      "api": "bloodlineui.workflow · FlowDesign.Timeline",
       "example": "gallery/patterns/workflows.blood",
       "group": "workflows"
     },
@@ -653,7 +653,7 @@
       "slug": "pattern:flow-asset-shelf",
       "title": "Asset shelf",
       "use": "Find local media by name or scene and keep a shortlist across searches.",
-      "api": "bloodkit.workflow · FlowDesign.AssetShelf",
+      "api": "bloodlineui.workflow · FlowDesign.AssetShelf",
       "example": "gallery/patterns/workflows.blood",
       "group": "workflows"
     },
@@ -662,7 +662,7 @@
       "slug": "pattern:flow-paired-preview",
       "title": "Paired comparison",
       "use": "Compare two positions in sync or hold one frame for reference.",
-      "api": "bloodkit.workflow · FlowDesign.Comparison",
+      "api": "bloodlineui.workflow · FlowDesign.Comparison",
       "example": "gallery/patterns/workflows.blood",
       "group": "workflows"
     },
@@ -671,7 +671,7 @@
       "slug": "pattern:flow-active-queue",
       "title": "Queue monitor",
       "use": "Check output names one at a time. Cancel or retry an individual file.",
-      "api": "bloodkit.workflow · FlowDesign.Queue",
+      "api": "bloodlineui.workflow · FlowDesign.Queue",
       "example": "gallery/patterns/workflows.blood",
       "group": "workflows"
     },
@@ -680,7 +680,7 @@
       "slug": "pattern:flow-batch-plan",
       "title": "Batch planning",
       "use": "Select sources and build an output list for a video or audio preset.",
-      "api": "bloodkit.workflow · FlowDesign.BatchSelection",
+      "api": "bloodlineui.workflow · FlowDesign.BatchSelection",
       "example": "gallery/patterns/workflows.blood",
       "group": "workflows"
     },
@@ -689,7 +689,7 @@
       "slug": "pattern:flow-batch-status",
       "title": "Batch summary",
       "use": "Inspect a batch by status and retry conflicting names.",
-      "api": "bloodkit.workflow · FlowDesign.BatchStatus",
+      "api": "bloodlineui.workflow · FlowDesign.BatchStatus",
       "example": "gallery/patterns/workflows.blood",
       "group": "workflows"
     },
@@ -698,7 +698,7 @@
       "slug": "pattern:flow-chat",
       "title": "Conversation",
       "use": "Ask about duration, audio or credits in the sample notes.",
-      "api": "bloodkit.workflow · FlowDesign.Dialogue",
+      "api": "bloodlineui.workflow · FlowDesign.Dialogue",
       "example": "gallery/patterns/workflows.blood",
       "group": "workflows"
     },
@@ -707,7 +707,7 @@
       "slug": "pattern:flow-task-review",
       "title": "Task review",
       "use": "Review the source and destination before approving a local draft.",
-      "api": "bloodkit.workflow · FlowDesign.TaskReview",
+      "api": "bloodlineui.workflow · FlowDesign.TaskReview",
       "example": "gallery/patterns/workflows.blood",
       "group": "workflows"
     },
@@ -716,7 +716,7 @@
       "slug": "pattern:flow-brief",
       "title": "Instruction builder",
       "use": "Combine a goal, selected sources and limits into a reusable brief.",
-      "api": "bloodkit.workflow · FlowDesign.Brief",
+      "api": "bloodlineui.workflow · FlowDesign.Brief",
       "example": "gallery/patterns/workflows.blood",
       "group": "workflows"
     },
@@ -725,7 +725,7 @@
       "slug": "pattern:flow-terminal",
       "title": "Run history",
       "use": "Try ls, help or inspect in the sample console. Reuse a previous command.",
-      "api": "bloodkit.workflow · FlowDesign.Terminal",
+      "api": "bloodlineui.workflow · FlowDesign.Terminal",
       "example": "gallery/patterns/workflows.blood",
       "group": "workflows"
     },
@@ -734,7 +734,7 @@
       "slug": "pattern:flow-log-stream",
       "title": "Event log",
       "use": "Filter open issues, inspect a conflict and retry with a safe name.",
-      "api": "bloodkit.workflow · FlowDesign.LogStream",
+      "api": "bloodlineui.workflow · FlowDesign.LogStream",
       "example": "gallery/patterns/workflows.blood",
       "group": "workflows"
     },
@@ -743,7 +743,7 @@
       "slug": "pattern:flow-change-review",
       "title": "Change review",
       "use": "Compare changed lines and apply only the files you select.",
-      "api": "bloodkit.workflow · FlowDesign.ChangeReview",
+      "api": "bloodlineui.workflow · FlowDesign.ChangeReview",
       "example": "gallery/patterns/workflows.blood",
       "group": "workflows"
     },
@@ -752,7 +752,7 @@
       "slug": "pattern:flow-import-verify",
       "title": "Import verification",
       "use": "Import supported files into a temporary library and undo a selection.",
-      "api": "bloodkit.workflow · FlowDesign.ImportList",
+      "api": "bloodlineui.workflow · FlowDesign.ImportList",
       "example": "gallery/patterns/workflows.blood",
       "group": "workflows"
     },
@@ -761,7 +761,7 @@
       "slug": "pattern:flow-export-form",
       "title": "Export form",
       "use": "Choose a format and handle name conflicts before adding an export.",
-      "api": "bloodkit.workflow · FlowDesign.ExportForm",
+      "api": "bloodlineui.workflow · FlowDesign.ExportForm",
       "example": "gallery/patterns/workflows.blood",
       "group": "workflows"
     },
@@ -770,7 +770,7 @@
       "slug": "pattern:flow-outline",
       "title": "Outline editor",
       "use": "Edit several sections independently and save one at a time.",
-      "api": "bloodkit.workflow · FlowDesign.OutlineEditor",
+      "api": "bloodlineui.workflow · FlowDesign.OutlineEditor",
       "example": "gallery/patterns/workflows.blood",
       "group": "workflows"
     }

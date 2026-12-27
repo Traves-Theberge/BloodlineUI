@@ -1,4 +1,4 @@
-namespace bloodkit
+namespace bloodlineui
 
 /// An observed task, with an explicit number of finished pieces and a real total.
 pub struct TaskCount {

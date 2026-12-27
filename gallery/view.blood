@@ -3,7 +3,7 @@ namespace studio
 priv const GROUP_KEYS: [str; 5] = ["navigation", "forms", "data", "feedback", "workflows"]
 priv const GROUP_LABELS: [str; 5] = ["Navigation", "Forms", "Data", "Feedback", "Workflows"]
 priv const LINK_GAP: f32 = 4.0
-priv const INSET: f32 = bloodkit.CONTROL_INSET
+priv const INSET: f32 = bloodlineui.CONTROL_INSET
 
 priv fn family_end(first: u64) -> u64 {
     let end = first + 1
@@ -11,15 +11,15 @@ priv fn family_end(first: u64) -> u64 {
     end
 }
 
-priv fn directory_row(mut v: ui.View<Msg>, i: u64, t: bloodkit.Theme) {
+priv fn directory_row(mut v: ui.View<Msg>, i: u64, t: bloodlineui.Theme) {
     let style = v.style(ui.Style {
-        radius: bloodkit.CONTROL_RADIUS, hover_bg: .Some(bloodkit.color(t.panel)),
-        pressed_bg: .Some(bloodkit.color(t.accent_soft)), focus_for: v.scope_id().child(SLUGS[i])
+        radius: bloodlineui.CONTROL_RADIUS, hover_bg: .Some(bloodlineui.color(t.panel)),
+        pressed_bg: .Some(bloodlineui.color(t.accent_soft)), focus_for: v.scope_id().child(SLUGS[i])
     })
     v.row(SLUGS[i], ui.Box { min_h: 38.0, gap: 8.0, align: .Center,
         pad: ui.Insets.xy(INSET, 6.0), style }) { mut v =>
-        bloodkit.text(mut v, "label", TITLES[i], t, bloodkit.Text { fill: true })
-        bloodkit.text(mut v, "arrow", "›", t, bloodkit.Text { muted: true, size: 18.0 })
+        bloodlineui.text(mut v, "label", TITLES[i], t, bloodlineui.Text { fill: true })
+        bloodlineui.text(mut v, "arrow", "›", t, bloodlineui.Text { muted: true, size: 18.0 })
         v.decorative()
     }
     v.on_click(.Open { id: SLUGS[i].clone() })
@@ -31,7 +31,7 @@ priv fn directory(s: Model, mut v: ui.View<Msg>, available: f32) {
     let count: u64 = if available >= 960.0 { 3 } else if available >= 560.0 { 2 } else { 1 }
     let tracks = [ui.GridTrack.Fr { n: 1.0 }; 3]
     v.col("title", ui.Box { pad: ui.Insets.xy(INSET, 0.0) }) { mut v =>
-        bloodkit.heading(mut v, "name", GROUP_LABELS[s.group], t, 26.0)
+        bloodlineui.heading(mut v, "name", GROUP_LABELS[s.group], t, 26.0)
     }
     v.grid("families", ui.Box { gap: 24.0 }, tracks[0..count]) { mut v =>
         let first = 0u64
@@ -40,7 +40,7 @@ priv fn directory(s: Model, mut v: ui.View<Msg>, available: f32) {
             if GROUPS[first] == GROUP_KEYS[s.group] {
                 v.col(FAMILY_NAMES[first], ui.Box { gap: 2.0 }) { mut v =>
                     v.col("title", ui.Box { pad: ui.Insets.xy(INSET, 6.0) }) { mut v =>
-                        bloodkit.heading(mut v, "name", FAMILY_NAMES[first], t, 17.0)
+                        bloodlineui.heading(mut v, "name", FAMILY_NAMES[first], t, 17.0)
                     }
                     for i in first..end { directory_row(mut v, i, t) }
                 }
@@ -53,12 +53,12 @@ priv fn directory(s: Model, mut v: ui.View<Msg>, available: f32) {
 // Keep the same keys across line breaks. The current destination has no Open
 // route: reselecting it must never reset an in-progress example.
 priv fn links(mut v: ui.View<Msg>, key: str, keys: [str], labels: [str], current: u64,
-    available: f32, inset: f32, t: bloodkit.Theme, send: (u64) -> Msg) {
+    available: f32, inset: f32, t: bloodlineui.Theme, send: (u64) -> Msg) {
     let tracks: Vec<ui.GridTrack> = []
     let total = 0.0
     let widest = 0.0
     for label in labels {
-        let width = v.measure_text(label, bloodkit.CONTROL_FONT).ceil() + 2.0 * inset
+        let width = v.measure_text(label, bloodlineui.CONTROL_FONT).ceil() + 2.0 * inset
         tracks.push(.Fixed { pt: width })
         total += width + LINK_GAP
         widest = std.f32.max(widest, width)
@@ -76,25 +76,25 @@ priv fn links(mut v: ui.View<Msg>, key: str, keys: [str], labels: [str], current
             tracks.push(.Fr { n: 1.0 })
         }
     }
-    let height = if wrap { 46.0 } else { bloodkit.CONTROL_HEIGHT }
+    let height = if wrap { 46.0 } else { bloodlineui.CONTROL_HEIGHT }
     v.grid(key, ui.Box { gap: LINK_GAP }, tracks) { mut v =>
         for i in 0..keys.len() {
             let selected = i == current
             let style = v.style(ui.Style {
-                radius: bloodkit.CONTROL_RADIUS, focus_for: v.scope_id().child(keys[i]),
-                hover_bg: .Some(bloodkit.color(t.raised)), pressed_bg: .Some(bloodkit.color(t.accent_soft))
+                radius: bloodlineui.CONTROL_RADIUS, focus_for: v.scope_id().child(keys[i]),
+                hover_bg: .Some(bloodlineui.color(t.raised)), pressed_bg: .Some(bloodlineui.color(t.accent_soft))
             })
             v.col(keys[i], ui.Box { style, pad: ui.Insets.xy(inset, 0.0) }) { mut v =>
-                let label = v.style(ui.Style { font: bloodkit.CONTROL_FONT, text_trim: if wrap { .None } else { .Cap },
+                let label = v.style(ui.Style { font: bloodlineui.CONTROL_FONT, text_trim: if wrap { .None } else { .Cap },
                     text_align: .Some(if single { .Center } else { .Left }),
-                    color: .Some(bloodkit.color(if selected { t.accent } else { t.text })) })
+                    color: .Some(bloodlineui.color(if selected { t.accent } else { t.text })) })
                 v.col("caption", ui.Box { min_h: height - 2.0, justify: .Center }) { mut v =>
                     v.text_box("label", labels[i], .Fill, .Hug, label)
                 }
                 let amount = v.spring("selected", if selected { 1.0 } else { 0.0 }, motion.SNAP)
-                let mark = v.measure_text(labels[i], bloodkit.CONTROL_FONT).ceil()
+                let mark = v.measure_text(labels[i], bloodlineui.CONTROL_FONT).ceil()
                 v.rect("mark", ui.Box { max_w: mark, h: .Fixed { pt: 2.0 }, style: v.style(ui.Style {
-                    bg: .Some(bloodkit.color(t.accent)), opacity: amount, radius: 1.0 }) })
+                    bg: .Some(bloodlineui.color(t.accent)), opacity: amount, radius: 1.0 }) })
                 v.decorative()
             }
             if !selected { v.on_click(send(i)) }
@@ -109,24 +109,24 @@ priv fn preview(s: Model, mut v: ui.View<Msg>, i: u64, available: f32) {
     while first > 0 && FAMILIES[first - 1] == FAMILIES[i] { first -= 1 }
     let end = family_end(first)
     let title = v.measure_text(FAMILY_NAMES[i], ui.Font { size_pt: 22.0, face: ui.FACE_SEMIBOLD })
-    let controls = bloodkit.action_width(mut v, "‹ Browse") + bloodkit.action_width(mut v, "Reset demo")
+    let controls = bloodlineui.action_width(mut v, "‹ Browse") + bloodlineui.action_width(mut v, "Reset demo")
     let narrow = title + controls + 24.0 > available
     v.row("location", ui.Box { gap: 12.0, align: .Center }) { mut v =>
-        bloodkit.action(mut v, "back", "‹ Browse", t, bloodkit.Action { kind: .Ghost }, .Open { id: "" })
+        bloodlineui.action(mut v, "back", "‹ Browse", t, bloodlineui.Action { kind: .Ghost }, .Open { id: "" })
         if narrow { v.spacer("space", .Fill, .Hug) }
-        else { bloodkit.heading(mut v, "family", FAMILY_NAMES[i], t, 22.0) }
-        bloodkit.action(mut v, "reset", "Reset demo", t, bloodkit.Action { kind: .Ghost }, .Reset)
+        else { bloodlineui.heading(mut v, "family", FAMILY_NAMES[i], t, 22.0) }
+        bloodlineui.action(mut v, "reset", "Reset demo", t, bloodlineui.Action { kind: .Ghost }, .Reset)
     }
     if narrow {
         v.col("family", ui.Box { pad: ui.Insets.xy(INSET, 0.0) }) { mut v =>
-            bloodkit.heading(mut v, "name", FAMILY_NAMES[i], t, 22.0)
+            bloodlineui.heading(mut v, "name", FAMILY_NAMES[i], t, 22.0)
         }
     }
     links(mut v, "variants", SLUGS[first..end], TITLES[first..end], i - first, available, INSET, t,
         |j| .Open { id: SLUGS[first + j].clone() })
     v.col("guide", ui.Box { pad: ui.Insets.xy(INSET, 0.0), gap: 12.0 }) { mut v =>
-        bloodkit.text(mut v, "use", USES[i], t, bloodkit.Text { muted: true, fill: true })
-        bloodkit.divider(mut v, "edge", t, false)
+        bloodlineui.text(mut v, "use", USES[i], t, bloodlineui.Text { muted: true, fill: true })
+        bloodlineui.divider(mut v, "edge", t, false)
     }
     v.col("live", ui.Box { gap: 12.0, min_h: 150.0, pad: ui.Insets { left: INSET, right: INSET, top: 8.0 } }) { mut v =>
         show_pattern(s, mut v, s.scene)
@@ -144,24 +144,24 @@ priv fn draw(s: Model, mut v: ui.View<Msg>) {
     // Extend hit targets into the gutter while aligning the text and live demo.
     let gutter = if width < 760.0 { 4.0 } else { 16.0 }
     let available = width - 2.0 * gutter
-    let brand = v.measure_text("BloodKit", ui.Font { size_pt: 19.0, face: ui.FACE_SEMIBOLD }).ceil()
+    let brand = v.measure_text("BloodlineUI", ui.Font { size_pt: 19.0, face: ui.FACE_SEMIBOLD }).ceil()
     let modes = ["Dark mode", "Light mode"]
-    let mode = std.f32.max(bloodkit.action_width(mut v, modes[0]), bloodkit.action_width(mut v, modes[1]))
+    let mode = std.f32.max(bloodlineui.action_width(mut v, modes[0]), bloodlineui.action_width(mut v, modes[1]))
     let room = available - brand - mode - INSET - 24.0
     let compact = room < 370.0
-    v.col("root", ui.Box { h: .Fill, style: v.style(ui.Style { bg: .Some(bloodkit.color(t.page)) }) }) { mut v =>
+    v.col("root", ui.Box { h: .Fill, style: v.style(ui.Style { bg: .Some(bloodlineui.color(t.page)) }) }) { mut v =>
         v.col("header", ui.Box { gap: 4.0, pad: ui.Insets.xy(gutter, 10.0),
-            style: v.style(ui.Style { bg: .Some(bloodkit.color(t.panel)) }) }) { mut v =>
+            style: v.style(ui.Style { bg: .Some(bloodlineui.color(t.panel)) }) }) { mut v =>
             v.row("top", ui.Box { align: .Center, gap: 12.0, pad: ui.Insets { left: INSET } }) { mut v =>
-                bloodkit.text(mut v, "brand", "BloodKit", t, bloodkit.Text { size: 19.0, strong: true })
+                bloodlineui.text(mut v, "brand", "BloodlineUI", t, bloodlineui.Text { size: 19.0, strong: true })
                 if compact { v.spacer("space", .Fill, .Hug) }
                 else { navbar(s, mut v, room) }
-                bloodkit.action_pair(mut v, "appearance", modes, t.dark, t,
-                    bloodkit.Action { kind: .Ghost }, .Appearance)
+                bloodlineui.action_pair(mut v, "appearance", modes, t.dark, t,
+                    bloodlineui.Action { kind: .Ghost }, .Appearance)
             }
             if compact { navbar(s, mut v, available) }
         }
-        bloodkit.divider(mut v, "top-edge", t, false)
+        bloodlineui.divider(mut v, "top-edge", t, false)
         v.col("body", ui.Box { h: .Fill }) { mut v =>
             if index_of(s.scene) is .Some(i) {
                 v.scroll("content", ui.Box { h: .Fill, gap: 12.0, pad: ui.Insets.xy(gutter, 16.0) }) { mut v =>

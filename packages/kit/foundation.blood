@@ -1,4 +1,4 @@
-namespace bloodkit
+namespace bloodlineui
 
 /// Semantic values for a calm native desktop surface. RGB values are encoded sRGB.
 @derive(Copy)
