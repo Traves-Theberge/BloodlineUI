@@ -34,6 +34,8 @@
 
 本阶段独立消费复验：固定实际提交 `e1e211e`，在隔离目录与外置 package store 通过 `pkg lock`、`load`、`check`、`lint` 和 README 原生示例构建，产物 1,456,593 字节。
 
+公开 Git 消费复验：在全新隔离目录从 `https://github.com/boomytc/BloodlineUI.git` 固定引用 `a652543`，无需启用本地文件 URI 白名单；12 个依赖校验、load、check、lint、README 原生示例构建均通过（1,456,593 字节）。GitHub 匿名 API 确认仓库公开、MIT 许可证及 main 默认分支。
+
 本阶段公开数据接口以稳定 ID 代替数组位置，详情展开使用 Option<u64>，工作流由宿主处理 FlowEvent；表单及反馈的状态所有权仍在宿主。媒体示例是手动定位和帧检查，不模拟真实的自动播放。
 
 尚未在真实前台键鼠/系统输入法、VoiceOver、Windows/Linux 上完整验收；尚未做正式签名和安装包验证。
