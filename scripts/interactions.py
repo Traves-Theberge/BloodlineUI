@@ -12,7 +12,14 @@ live = "root/body/content/live"
 sidebar = "root/sidebar/groups"
 tree = f"{live}/workspace/index/tree"
 draft = f"{live}/forms/quick/name/input"
+flow = f"{live}/workflow-stage/professional-flow"
 cases = [
+    ("sidebar-reveal", "pattern:form-quick", "--click", f"{sidebar}/forms/header/toggle",
+     ("--then", f"{sidebar}/forms/header/open"), r"scene=pattern:form-quick group=1 expanded=true"),
+    ("queue-conflict", "pattern:flow-active-queue", "--click", f"{flow}/job-1/entry/handle",
+     ("--width", "380", "--then", f"{flow}/transport"), r"flag4=true flag8=true"),
+    ("batch-conflict", "pattern:flow-batch-status", "--click", f"{flow}/job-0/entry/handle",
+     ("--dark", "--then", f"{flow}/transport"), r"flag4=true flag8=true"),
     ("sidebar-navigate", "pattern:form-quick", "--click", f"{sidebar}/data/header/toggle",
      ("--then", f"{sidebar}/data/items/pattern:data-record-readable"), r"scene=pattern:data-record-readable group=2 expanded=true"),
     ("sidebar-fold", "pattern:form-quick", "--activate", draft,

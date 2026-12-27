@@ -158,6 +158,33 @@ test "queue and batch count only verified names and agree after cancellation" {
     assert !bloodlineui.workflow_ready(design, checked, state)
 }
 
+test "retrying a conflict requeues it and each verification advances the rendered meter" {
+    let flow = path_id("root/body/content/live/workflow-stage/professional-flow")
+    let bar = flow.child("overall-bar")
+    for name in ["pattern:flow-active-queue", "pattern:flow-batch-status"] {
+        let batch = name == "pattern:flow-batch-status"
+        let model = studio_model(batch, name)
+        let scene = ui.Scene.open<Msg>(1200, if batch { 1200.0 } else { 380.0 }, 800.0)
+        let shell = ui.FakeShell {}
+        scene.prefer(.Instant)
+        let retry = flow.child(if batch { "job-0" } else { "job-1" }).child("entry").child("handle")
+        let verify = flow.child("transport")
+        let expected = [0.25f32, 0.25, 0.5, 0.75, 1.0]
+        for i in 0..expected.len() {
+            if i > 0 {
+                let id = if i == 1 { retry } else { verify }
+                assert scene.rect_of(id).is_some()
+                scene.input(mut model, .Activate { id })
+            }
+            let _ = scene.step_outline(model, mut shell, ui.OutlineText {})
+            let .Some(track) = scene.rect_of(bar) else { assert false; return }
+            let .Some(fill) = scene.rect_of(bar.child("done")) else { assert false; return }
+            assert track.w > 0.0 && std.f32.abs(fill.w - track.w * expected[i]) < 1.0
+        }
+        assert scene.rect_of(retry).is_none()
+    }
+}
+
 priv fn flow_command(line: str) -> (str, bool) {
     match line.trim() {
         "help" => ("ls\ninspect Workshop.mov\ninspect Narration.wav", false)

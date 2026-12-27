@@ -141,12 +141,12 @@ priv fn flow_edit<Msg>(mut v: ui.View<Msg>, state: FlowView, spec: FlowSpec, sub
     }
 }
 
-priv fn flow_options<Msg>(mut v: ui.View<Msg>, spec: FlowSpec, state: FlowView, t: Theme, emit: (move FlowEvent) -> Msg from {}) -> () from {} {
+priv fn flow_options<Msg>(mut v: ui.View<Msg>, spec: FlowSpec, state: FlowView, t: Theme, emit: (move FlowEvent) -> Msg from {}, reserved: f32 = 0.0) -> () from {} {
     if spec.choices.is_empty() { return }
     let box = ui.Box { gap: SPACE_SM }
     let widest = 0.0
     for label in spec.choices { widest = std.f32.max(widest, action_width(mut v, label)) }
-    let fits = (widest + SPACE_SM) * spec.choices.len().to_f32() - SPACE_SM <= flow_width(mut v, spec)
+    let fits = (widest + SPACE_SM) * spec.choices.len().to_f32() - SPACE_SM <= flow_width(mut v, spec) - reserved
     let g = if fits && spec.choices.len() <= 3 { v.open_row("options", box) } else { v.open_col("options", box) }
     defer v.end(move g)
     for i in 0..spec.choices.len() {
@@ -314,12 +314,14 @@ priv fn flow_browser<Msg>(mut v: ui.View<Msg>, design: FlowDesign, spec: FlowSpe
     let search = design == .AssetShelf
     let terminal = design == .Terminal
     if search { flow_edit(mut v, state, spec, false, true, t, emit) }
-    let wide = flow_width(mut v, spec) >= 824.0
-    let box = ui.Box { gap: if wide { 20.0 } else { 10.0 } }
+    let wide = !spec.items.is_empty() && flow_width(mut v, spec) >= 824.0
+    let index_width: f32 = 268.0
+    let gap: f32 = if wide { 20.0 } else { 10.0 }
+    let box = ui.Box { gap }
     let g = if wide { v.open_row("workspace", box) } else { v.open_col("workspace", box) }
     defer v.end(move g)
     if !spec.items.is_empty() {
-        v.col("index", ui.Box { w: if wide { .Fixed { pt: 268.0 } } else { .Fill }, gap: 4.0 }) { mut v =>
+        v.col("index", ui.Box { w: if wide { .Fixed { pt: index_width } } else { .Fill }, gap: SPACE_XS }) { mut v =>
             for item in spec.items { flow_row(mut v, "item-${item.id}", item, item.id == state.selected, false, t, emit) }
         }
     }
@@ -334,7 +336,7 @@ priv fn flow_browser<Msg>(mut v: ui.View<Msg>, design: FlowDesign, spec: FlowSpe
             let scope = if design == .OutlineEditor { "section-${state.selected}" } else { "input" }
             v.col(scope, ui.Box {}) { mut v => flow_edit(mut v, state, spec, ready, false, t, emit) }
         }
-        flow_options(mut v, spec, state, t, emit)
+        flow_options(mut v, spec, state, t, emit, if wide { index_width + gap } else { 0.0 })
         flow_meta(mut v, "status", spec.status, t)
         flow_submit(mut v, spec, ready, t, emit)
     }
@@ -367,7 +369,7 @@ priv fn flow_monitor<Msg>(mut v: ui.View<Msg>, design: FlowDesign, spec: FlowSpe
                 else { flow_item_action(mut v, item, t, emit) }
             }
             let fraction = flow_fraction(item.fraction)
-            if design == .Queue && (item.summary.is_empty() || (fraction > 0.0 && fraction < 1.0)) {
+            if design == .Queue && (spec.metric.is_empty() || item.summary.is_empty() || (fraction > 0.0 && fraction < 1.0)) {
                 flow_meter(mut v, "progress", fraction, t)
             }
             if item.id == state.selected && !item.content.is_empty() {

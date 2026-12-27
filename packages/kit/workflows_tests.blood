@@ -1,0 +1,42 @@
+namespace bloodlineui
+
+@derive(Copy)
+priv struct FlowProbe {}
+@derive(Copy)
+priv enum FlowProbeMsg { Change }
+
+impl ui.App<FlowProbeMsg> for FlowProbe {
+    fn draw(_s: FlowProbe, mut v: ui.View<FlowProbeMsg>) {
+        let t = theme(false)
+        let jobs: Vec<FlowItem> = [FlowItem { id: 0, label: "Intro", summary: "8 MB" },
+            FlowItem { id: 1, label: "Credits", summary: "1 MB", fraction: 1.0 }]
+        v.col("demo", ui.Box {}) { mut v =>
+            workflow(mut v, "queue", .Queue, FlowSpec { title: "Queue", items: jobs.clone() },
+                FlowView {}, t, { move _ => .Change })
+            workflow(mut v, "export", .ExportForm, FlowSpec {
+                title: "Export", items: move jobs, available: 824.0,
+                choices: ["Keep existing documents", "Skip existing documents", "Rename conflicting files"]
+            }, FlowView {}, t, { move _ => .Change })
+        }
+    }
+    fn on(mut _s: FlowProbe, _msg: FlowProbeMsg, mut _cmds: ui.Cmds<FlowProbeMsg>) {}
+}
+
+test "legacy queues keep endpoint meters and split options fit beside the index" {
+    let scene = ui.Scene.open<FlowProbeMsg>(200, 824.0, 800.0)
+    let shell = ui.FakeShell {}
+    scene.prefer(.Instant)
+    let _ = scene.step_outline(FlowProbe {}, mut shell, ui.OutlineText {})
+    let root = ui.key("demo")
+    let queue = root.child("queue")
+    let .Some(empty) = scene.rect_of(queue.child("job-0").child("progress").child("done")) else { assert false; return }
+    let full = queue.child("job-1").child("progress")
+    let .Some(track) = scene.rect_of(full) else { assert false; return }
+    let .Some(done) = scene.rect_of(full.child("done")) else { assert false; return }
+    assert empty.w < 1.0 && track.w > 0.0 && std.f32.abs(done.w - track.w) < 1.0
+    let detail = root.child("export").child("workspace").child("detail")
+    let .Some(panel) = scene.rect_of(detail) else { assert false; return }
+    let .Some(first) = scene.rect_of(detail.child("options").child("option-0")) else { assert false; return }
+    let .Some(next) = scene.rect_of(detail.child("options").child("option-1")) else { assert false; return }
+    assert panel.x > 0.0 && first.w == panel.w && first.y + first.h <= next.y
+}
