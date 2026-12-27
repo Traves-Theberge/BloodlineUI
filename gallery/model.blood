@@ -4,6 +4,7 @@ priv enum Msg {
     Appearance
     Open { id: str }
     Group { index: u64 }
+    ToggleGroup { index: u64 }
     Reset
     PatternChoose { value: u64 }
     PatternSecondary { value: u64 }
@@ -19,6 +20,7 @@ priv enum Msg {
 priv struct Model {
     theme: bloodlineui.Theme
     group: u64 = 0
+    expanded: [bool; 5] = [false; 5]
     scene: str = ""
     pattern_choice: u64 = 0
     pattern_secondary: u64 = 0
@@ -35,6 +37,11 @@ priv fn index_of(id: str) -> Option<u64> {
         if SLUGS[i] == id { return .Some(i) }
     }
     .None
+}
+
+priv fn group_for(i: u64) -> u64 {
+    for g in 0..GROUP_KEYS.len() { if GROUP_KEYS[g] == GROUPS[i] { return g } }
+    0
 }
 
 priv fn fresh(mut s: Model) {
@@ -54,7 +61,16 @@ priv fn fresh(mut s: Model) {
 priv fn on(mut s: Model, move msg: Msg, mut _cmds: ui.Cmds<Msg>) {
     match move msg {
         .Appearance => s.theme = bloodlineui.theme(!s.theme.dark)
-        .Open(id) => { s.scene = id.clone(); fresh(mut s) }
+        .Open(id) => {
+            if id == s.scene { return }
+            if index_of(id) is .Some(i) {
+                s.group = group_for(i)
+                s.expanded[s.group] = true
+            } else if !id.is_empty() { return }
+            s.scene = id.clone()
+            fresh(mut s)
+        }
+        .ToggleGroup(index) => if index < s.expanded.len() { s.expanded[index] = !s.expanded[index] }
         .Group(index) => { s.group = std.num.min(4u64,index); s.scene = ""; fresh(mut s) }
         .Reset => fresh(mut s)
         .PatternChoose(value) => s.pattern_choice = value

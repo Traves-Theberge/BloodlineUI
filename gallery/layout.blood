@@ -1,0 +1,85 @@
+namespace studio
+
+priv const SIDEBAR_WIDTH: f32 = 256.0
+priv const SIDEBAR_MIN: f32 = 960.0
+
+priv fn studio_gutter(viewport: f32) -> f32 {
+    if viewport < 760.0 { bloodlineui.SPACE_XS } else { bloodlineui.SPACE_LG }
+}
+
+priv fn studio_body_width(viewport: f32) -> f32 {
+    let rail = if viewport >= SIDEBAR_MIN { SIDEBAR_WIDTH + 1.0 } else { 0.0 }
+    std.f32.max(1.0, viewport - rail - 2.0 * studio_gutter(viewport))
+}
+
+priv fn studio_stage_width(viewport: f32) -> f32 {
+    std.f32.max(1.0, studio_body_width(viewport) - 2.0 * bloodlineui.CONTROL_INSET)
+}
+
+// Original 16-point line icons share a stroke and bounding box.
+priv fn group_icon(mut v: ui.View<Msg>, group: u64, ink: u32) {
+    v.canvas("symbol", ui.Size { w: 16.0, h: 16.0 }) { mut ctx, _ =>
+        let pen = ui.canvas.StrokeStyle { width: 1.5, ink: bloodlineui.color(ink) }
+        if group == 2 {
+            for i in 0..3 {
+                let x = 3.0 + i.to_f32() * 5.0
+                ctx.line(ui.canvas.Pt.new(x, 14.0), ui.canvas.Pt.new(x, [9.0f32, 2.0f32, 5.0f32][i]),
+                    ui.canvas.StrokeStyle { width: 3.0, ink: bloodlineui.color(ink) })
+            }
+        } else if group == 4 {
+            ctx.line(ui.canvas.Pt.new(3.0, 2.0), ui.canvas.Pt.new(3.0, 13.0), pen)
+            ctx.line(ui.canvas.Pt.new(3.0, 11.0), ui.canvas.Pt.new(13.0, 5.0), pen)
+            for p in [ui.canvas.Pt.new(3.0, 3.0), ui.canvas.Pt.new(3.0, 13.0), ui.canvas.Pt.new(13.0, 5.0)] {
+                ctx.line(ui.canvas.Pt.new(p.x - 2.0, p.y), ui.canvas.Pt.new(p.x + 2.0, p.y),
+                    ui.canvas.StrokeStyle { width: 4.0, ink: bloodlineui.color(ink) })
+            }
+        } else {
+            let y: f32 = if group == 3 { 11.0 } else { 14.0 }
+            ctx.line(ui.canvas.Pt.new(1.0, 2.0), ui.canvas.Pt.new(15.0, 2.0), pen)
+            ctx.line(ui.canvas.Pt.new(1.75, 2.0), ui.canvas.Pt.new(1.75, y), pen)
+            ctx.line(ui.canvas.Pt.new(14.25, 2.0), ui.canvas.Pt.new(14.25, y), pen)
+            ctx.line(ui.canvas.Pt.new(1.0, y), ui.canvas.Pt.new(15.0, y), pen)
+            if group == 0 { ctx.line(ui.canvas.Pt.new(6.0, 2.0), ui.canvas.Pt.new(6.0, y), pen) }
+            if group == 1 {
+                for h in [6.0f32, 10.0f32] { ctx.line(ui.canvas.Pt.new(4.5, h), ui.canvas.Pt.new(11.5, h), pen) }
+            }
+            if group == 3 { ctx.line(ui.canvas.Pt.new(7.0, y), ui.canvas.Pt.new(3.5, 14.5), pen) }
+        }
+    }
+    v.decorative()
+}
+
+priv fn sidebar(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    v.col("sidebar", ui.Box { w: .Fixed { pt: SIDEBAR_WIDTH }, h: .Fill, pad: ui.Insets.all(INSET),
+        style: v.style(ui.Style { bg: .Some(bloodlineui.color(t.panel)) }) }) { mut v =>
+        v.row("brand", ui.Box { pad: ui.Insets.xy(INSET, 0.0), h: .Fixed { pt: 48.0 }, align: .Center }) { mut v =>
+            bloodlineui.text(mut v, "name", "BloodlineUI", t, bloodlineui.Text { size: 19.0, strong: true })
+        }
+        v.scroll("groups", ui.Box { h: .Fill, gap: LINK_GAP, pad: ui.Insets.xy(0.0, bloodlineui.SPACE_SM) }) { mut v =>
+            for g in 0..GROUP_KEYS.len() {
+                let current = g == s.group && (s.scene.is_empty() || !s.expanded[g])
+                let state = bloodlineui.SidebarGroup { current, expanded: s.expanded[g] }
+                bloodlineui.sidebar_group(mut v, GROUP_KEYS[g], GROUP_LABELS[g], state, t,
+                    .Group { index: g }, .ToggleGroup { index: g }, { mut v, ink => group_icon(mut v, g, ink) }) { mut v =>
+                    let first = 0u64
+                    while first < SLUGS.len() {
+                        let end = family_end(first)
+                        if GROUPS[first] == GROUP_KEYS[g] {
+                            let selected = false
+                            for j in first..end { if SLUGS[j] == s.scene { selected = true } }
+                            let target = if selected { s.scene.clone() } else { SLUGS[first].clone() }
+                            bloodlineui.sidebar_item(mut v, SLUGS[first], FAMILY_NAMES[first], selected, t, .Open { id: move target })
+                        }
+                        first = end
+                    }
+                }
+            }
+        }
+        bloodlineui.divider(mut v, "edge", t, false)
+        v.row("footer", ui.Box { pad: ui.Insets { top: bloodlineui.SPACE_SM } }) { mut v =>
+            bloodlineui.action_pair(mut v, "appearance", ["Dark mode", "Light mode"], t.dark, t,
+                bloodlineui.Action { kind: .Ghost, full: true }, .Appearance)
+        }
+    }
+}

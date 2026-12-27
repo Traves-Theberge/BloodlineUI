@@ -9,10 +9,18 @@ priv fn sidebar_style<Msg>(mut v: ui.View<Msg>, key: str, selected: bool, t: The
     })
 }
 
+@derive(Copy)
+pub struct SidebarGroup {
+    pub current: bool = false
+    pub expanded: bool = false
+}
+
 /// The landing page and disclosure are independent keyboard targets. A caller
 /// can inspect another branch without navigating away from an unfinished edit.
-pub fn sidebar_group<Msg: std.Clone>(mut v: ui.View<Msg>, key: str, label: str, current: bool, expanded: bool,
+pub fn sidebar_group<Msg: std.Clone>(mut v: ui.View<Msg>, key: str, label: str, state: SidebarGroup,
     t: Theme, move open: Msg, move toggle: Msg, icon: (mut ui.View<Msg>, u32) -> (), children: (mut ui.View<Msg>) -> ()) {
+    let current = state.current
+    let expanded = state.expanded
     v.col(key, ui.Box { gap: SPACE_XS }) { mut v =>
         v.row("header", ui.Box { align: .Center }) { mut v =>
             let ink = if current { t.accent } else { t.text }

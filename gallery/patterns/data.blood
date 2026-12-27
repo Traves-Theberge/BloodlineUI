@@ -19,14 +19,9 @@ priv fn data_results(entries: [bloodlineui.Entry], query: str, reverse: bool, re
     move filtered
 }
 
-// Follow the horizontal insets of the Studio scroll content.
-priv fn data_stage_width(viewport: f32) -> f32 {
-    std.f32.max(1.0, viewport - (if viewport < 760.0 { 32.0 } else { 56.0 }))
-}
-
 priv fn pattern_data(s: Model, mut v: ui.View<Msg>, scene: str) {
     let t = s.theme
-    let width = data_stage_width(v.width())
+    let width = studio_stage_width(v.width())
     if scene.starts_with("pattern:data-record-") || scene.starts_with("pattern:data-asset-") {
         let entries = [
             bloodlineui.Entry { id: 0, name: "Working brief.pdf", location: "Research", value: "12 Dec", section: "This week", type_name: "PDF" },
@@ -38,6 +33,16 @@ priv fn pattern_data(s: Model, mut v: ui.View<Msg>, scene: str) {
         let search = scene == "pattern:data-asset-matches"
         let strip = scene == "pattern:data-asset-strip"
         let results = data_results(entries, s.pattern_text, s.pattern_flags[0], s.pattern_flags[1])
+        let selection = if bloodlineui.entry_position(results, s.pattern_choice) is .Some(i) {
+            match results[i].id {
+                0 => "18 pages, 2.4 MB"
+                1 => "3,280 words, 21 KB"
+                8 => "6 min 20 sec, 84 MB"
+                3 => "1280 × 720, 38 KB"
+                _ => "42 files, 162 MB"
+            }
+        } else { "Selection hidden by filter" }
+        let inline = width >= 480.0 && !search
         if search {
             v.row("search", ui.Box { gap: 8.0, align: .Center }) { mut v =>
                 bloodlineui.text(mut v, "label", "Search", t, bloodlineui.Text {})
@@ -47,28 +52,21 @@ priv fn pattern_data(s: Model, mut v: ui.View<Msg>, scene: str) {
                 bloodlineui.action(mut v, "clear", "Clear", t, bloodlineui.Action { kind: .Ghost, disabled: s.pattern_text.is_empty() }, .PatternText { value: "" })
             }
         } else if !strip {
-            v.row("order", ui.Box { gap: 6.0, align: .Center }) { mut v =>
+            v.row("order", ui.Box { gap: bloodlineui.SPACE_SM, align: .Center }) { mut v =>
                 bloodlineui.action_pair(mut v, "sort", ["Newest first ↓", "Oldest first ↑"], s.pattern_flags[0], t,
                     bloodlineui.Action {}, .PatternToggle { index: 0 })
                 v.describe_click_label(if s.pattern_flags[0] { "Sort newest first" } else { "Sort oldest first" })
                 bloodlineui.action(mut v, "recent", "This week", t, bloodlineui.Action { selected: s.pattern_flags[1] }, .PatternToggle { index: 1 })
+                if inline {
+                    v.spacer("space", .Fill, .Hug)
+                    bloodlineui.text(mut v, "selection", selection, t, bloodlineui.Text { muted: true })
+                    v.describe_live_polite()
+                }
             }
         }
-        if !strip && !results.is_empty() {
-            if bloodlineui.entry_position(results, s.pattern_choice) is .Some(i) {
-                let detail = match results[i].id {
-                    0 => "18 pages, 2.4 MB"
-                    1 => "3,280 words, 21 KB"
-                    8 => "6 min 20 sec, 84 MB"
-                    3 => "1280 × 720, 38 KB"
-                    _ => "42 files, 162 MB"
-                }
-                v.row("selection", ui.Box { gap: 10.0, min_h: if width < 400.0 { 40.0 } else { 20.0 }, align: .Center, pad: ui.Insets.xy(if width >= 400.0 { 12.0 } else { 0.0 }, 0.0) }) { mut v =>
-                    bloodlineui.text(mut v, "name", results[i].name, t, bloodlineui.Text { strong: true, fill: true })
-                    bloodlineui.text(mut v, "detail", detail, t, bloodlineui.Text { muted: true })
-                }
-                v.describe_live_polite()
-            } else { bloodlineui.text(mut v, "filtered", "Selection hidden by filter", t, bloodlineui.Text { muted: true }) }
+        if !inline && !strip && !results.is_empty() {
+            bloodlineui.text(mut v, "selection", selection, t, bloodlineui.Text { muted: true, fill: true })
+            v.describe_live_polite()
         }
         if scene.starts_with("pattern:data-record-") {
             let layout: bloodlineui.RecordLayout = match scene { "pattern:data-record-columns" => bloodlineui.RecordLayout.Columns, "pattern:data-record-sections" => .Sections, _ => .Readable }
@@ -143,7 +141,16 @@ priv fn pattern_data(s: Model, mut v: ui.View<Msg>, scene: str) {
             if layout == .Events {
                 let owner = match p.id { 1 => "Noah", 2 => "Lena", 3 => "Kai", _ => "Mina" }
                 bloodlineui.text(mut v, "actor", "Recorded by $owner", t, bloodlineui.Text { muted: true })
-            } else { bloodlineui.heading(mut v, "context", p.context, t, 17.0) }
+            } else {
+                v.row("selection", ui.Box { gap: bloodlineui.SPACE_LG, align: .Center }) { mut v =>
+                    v.col("context", ui.Box { gap: bloodlineui.SPACE_XS }) { mut v =>
+                        bloodlineui.heading(mut v, "event", p.context, t, bloodlineui.SECTION_SIZE)
+                        bloodlineui.text(mut v, "date", p.label, t, bloodlineui.Text { muted: true })
+                    }
+                    bloodlineui.number(mut v, "count", p.readout,
+                        if width < 420.0 { bloodlineui.SECTION_SIZE } else { bloodlineui.METRIC_SIZE }, t.text, .Hug)
+                }
+            }
             v.describe_live_polite()
         }
         bloodlineui.history(mut v, "history", points, s.pattern_choice, layout, t, { id => .PatternChoose { value: id } }, width)

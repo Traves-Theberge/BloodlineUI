@@ -126,11 +126,11 @@ priv fn flow_queue_demo(s: Model, scene: str, mut state: bloodlineui.FlowView) -
                 else if cancelled { "Retry to return this file to the queue." } else { "Check the output name before export." } })
     }
     let n = finished.len()
-    let summary = "$n of ${jobs.len()} verified"
-    if scene == "pattern:flow-active-queue" {
-        return (.Queue, bloodlineui.FlowSpec { title: "Output preflight", primary: "Verify next", status: summary, blocked: pending.is_empty(), items: move items })
-    }
+    let metric = "$n/${jobs.len()}"
     state.fraction = n.to_f32() / jobs.len().to_f32()
+    if scene == "pattern:flow-active-queue" {
+        return (.Queue, bloodlineui.FlowSpec { title: "Output preflight", primary: "Verify next", metric, status: "Names verified", blocked: pending.is_empty(), items: move items })
+    }
     let groups: Vec<bloodlineui.FlowItem> = []
     for i in 0..3 {
         let list = if i == 0 { stopped } else if i == 1 { pending } else { finished }
@@ -138,7 +138,24 @@ priv fn flow_queue_demo(s: Model, scene: str, mut state: bloodlineui.FlowView) -
             summary: "${list.len()}", issue: i == 0 && !list.is_empty(), content: if list.is_empty() { "No files" } else { std.text.join(list, "\n") },
             action: if i == 0 && !list.is_empty() { .Retry } else { .None } })
     }
-    (.BatchStatus, bloodlineui.FlowSpec { title: "Batch preflight", status: summary, primary: "Verify next", blocked: pending.is_empty(), items: move groups })
+    (.BatchStatus, bloodlineui.FlowSpec { title: "Batch preflight", metric, status: "Names verified", primary: "Verify next", blocked: pending.is_empty(), items: move groups })
+}
+
+test "queue and batch count only verified names and agree after cancellation" {
+    let model = Model { theme: bloodlineui.theme(false) }
+    let state = bloodlineui.FlowView {}
+    let cmds = ui.Cmds.new<Msg>()
+    let (queue, initial) = flow_queue_demo(model, "pattern:flow-active-queue", mut state)
+    assert initial.metric == "1/4" && state.fraction == 0.25
+    let cancel = flow_message(model, queue, initial, state, .Item { id: 0, action: .Cancel })
+    on(mut model, move cancel, mut cmds)
+    let (batch, held) = flow_queue_demo(model, "pattern:flow-batch-status", mut state)
+    assert held.metric == initial.metric && held.items[0].summary == "2"
+    let verify = flow_message(model, batch, held, state, .Transport)
+    on(mut model, move verify, mut cmds)
+    let (design, checked) = flow_queue_demo(model, "pattern:flow-active-queue", mut state)
+    assert checked.metric == "2/4" && state.fraction == 0.5
+    assert !bloodlineui.workflow_ready(design, checked, state)
 }
 
 priv fn flow_command(line: str) -> (str, bool) {
@@ -412,6 +429,7 @@ priv fn pattern_workflows(s: Model, mut v: ui.View<Msg>, scene: str) {
         "pattern:flow-import-verify" | "pattern:flow-export-form" | "pattern:flow-outline" => flow_files_demo(s, scene, mut state)
         _ => return
     }
+    spec.available = studio_stage_width(v.width())
     v.col("workflow-stage", ui.Box {}) { mut v =>
         bloodlineui.workflow(mut v, "professional-flow", design, spec, state, s.theme) { move event =>
             flow_message(s, design, spec, state, move event)

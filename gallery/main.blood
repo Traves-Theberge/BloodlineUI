@@ -61,7 +61,7 @@ priv fn capture(mut s: Model, opts: CaptureOptions) -> u8 needs { ui.WindowHost,
         let _ = w.present_offscreen(mut scene, kind, true)
     }
     if !w.screenshot(opts.dest) { return 5 }
-    let line = "rendered nodes=${scene.node_count()} choice=${s.pattern_choice} secondary=${s.pattern_secondary} last=${s.pattern_last} text=${s.pattern_text} aux=${s.pattern_aux_text} progress=${s.pattern_progress} flag0=${s.pattern_flags[0]} flag1=${s.pattern_flags[1]} running=${s.pattern_flags[31]}\n"
+    let line = "rendered nodes=${scene.node_count()} choice=${s.pattern_choice} secondary=${s.pattern_secondary} last=${s.pattern_last} text=${s.pattern_text} aux=${s.pattern_aux_text} progress=${s.pattern_progress} flag0=${s.pattern_flags[0]} flag1=${s.pattern_flags[1]} running=${s.pattern_flags[31]} scene=${s.scene} group=${s.group} expanded=${s.expanded[s.group]} dark=${s.theme.dark}\n"
     std.sys.Stdio.write_out(line) catch { _ => { std.sys.Stdio.eprintln("Unable to write capture report"); return 6 } }
     0u8
 }
@@ -102,7 +102,8 @@ pub fn main() -> u8 {
         let model = Model { theme: bloodlineui.theme(dark), scene: id.clone() }
         if !id.is_empty() {
             if index_of(id) is .Some(at) {
-                for g in 0..GROUP_KEYS.len() { if GROUP_KEYS[g] == GROUPS[at] { model.group = g } }
+                model.group = group_for(at)
+                model.expanded[model.group] = true
             } else { std.sys.Stdio.eprintln("Unknown scene: $id"); return 2 }
         }
         fresh(mut model)

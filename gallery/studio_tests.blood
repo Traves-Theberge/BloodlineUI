@@ -34,3 +34,52 @@ test "every design builds a native semantic layout at regular and narrow widths"
         }
     }
 }
+
+test "disclosing a group keeps keyboard focus, location and draft" {
+    let m = Model { theme: bloodlineui.theme(false), group: 1, scene: "pattern:form-quick", pattern_text: "Studio" }
+    let scene = ui.Scene.open<Msg>(1200, 1200.0, 800.0)
+    let shell = ui.FakeShell {}
+    scene.prefer(.Instant)
+    let _ = scene.step_outline(m, mut shell, ui.OutlineText {})
+    let data = ui.key("root").child("sidebar").child("groups").child("data")
+    let id = data.child("header").child("toggle")
+    let records = data.child("items").child("pattern:data-record-readable")
+    assert scene.rect_of(records).is_none()
+    scene.input(mut m, .Focus { id })
+    scene.input(mut m, .Key { key: .Right })
+    let _ = scene.step_outline(m, mut shell, ui.OutlineText {})
+    assert scene.focused() == id && scene.focus_visible()
+    assert m.expanded[2] && m.group == 1 && m.pattern_text == "Studio"
+    assert scene.rect_of(records).is_some()
+    scene.input(mut m, .Key { key: .Left })
+    let _ = scene.step_outline(m, mut shell, ui.OutlineText {})
+    assert !m.expanded[2] && scene.rect_of(records).is_none()
+    scene.input(mut m, .Key { key: .Space })
+    let _ = scene.step_outline(m, mut shell, ui.OutlineText {})
+    scene.input(mut m, .Activate { id: records })
+    assert m.group == 2 && m.scene == "pattern:data-record-readable" && m.pattern_text.is_empty()
+}
+
+test "studio keeps heading, demo and numeric columns on a common grid" {
+    for width in [380.0f32, 640.0f32, 959.0f32, 960.0f32, 1200.0f32, 1440.0f32] {
+        let m = Model { theme: bloodlineui.theme(false), group: 2, scene: "pattern:data-record-columns" }
+        let scene = ui.Scene.open<Msg>(1200, width, 800.0)
+        let shell = ui.FakeShell {}
+        scene.prefer(.Instant)
+        let _ = scene.step_outline(m, mut shell, ui.OutlineText {})
+        let root = ui.key("root")
+        let content = root.child("body").child("content")
+        let list = content.child("live").child("records")
+        let .Some(rect) = scene.rect_of(list) else { assert false; return }
+        assert scene.rect_of(root.child("sidebar")).is_some() == (width >= SIDEBAR_MIN)
+        assert std.f32.abs(rect.w - studio_stage_width(width)) < 1.0
+        assert rect.x >= 0.0 && rect.x + rect.w <= width
+        let title = content.child("location").child("family")
+        if scene.rect_of(title) is .Some(heading) { assert std.f32.abs(rect.x - heading.x) < 1.0 }
+        if rect.w >= 480.0 {
+            let .Some(a) = scene.rect_of(list.child("header").child("value")) else { assert false; return }
+            let .Some(b) = scene.rect_of(list.index(0).child("date")) else { assert false; return }
+            assert a.x == b.x && a.w == b.w
+        }
+    }
+}
