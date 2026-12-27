@@ -32,6 +32,8 @@
 
 前一阶段独立消费验收：以根提交 `25eb731` 的真实本地 Git URI、固定 SHA 生成 manifest，使用隔离工作目录和外部 package store，`pkg lock`、`load`、`check`、`lint` 均通过，并成功构建 1,440,065 字节的原生示例。
 
+本阶段独立消费复验：固定实际提交 `e1e211e`，在隔离目录与外置 package store 通过 `pkg lock`、`load`、`check`、`lint` 和 README 原生示例构建，产物 1,456,593 字节。
+
 本阶段公开数据接口以稳定 ID 代替数组位置，详情展开使用 Option<u64>，工作流由宿主处理 FlowEvent；表单及反馈的状态所有权仍在宿主。媒体示例是手动定位和帧检查，不模拟真实的自动播放。
 
 尚未在真实前台键鼠/系统输入法、VoiceOver、Windows/Linux 上完整验收；尚未做正式签名和安装包验证。
