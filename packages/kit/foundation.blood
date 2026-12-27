@@ -34,9 +34,22 @@ pub fn theme(dark: bool) -> Theme {
 /// Convert encoded sRGB into the native renderer color.
 pub fn color(rgb: u32) -> ui.Color { ui.Color.from_rgb(rgb, 1.0) }
 
+/// Four-point spacing scale, from related controls to independent sections.
+pub const SPACE_XS: f32 = 4.0
+pub const SPACE_SM: f32 = 8.0
+pub const SPACE_MD: f32 = 12.0
+pub const SPACE_LG: f32 = 16.0
+pub const SPACE_XL: f32 = 24.0
+pub const ROW_HEIGHT: f32 = 40.0
+pub const SURFACE_RADIUS: f32 = 10.0
+pub const META_SIZE: f32 = 13.0
+pub const SECTION_SIZE: f32 = 17.0
+pub const TITLE_SIZE: f32 = 24.0
+pub const METRIC_SIZE: f32 = 28.0
+
 /// Shared point sizes for single-line desktop controls.
 pub const CONTROL_HEIGHT: f32 = 36.0
-pub const CONTROL_INSET: f32 = 12.0
+pub const CONTROL_INSET: f32 = SPACE_MD
 pub const CONTROL_RADIUS: f32 = 7.0
 pub const BODY_SIZE: f32 = 14.0
 pub const CONTROL_FONT: ui.Font = ui.Font { size_pt: BODY_SIZE, face: ui.FACE_MEDIUM }
@@ -57,6 +70,14 @@ pub fn text<Msg>(mut v: ui.View<Msg>, key: str, value: str, t: Theme, style: Tex
     let face = if style.mono { ui.FACE_MONO } else if style.strong { ui.FACE_SEMIBOLD } else { ui.FACE_REGULAR }
     v.text_box(key, value, if style.fill { .Fill } else { .Hug }, .Hug,
         v.style(ui.Style { color: .Some(color(rgb)), font: ui.Font { size_pt: style.size, face } }))
+}
+
+/// A numeric column keeps the units in the same position as its values change.
+pub fn number<Msg>(mut v: ui.View<Msg>, key: str, value: str, size: f32, ink: u32, width: ui.Sizing) {
+    v.text_box(key, value, width, .Hug, v.style(ui.Style {
+        color: .Some(color(ink)), text_align: .Some(.Right),
+        font: ui.Font { size_pt: if size > 0.0 { size } else { BODY_SIZE }, face: ui.FACE_MONO }
+    }))
 }
 
 /// Heading levels are semantic rather than decorative eyebrow text.
@@ -144,7 +165,7 @@ pub fn divider<Msg>(mut v: ui.View<Msg>, key: str, t: Theme, vertical: bool) {
 
 /// A surface for an independent object, not a mandatory card around every section.
 pub fn surface<Msg>(mut v: ui.View<Msg>, key: str, t: Theme, layout: ui.Box, body: (mut ui.View<Msg>) -> ()) {
-    v.col(key, ui.Box { style: v.style(ui.Style { bg: .Some(color(t.panel)), radius: 10.0 }), ..layout }) { mut v => body(mut v) }
+    v.col(key, ui.Box { style: v.style(ui.Style { bg: .Some(color(t.panel)), radius: SURFACE_RADIUS }), ..layout }) { mut v => body(mut v) }
 }
 
 /// Input style with a fixed border width; errors change the ink, not the geometry.

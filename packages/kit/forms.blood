@@ -33,7 +33,7 @@ priv fn form_valid_fields(fields: [FormField]) -> bool {
 /// The scene field uses its accessible name as the empty hint. Keep one label
 /// visible after entry without shifting the editor or changing its native ID.
 pub fn form_field<Msg>(mut v: ui.View<Msg>, key: str, f: FormField, t: Theme, edit: (move str) -> Msg) {
-    v.col(key, ui.Box { gap: 5.0 }) { mut v =>
+    v.col(key, ui.Box { gap: SPACE_XS }) { mut v =>
         form_editor(mut v, "input", f, t, edit)
     }
 }
@@ -51,7 +51,7 @@ fn form_editor<Msg>(mut v: ui.View<Msg>, key: str, f: FormField, t: Theme, edit:
     if f.disabled { v.describe(ui.DISABLED, "") }
     v.col("error-space", ui.Box { min_h: 18.0 }) { mut v =>
         if !f.error.is_empty() {
-            text(mut v, "error", f.error, t, Text { size: 13.0, ink: .Some(t.danger), fill: true })
+            text(mut v, "error", f.error, t, Text { size: META_SIZE, ink: .Some(t.danger), fill: true })
             v.describe_live_polite()
         }
     }
@@ -72,7 +72,7 @@ pub fn form_pair<Msg>(mut v: ui.View<Msg>, key: str, first: FormField, second: F
     edit_first: (move str) -> Msg, edit_second: (move str) -> Msg, move commit: Msg, move discard: Msg) {
     v.col(key, ui.Box { gap: 16.0 }) { mut v =>
         if v.width() >= 500.0 {
-            v.row("fields", ui.Box { gap: 18.0 }) { mut v =>
+            v.row("fields", ui.Box { gap: SPACE_LG }) { mut v =>
                 form_field(mut v, "first", first, t, edit_first)
                 form_field(mut v, "second", second, t, edit_second)
             }
@@ -97,8 +97,8 @@ pub fn form_wizard<Msg>(mut v: ui.View<Msg>, key: str, steps: [str], current: u6
     let at = std.num.min(current, steps.len() - 1)
     let pos = at + 1
     let total = steps.len()
-    v.col(key, ui.Box { gap: 18.0 }) { mut v =>
-        v.row("track", ui.Box { gap: 5.0 }) { mut v =>
+    v.col(key, ui.Box { gap: SPACE_LG }) { mut v =>
+        v.row("track", ui.Box { gap: SPACE_XS }) { mut v =>
             for i in 0..total {
                 v.rect("$i", ui.Box { h: .Fixed { pt: 4.0 }, style: v.style(ui.Style { bg: .Some(color(if i <= at { t.accent } else { t.raised })), radius: 2.0 }) })
                 v.decorative()
@@ -125,7 +125,7 @@ pub struct FormReviewState { pub editing: bool, pub ready: bool }
 /// Consequential forms can be edited or reviewed; confirmation never silently modifies a draft.
 pub fn form_review<Msg>(mut v: ui.View<Msg>, key: str, fields: [FormField], state: FormReviewState, verb: str, t: Theme,
     move change_mode: Msg, move commit: Msg, body: (mut ui.View<Msg>) -> ()) {
-    v.col(key, ui.Box { gap: 14.0 }) { mut v =>
+    v.col(key, ui.Box { gap: SPACE_MD }) { mut v =>
         let valid = form_valid_fields(fields)
         if state.editing {
             body(mut v)
@@ -137,7 +137,7 @@ pub fn form_review<Msg>(mut v: ui.View<Msg>, key: str, fields: [FormField], stat
             for i in 0..fields.len() {
                 let f = fields[i]
                 v.col(f.key, ui.Box { gap: 4.0, pad: ui.Insets.xy(0.0, 8.0) }) { mut v =>
-                    text(mut v, "name", f.label, t, Text { muted: true, size: 12.0 })
+                    text(mut v, "name", f.label, t, Text { muted: true, size: META_SIZE })
                     text(mut v, "value", f.value, t, Text { fill: true, strong: true })
                     if !form_valid_field(f) {
                         text(mut v, "error", if f.error.is_empty() { "Required" } else { f.error }, t, Text { fill: true, ink: .Some(t.danger) })
@@ -162,20 +162,19 @@ pub fn form_segments<Msg>(mut v: ui.View<Msg>, key: str, labels: [str], active: 
 
 /// Rich option target with a fixed-height, decorative two-line layout.
 priv fn form_compare_option<Msg>(mut v: ui.View<Msg>, key: str, option: FormOption, active: bool, t: Theme, move choose: Msg) {
-    let opacity = if option.disabled { 0.62 } else { 1.0 }
-    v.stack(key, ui.Box { style: v.style(ui.Style { opacity }), h: .Fixed { pt: if option.detail.is_empty() { 46.0 } else { 70.0 } } }) { mut v =>
+    v.stack(key, ui.Box { h: .Fixed { pt: if option.detail.is_empty() { 48.0 } else { 72.0 } } }) { mut v =>
         let owner = v.scope_id().child("choose")
         let st = v.style(ui.Style {
-            radius: 8.0, bg: .Some(color(if active { t.accent_soft } else { t.panel })),
+            radius: CONTROL_RADIUS, bg: .Some(color(if option.disabled { t.raised } else if active { t.accent_soft } else { t.panel })),
             hover_bg: .Some(color(if active { t.accent_soft } else { t.raised })),
             pressed_bg: .Some(color(t.accent_soft)), color: .Some(ui.Color.clear()),
-            focus_for: owner, animate: true,
+            focus_for: if option.disabled { ui.Id.none() } else { owner }, animate: true,
             border_w: 1.0, border: .Some(color(if active { t.accent } else { t.border }))
         })
         v.button_box("choose", option.title, .Fill, .Fill, st, move choose)
         v.describe_radio(active)
         v.describe(if option.disabled { ui.DISABLED } else { 0u8 }, option.detail)
-        v.row("content", ui.Box { h: .Fill, align: .Center, pad: ui.Insets.xy(14.0, 8.0), gap: 12.0 }) { mut v =>
+        v.row("content", ui.Box { h: .Fill, align: .Center, pad: ui.Insets.xy(CONTROL_INSET, SPACE_SM), gap: 12.0 }) { mut v =>
             v.decorative()
             v.col("radio", ui.Box { w: .Fixed { pt: 18.0 }, h: .Fixed { pt: 18.0 }, align: .Center, justify: .Center,
                 style: v.style(ui.Style { radius: 9.0, border_w: 1.5, border: .Some(color(if active { t.accent } else { t.muted })) }) }) { mut v =>
@@ -184,8 +183,8 @@ priv fn form_compare_option<Msg>(mut v: ui.View<Msg>, key: str, option: FormOpti
                 }) })
             }
             v.col("copy", ui.Box { gap: 3.0 }) { mut v =>
-                text(mut v, "name", option.title, t, Text { fill: true, strong: true })
-                if !option.detail.is_empty() { text(mut v, "detail", option.detail, t, Text { fill: true, muted: true, size: 12.0 }) }
+                text(mut v, "name", option.title, t, Text { fill: true, strong: true, muted: option.disabled })
+                if !option.detail.is_empty() { text(mut v, "detail", option.detail, t, Text { fill: true, muted: true, size: META_SIZE }) }
             }
         }
     }
@@ -214,10 +213,10 @@ priv fn form_check<Msg>(mut v: ui.View<Msg>, key: str, title: str, on: bool, loc
 pub fn form_checklist<Msg>(mut v: ui.View<Msg>, key: str, title: str, items: [FormOption], selected: [bool], t: Theme, toggle: (u64) -> Msg) {
     let count: u64 = 0
     for i in 0..items.len() { if i < selected.len() && selected[i] { count += 1 } }
-    v.col(key, ui.Box { gap: 10.0 }) { mut v =>
+    v.col(key, ui.Box { gap: SPACE_SM }) { mut v =>
         v.row("heading", ui.Box { align: .Center, gap: 8.0 }) { mut v =>
             heading(mut v, "title", title, t, 17.0)
-            text(mut v, "count", "$count selected", t, Text { muted: true, size: 12.0 })
+            text(mut v, "count", "$count selected", t, Text { muted: true, size: META_SIZE })
         }
         for i in 0..items.len() {
             let item = items[i]
@@ -296,7 +295,7 @@ priv fn form_results<Msg>(mut v: ui.View<Msg>, key: str, query: str, scope: u64,
 
 /// The search results follow the typed query; callback indices are source indices.
 pub fn form_live_search<Msg>(mut v: ui.View<Msg>, key: str, query: str, items: [FormOption], t: Theme, edit: (move str) -> Msg, choose: (u64) -> Msg) {
-    v.col(key, ui.Box { gap: 10.0 }) { mut v =>
+    v.col(key, ui.Box { gap: SPACE_SM }) { mut v =>
         form_search_field(mut v, "search", query, "Search", t, edit)
         form_results(mut v, "results", query, 0, items, t, choose)
     }
@@ -336,7 +335,7 @@ pub fn form_history_search<Msg>(mut v: ui.View<Msg>, key: str, query: str, recen
     let term = form_fold(query.trim())
     let empty = term.is_empty()
     let list = if empty { recent } else { suggestions }
-    v.col(key, ui.Box { gap: 10.0 }) { mut v =>
+    v.col(key, ui.Box { gap: SPACE_SM }) { mut v =>
         form_search_field(mut v, "search", query, "Search", t, edit)
         if empty && list.len() != 0 { heading(mut v, "recent", "Recent searches", t, 16.0) }
         let matched: u64 = 0
@@ -356,11 +355,11 @@ pub fn form_stepper<Msg>(mut v: ui.View<Msg>, key: str, label: str, value: u64, 
     let at = std.num.clamp(value, minimum, high)
     v.col(key, ui.Box { gap: 8.0 }) { mut v =>
         text(mut v, "label", label, t, Text { strong: true })
-        v.row("stepper", ui.Box { align: .Center, gap: 10.0 }) { mut v =>
+        v.row("stepper", ui.Box { align: .Center, max_w: 240.0, gap: SPACE_SM }) { mut v =>
             action(mut v, "decrease", "−", t, Action { disabled: at <= minimum }, change(if at > minimum { at - 1 } else { minimum }))
             v.describe_click_label("Decrease $label")
-            v.row("number", ui.Box { w: .Fill, h: .Fixed { pt: 48.0 }, align: .Center, justify: .Center, style: v.style(ui.Style { radius: 7.0, bg: .Some(color(t.panel)), border: .Some(color(t.border)), border_w: 1.0 }) }) { mut v =>
-                text(mut v, "value", if unit.is_empty() { "$at" } else { "$at $unit" }, t, Text { size: 20.0, strong: true })
+            v.row("number", ui.Box { w: .Fill, min_h: CONTROL_HEIGHT, align: .Center, justify: .Center, style: v.style(ui.Style { radius: CONTROL_RADIUS, bg: .Some(color(t.panel)), border: .Some(color(t.border)), border_w: 1.0 }) }) { mut v =>
+                text(mut v, "value", if unit.is_empty() { "$at" } else { "$at $unit" }, t, Text { size: SECTION_SIZE, mono: true })
                 v.describe_live_polite()
             }
             action(mut v, "increase", "+", t, Action { disabled: at >= high }, change(if at < high { at + 1 } else { high }))
@@ -378,7 +377,7 @@ pub fn form_slider_presets<Msg: std.Clone>(mut v: ui.View<Msg>, key: str, label:
         let shown = at.round().to_i64()
         v.row("name", ui.Box { align: .Center, gap: 8.0 }) { mut v =>
             heading(mut v, "label", label, t, 16.0)
-            text(mut v, "value", "$shown", t, Text {})
+            number(mut v, "value", "$shown", BODY_SIZE, t.text, .Hug)
         }
         ui.kit.slider(mut v, "slider", label, at, ui.kit.SliderSpec { min: floor, max: ceil, step: 1.0, disabled: floor == ceil, width: std.f32.max(40.0, std.f32.min(v.width() - 32.0, 480.0)) }, form_theme(t), change)
         v.row("presets", ui.Box { gap: 6.0 }) { mut v =>
@@ -412,7 +411,7 @@ pub fn form_interval<Msg: std.Clone>(mut v: ui.View<Msg>, key: str, range: FormR
     let r = form_range_edit(range, true, std.f32.min(range.low, range.high), floor, ceil)
     let lo = r.low.round().to_i64()
     let hi = r.high.round().to_i64()
-    v.col(key, ui.Box { gap: 18.0 }) { mut v =>
+    v.col(key, ui.Box { gap: SPACE_LG }) { mut v =>
         let width = std.f32.max(40.0, std.f32.min(v.width() - 32.0, 480.0))
         text(mut v, "lower", "From $lo", t, Text { strong: true })
         ui.kit.slider(mut v, "start", "Start of range", r.low, ui.kit.SliderSpec { min: floor, max: r.high, step: 1.0, width, disabled: r.high <= floor }, form_theme(t), lower)
@@ -471,15 +470,15 @@ pub struct FormPreference { pub key: str, pub title: str, pub consequence: str =
 
 /// Low-risk personal preferences update immediately with a native toggle.
 pub fn form_preferences<Msg>(mut v: ui.View<Msg>, key: str, rows: [FormPreference], t: Theme, toggle: (u64) -> Msg) {
-    v.col(key, ui.Box { gap: 10.0 }) { mut v =>
+    v.col(key, ui.Box { gap: SPACE_SM }) { mut v =>
         for i in 0..rows.len() {
             let item = rows[i]
-            v.col(item.key, ui.Box { gap: 5.0 }) { mut v =>
+            v.col(item.key, ui.Box { gap: SPACE_XS }) { mut v =>
                 ui.kit.switch_compact(mut v, "toggle", item.title, item.enabled, toggle(i), form_theme(t))
                 if item.locked { v.describe(ui.DISABLED, "") }
                 if !item.consequence.is_empty() || item.locked {
                     v.row("details", ui.Box { pad: ui.Insets.xy(16.0, 0.0), gap: 8.0 }) { mut v =>
-                        if !item.consequence.is_empty() { text(mut v, "detail", item.consequence, t, Text { muted: true, size: 13.0, fill: true }) }
+                        if !item.consequence.is_empty() { text(mut v, "detail", item.consequence, t, Text { muted: true, size: META_SIZE, fill: true }) }
                         if item.locked { text(mut v, "locked", if item.enabled { "Required" } else { "Unavailable" }, t, Text { muted: true }) }
                     }
                 }
@@ -491,14 +490,14 @@ pub fn form_preferences<Msg>(mut v: ui.View<Msg>, key: str, rows: [FormPreferenc
 
 /// High-impact permissions are explicitly reviewed and saved, rather than applied on every click.
 pub fn form_permissions<Msg>(mut v: ui.View<Msg>, key: str, rows: [FormPreference], dirty: bool, t: Theme, toggle: (u64) -> Msg, move save: Msg, move revert: Msg) {
-    v.col(key, ui.Box { gap: 11.0 }) { mut v =>
+    v.col(key, ui.Box { gap: SPACE_MD }) { mut v =>
         for i in 0..rows.len() {
             let row = rows[i]
             v.col(row.key, ui.Box { gap: 3.0 }) { mut v =>
                 form_check(mut v, "access", row.title, row.enabled, row.locked, t, toggle(i))
                 if !row.consequence.is_empty() {
                     v.col("details", ui.Box { pad: ui.Insets { left: 24.0 } }) { mut v =>
-                        text(mut v, "consequence", row.consequence, t, Text { muted: true, size: 13.0, fill: true })
+                        text(mut v, "consequence", row.consequence, t, Text { muted: true, size: META_SIZE, fill: true })
                     }
                 }
             }
@@ -514,7 +513,7 @@ pub fn form_permissions<Msg>(mut v: ui.View<Msg>, key: str, rows: [FormPreferenc
 /// A mutually exclusive setting with a committed value and explicit restore point.
 pub fn form_policy<Msg>(mut v: ui.View<Msg>, key: str, options: [FormOption], selected: u64, committed: u64, default_value: u64, t: Theme,
     choose: (u64) -> Msg, move save: Msg) {
-    v.col(key, ui.Box { gap: 10.0 }) { mut v =>
+    v.col(key, ui.Box { gap: SPACE_SM }) { mut v =>
         if options.len() == 0 {
             text(mut v, "empty", "No policies available", t, Text { muted: true })
             return

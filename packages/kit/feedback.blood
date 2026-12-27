@@ -34,7 +34,7 @@ priv fn fb_disclosure<Msg>(mut v: ui.View<Msg>, key: str, labels: [str; 2], expa
 pub fn task_counter<Msg>(mut v: ui.View<Msg>, key: str, task: TaskCount, t: Theme, move stop: Option<Msg>) {
     let width = std.f32.max(8.0, std.f32.min(420.0, v.width() - 56.0))
     let done = task.total > 0 && task.finished >= task.total
-    v.col(key, ui.Box { gap: 10.0 }) { mut v =>
+    v.col(key, ui.Box { gap: SPACE_SM }) { mut v =>
         v.row("status", ui.Box { align: .Center, gap: 8.0, min_h: CONTROL_HEIGHT }) { mut v =>
             fb_title(mut v, "task", task.name, t)
             if move stop is .Some(msg) {
@@ -43,7 +43,10 @@ pub fn task_counter<Msg>(mut v: ui.View<Msg>, key: str, task: TaskCount, t: Them
         }
         if task.fraction() is .Some(amount) {
             let finished = std.num.min(task.finished, task.total)
-            text(mut v, "count", "$finished of ${task.total} complete", t, Text {})
+            v.row("count", ui.Box { gap: SPACE_SM, align: .Center }) { mut v =>
+                number(mut v, "ratio", "$finished/${task.total}", METRIC_SIZE, if done { t.success } else { t.text }, .Hug)
+                text(mut v, "label", "complete", t, Text { muted: true, fill: true })
+            }
             v.describe_live_polite()
             progress(mut v, "progress", amount, t, width)
         } else {
@@ -73,7 +76,7 @@ pub fn task_steps<Msg>(mut v: ui.View<Msg>, key: str, stages: [str], finished: u
             let done = i < finished
             let active = i == finished
             let state = if done { "Done" } else if active { "In progress" } else { "Queued" }
-            v.row_ix(i, ui.Box { align: .Center, h: .Fixed { pt: 32.0 }, gap: 10.0 }) { mut v =>
+            v.row_ix(i, ui.Box { align: .Center, min_h: ROW_HEIGHT, gap: SPACE_SM }) { mut v =>
                 text(mut v, "label", stages[i], t, Text { fill: true, muted: !done && !active })
                 text(mut v, "state", state, t, Text { ink: .Some(if done { t.success } else if active { t.accent } else { t.muted }) })
                 if active || (done && i + 1 == stages.len()) { v.describe_live_polite() }
@@ -132,9 +135,9 @@ pub fn no_matches<Msg>(mut v: ui.View<Msg>, key: str, query: str, t: Theme, move
 
 /// Failed refresh: keep the previous usable data in place while recovery is offered.
 pub fn refresh_recovery<Msg>(mut v: ui.View<Msg>, key: str, reason: str, retrying: bool, t: Theme, move retry: Msg, body: (mut ui.View<Msg>) -> ()) {
-    v.col(key, ui.Box { gap: 14.0 }) { mut v =>
+    v.col(key, ui.Box { gap: SPACE_MD }) { mut v =>
         v.row("failure", ui.Box { gap: 12.0, align: .Center, min_h: 60.0 }) { mut v =>
-            v.col("summary", ui.Box { gap: 5.0 }) { mut v =>
+            v.col("summary", ui.Box { gap: SPACE_XS }) { mut v =>
                 text(mut v, "title", if retrying { "Refreshing" } else { "Refresh failed" }, t,
                     Text { strong: true, ink: .Some(if retrying { t.text } else { t.danger }) })
                 v.describe_live_polite()
@@ -149,7 +152,7 @@ pub fn refresh_recovery<Msg>(mut v: ui.View<Msg>, key: str, reason: str, retryin
 /// Offline access remains usable; the reconnect action does not block local interaction.
 pub fn connection_strip<Msg>(mut v: ui.View<Msg>, key: str, available: str, reconnecting: bool, t: Theme, move retry: Msg) {
     v.row(key, ui.Box { gap: 12.0, align: .Center, min_h: 60.0 }) { mut v =>
-        v.col("summary", ui.Box { gap: 5.0 }) { mut v =>
+        v.col("summary", ui.Box { gap: SPACE_XS }) { mut v =>
             text(mut v, "offline", "Offline", t, Text { strong: true, ink: .Some(t.warning) })
             fb_note(mut v, "available", available, t)
         }
@@ -160,7 +163,7 @@ pub fn connection_strip<Msg>(mut v: ui.View<Msg>, key: str, available: str, reco
 
 /// A passive acknowledgement never interrupts the current work.
 pub fn acknowledgement<Msg>(mut v: ui.View<Msg>, key: str, message: str, t: Theme, move dismiss: Msg) {
-    v.row(key, ui.Box { align: .Center, gap: 10.0, pad: ui.Insets.all(12.0), style: v.style(ui.Style { bg: .Some(color(t.raised)), radius: 8.0 }) }) { mut v =>
+    v.row(key, ui.Box { align: .Center, gap: SPACE_SM, pad: ui.Insets.all(12.0), style: v.style(ui.Style { bg: .Some(color(t.raised)), radius: 8.0 }) }) { mut v =>
         text(mut v, "done", message, t, Text { fill: true, ink: .Some(t.success), strong: true })
         v.describe_live_polite()
         fb_button(mut v, "dismiss", "Dismiss", t, .Ghost, move dismiss)
@@ -191,7 +194,7 @@ pub struct RequiredActionSpec {
 
 /// A persistent blocker with a single recovery action.
 pub fn action_needed<Msg>(mut v: ui.View<Msg>, key: str, spec: RequiredActionSpec, t: Theme, move resolve: Msg) {
-    v.col(key, ui.Box { gap: 10.0 }) { mut v =>
+    v.col(key, ui.Box { gap: SPACE_SM }) { mut v =>
         text(mut v, "title", spec.title, t, Text { fill: true, strong: true, ink: .Some(t.warning) })
         fb_note(mut v, "cause", spec.cause, t)
         action_pair(mut v, "resolve", [spec.resolve_label.clone(), "Working…"], spec.pending, t, Action { kind: .Primary, disabled: spec.pending }, move resolve)
@@ -221,7 +224,7 @@ pub fn event_history<Msg>(mut v: ui.View<Msg>, key: str, notices: [EventNotice],
                 focus_for: v.scope_id().child(item.id).child("open")
             })
             v.col(item.id, ui.Box {}) { mut v =>
-                v.col("open", ui.Box { gap: 5.0, pad: ui.Insets.xy(CONTROL_INSET, 10.0), style }) { mut v =>
+                v.col("open", ui.Box { gap: SPACE_XS, pad: ui.Insets.xy(CONTROL_INSET, 10.0), style }) { mut v =>
                     v.row("heading", ui.Box { align: .Center, gap: 8.0 }) { mut v =>
                         fb_title(mut v, "title", item.title, t)
                         if item.unread { text(mut v, "unread", "Unread", t, Text { ink: .Some(t.accent) }) }
@@ -237,7 +240,7 @@ pub fn event_history<Msg>(mut v: ui.View<Msg>, key: str, notices: [EventNotice],
 
 /// A small reversible action can be confirmed in flow, without a modal.
 pub fn quick_decision<Msg>(mut v: ui.View<Msg>, key: str, title: str, action_label: str, t: Theme, move cancel: Msg, move proceed: Msg) {
-    v.col(key, ui.Box { gap: 10.0 }) { mut v =>
+    v.col(key, ui.Box { gap: SPACE_SM }) { mut v =>
         fb_title(mut v, "question", title, t)
         v.row("actions", ui.Box { justify: .End, gap: 8.0 }) { mut v =>
             fb_button(mut v, "cancel", "Cancel", t, .Ghost, move cancel)
@@ -248,7 +251,7 @@ pub fn quick_decision<Msg>(mut v: ui.View<Msg>, key: str, title: str, action_lab
 
 /// Review exact affected objects before an irreversible multi-object action.
 pub fn impact_review<Msg>(mut v: ui.View<Msg>, key: str, title: str, impact: str, affected: [str], label: str, t: Theme, move cancel: Msg, move proceed: Msg) {
-    v.col(key, ui.Box { gap: 14.0 }) { mut v =>
+    v.col(key, ui.Box { gap: SPACE_MD }) { mut v =>
         fb_title(mut v, "title", title, t)
         fb_note(mut v, "impact", impact, t)
         v.scroll("affected", ui.Box { h: .Fixed { pt: std.f32.max(28.0, std.f32.min(140.0, affected.len().to_f32() * 28.0)) }, gap: 4.0 }) { mut v =>
@@ -317,7 +320,7 @@ pub fn local_help<Msg>(mut v: ui.View<Msg>, key: str, title: str, explanation: s
 
 /// Diagnostic detail disclosure. The body is not mounted when closed.
 pub fn details_toggle<Msg>(mut v: ui.View<Msg>, key: str, label: str, expanded: bool, t: Theme, move toggle: Msg, body: (mut ui.View<Msg>) -> ()) {
-    v.col(key, ui.Box { gap: 10.0 }) { mut v =>
+    v.col(key, ui.Box { gap: SPACE_SM }) { mut v =>
         action(mut v, "toggle", if expanded { "Hide details" } else { label }, t, Action { kind: .Ghost, full: true }, move toggle)
         v.describe(if expanded { ui.EXPANDED } else { 0u8 }, "")
         if expanded {
@@ -368,7 +371,7 @@ pub fn context_inspector<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key
                 }
             }
         } else {
-            v.row("workspace", ui.Box { gap: 14.0 }) { mut v =>
+            v.row("workspace", ui.Box { gap: SPACE_MD }) { mut v =>
                 v.col("main", ui.Box { gap: 8.0 }) { mut v => content(mut v) }
                 if expanded {
                     divider(mut v, "edge", t, true)

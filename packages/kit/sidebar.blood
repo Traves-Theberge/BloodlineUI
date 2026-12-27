@@ -1,0 +1,46 @@
+namespace bloodlineui
+
+priv fn sidebar_style<Msg>(mut v: ui.View<Msg>, key: str, selected: bool, t: Theme) -> ui.StyleId {
+    v.style(ui.Style {
+        radius: CONTROL_RADIUS, focus_for: v.scope_id().child(key),
+        bg: .Some(if selected { color(t.accent_soft) } else { ui.Color.clear() }),
+        hover_bg: .Some(color(if selected { t.accent_soft } else { t.raised })),
+        pressed_bg: .Some(color(t.accent_soft))
+    })
+}
+
+/// The landing page and disclosure are independent keyboard targets. A caller
+/// can inspect another branch without navigating away from an unfinished edit.
+pub fn sidebar_group<Msg: std.Clone>(mut v: ui.View<Msg>, key: str, label: str, current: bool, expanded: bool,
+    t: Theme, move open: Msg, move toggle: Msg, icon: (mut ui.View<Msg>, u32) -> (), children: (mut ui.View<Msg>) -> ()) {
+    v.col(key, ui.Box { gap: SPACE_XS }) { mut v =>
+        v.row("header", ui.Box { align: .Center }) { mut v =>
+            let ink = if current { t.accent } else { t.text }
+            let st = sidebar_style(mut v, "open", current, t)
+            v.row("open", ui.Box { min_h: ROW_HEIGHT, pad: ui.Insets.xy(CONTROL_INSET, SPACE_XS),
+                align: .Center, gap: SPACE_SM, style: st }) { mut v =>
+                icon(mut v, ink)
+                text(mut v, "title", label, t, Text { fill: true, strong: true, ink: .Some(ink) })
+            }
+            v.on_click(move open)
+            v.describe(ui.SELECTABLE | (if current { ui.SELECTED } else { 0u8 }), label)
+            action_pair(mut v, "toggle", ["›", "⌄"], expanded, t, Action { kind: .Ghost }, toggle.clone())
+            v.describe(if expanded { ui.EXPANDED } else { 0u8 }, label)
+            v.describe_click_label(if expanded { "Collapse $label" } else { "Expand $label" })
+            v.on_key(if expanded { .Left } else { .Right }, ui.Mods {}, move toggle)
+        }
+        if expanded {
+            v.col("items", ui.Box { pad: ui.Insets { left: SPACE_XL } }) { mut v => children(mut v) }
+        }
+    }
+}
+
+/// Keep the full destination name visible, including in a narrow sidebar.
+pub fn sidebar_item<Msg>(mut v: ui.View<Msg>, key: str, label: str, selected: bool, t: Theme, move open: Msg) {
+    let st = sidebar_style(mut v, key, selected, t)
+    v.row(key, ui.Box { min_h: CONTROL_HEIGHT, align: .Center, pad: ui.Insets.xy(CONTROL_INSET, SPACE_SM), style: st }) { mut v =>
+        text(mut v, "label", label, t, Text { fill: true, ink: .Some(if selected { t.accent } else { t.text }) })
+    }
+    v.on_click(move open)
+    v.describe(ui.SELECTABLE | (if selected { ui.SELECTED } else { 0u8 }), label)
+}
