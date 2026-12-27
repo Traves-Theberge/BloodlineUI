@@ -19,6 +19,17 @@ mkdir -p artifacts
 
 默认使用本机已校验的 Blood 0.0.24 编译器；可通过 `BLOOD=/absolute/path/blood` 指向同版本工具链。首次执行可运行 `blood pkg lock` 拉取官方依赖。主题、示例状态、数据与回调由调用方持有。组件不自行进行文件、模型、网络或终端操作；这些能力由宿主应用明确接线。
 
+## 同一场景对照
+
+在包含本地提交 `464f64e` 的仓库中，依次运行以下命令。关闭旧版后即可打开新版。也可以给两条命令传入相同的 `--width 640` 或 `--dark`。
+
+```sh
+./scripts/before.sh --scene pattern:data-record-columns
+./start.sh --scene pattern:data-record-columns
+```
+
+旧版通过 `git archive` 从本地提交构建，临时源码和包缓存随进程退出清理。新版在 960 点起显示固定侧栏，点击大类进入目录，点击右侧箭头独立展开或收起。可切换到 `pattern:data-history-trend` 选取折线上的一天，或到 `pattern:flow-active-queue` 取消、重试并核验输出名。[布局与复验记录](docs/grid.md)
+
 ## 使用组件
 
 `packages/kit` 是可独立消费的 Git 包，`gallery` 是组件工作室，并非运行时依赖。参照各公开函数、目录及画廊效果选择合适的组件组合。通过场景语义选择不同交互设计，而不是靠装饰风格决定。
