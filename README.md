@@ -2,11 +2,11 @@
 
 An independent native design system for Blood desktop apps. 25 interaction scenarios, 85 purpose-built designs, light and dark appearance, and a native interactive component studio. MIT licensed.
 
-BloodlineUI 是面向桌面应用的原创 Blood 原生设计系统。使用 Blood 0.0.24 官方标准 UI API 构建，不依赖 WebView、前端框架或第三方组件库。
+BloodlineUI 是面向桌面应用的原创 Blood 原生设计系统。使用 Blood 0.0.25 官方标准 UI API 构建，不依赖 WebView、前端框架或第三方组件库。
 
 ## 启动组件工作室 / Run the studio
 
-Prerequisites: [Blood 0.0.24](https://github.com/anomalyco/blood/releases/tag/v0.0.24), Python 3 and native UI build tools for the platform. The verified host is macOS.
+Prerequisites: [Blood 0.0.25](https://github.com/anomalyco/blood/releases/tag/v0.0.25), Python 3 and native UI build tools for the platform. The verified host is macOS.
 
 ```sh
 git clone https://github.com/boomytc/BloodlineUI.git
@@ -17,37 +17,39 @@ mkdir -p artifacts
 ./start.sh --scene pattern:feedback-counter --dark --snap artifacts/counter.png
 ```
 
-默认使用本机已校验的 Blood 0.0.24 编译器；可通过 `BLOOD=/absolute/path/blood` 指向同版本工具链。首次执行可运行 `blood pkg lock` 拉取官方依赖。主题、示例状态、数据与回调由调用方持有。组件不自行进行文件、模型、网络或终端操作；这些能力由宿主应用明确接线。
+启动脚本和示例清单都从 `workspace.blood` 读取版本。按发布页的 SHA-256 校验后，将完整工具链解压到 `.blood/toolchains/0.0.25/` 或 `~/.local/share/blood-toolchains/0.0.25/`。脚本优先使用显式指定的 `BLOOD=/absolute/path/blood`，其次查找项目目录，再查找用户目录。构建缓存默认按版本分开。首次执行可用同版本的 `blood pkg lock` 拉取官方依赖。
+
+主题、示例状态、数据与回调由调用方持有。组件不自行进行文件、模型、网络或终端操作。这些能力由宿主应用明确接线。
 
 ## 同一场景对照
 
-在包含本地提交 `464f64e` 的仓库中，依次运行以下命令。关闭旧版后即可打开新版。也可以给两条命令传入相同的 `--width 640` 或 `--dark`。
+在包含本地提交 `464f64e` 的仓库中，依次运行以下命令。旧版仍需 Blood 0.0.24，可用 `BLOOD_BEFORE=/absolute/path/to/0.0.24/blood` 单独指定。关闭旧版后即可打开新版。也可以给两条命令传入相同的 `--width 640` 或 `--dark`。
 
 ```sh
 ./scripts/before.sh --scene pattern:data-record-columns
 ./start.sh --scene pattern:data-record-columns
 ```
 
-旧版通过 `git archive` 从本地提交构建，临时源码和包缓存随进程退出清理。新版在 960 点起显示固定侧栏，点击大类进入目录，点击右侧箭头独立展开或收起。当前分组收起后，点击高亮父项可重新显示当前示例。可切换到 `pattern:data-history-trend` 选取折线上的一天，或到 `pattern:flow-active-queue` 取消、重试并核验输出名。[布局与复验记录](docs/grid.md)
+旧版通过 `git archive` 从本地提交构建，临时源码和构建缓存随进程退出清理。新版在 960 点起显示固定侧栏，点击大类进入目录，点击右侧箭头独立展开或收起。当前分组收起后，点击高亮父项可重新显示当前示例。可切换到 `pattern:data-history-trend` 选取折线上的一天，或到 `pattern:flow-active-queue` 取消、重试并核验输出名。[布局与复验记录](docs/grid.md)
 
 ## 使用组件
 
 `packages/kit` 是可独立消费的 Git 包，`gallery` 是组件工作室，并非运行时依赖。参照各公开函数、目录及画廊效果选择合适的组件组合。通过场景语义选择不同交互设计，而不是靠装饰风格决定。
 
-在独立应用目录运行：
+先将下方示例保存为独立应用目录中的 `main.blood`。在该目录中指定 Blood 0.0.25 编译器并构建应用。
 
 ```sh
+export BLOOD=/absolute/path/to/0.0.25/blood
 python3 /absolute/path/BloodlineUI/scripts/manifest.py sample --public > package.blood
 export BLOOD_DB="$(mktemp -d)/store"
-blood pkg lock
-blood load .
-blood check
-blood build -o demo
+"$BLOOD" pkg lock
+"$BLOOD" load .
+"$BLOOD" check
+"$BLOOD" lint
+"$BLOOD" build -o demo
 ```
 
 `--public` 使用 GitHub 仓库和当前 checkout 的准确提交。使用未推送的本地提交时，省略 `--public`，并仅对已核验的本地 Git 来源设置 `BLOOD_PKG_ALLOW_LOCAL=1`。
-
-将以下示例保存为 `main.blood`。
 
 ```blood
 namespace sample

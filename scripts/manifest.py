@@ -8,16 +8,23 @@ import subprocess
 parser = argparse.ArgumentParser()
 parser.add_argument("name", nargs="?", default="sample")
 parser.add_argument("--public", action="store_true", help="use the public GitHub repository instead of a local file URI")
+parser.add_argument("--toolchain", action="store_true", help="print just the workspace compiler version")
 a = parser.parse_args()
 if not re.fullmatch(r"[A-Za-z_][A-Za-z_0-9]*", a.name):
     parser.error("choose a single Blood namespace identifier")
 root = Path(__file__).resolve().parents[1]
+pins = re.findall(r'^\s*toolchain:\s*"(\d+\.\d+\.\d+)"\s*$', (root / "workspace.blood").read_text(), re.M)
+if len(pins) != 1:
+    parser.error("expected one toolchain version in workspace.blood")
+if a.toolchain:
+    print(pins[0])
+    raise SystemExit
 revision = subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD"], text=True).strip()
 url = "https://github.com/boomytc/BloodlineUI.git" if a.public else root.as_uri()
 print(f'''Package {{
     name: "{a.name}"
     entry: "{a.name}.main"
-    toolchain: "0.0.24"
+    toolchain: "{pins[0]}"
     deps: [
         Dep {{ name: "ui", source: .Blood, allow_ffi: true, allow_callbacks: ["blood_ui_live_relayout_cb"] }}
         Dep {{ name: "ui.app", source: .Blood, allow_ffi: true }}
