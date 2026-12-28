@@ -17,7 +17,9 @@ mkdir -p artifacts
 ./start.sh --scene pattern:feedback-counter --dark --snap artifacts/counter.png
 ```
 
-启动脚本和示例清单都从 `workspace.blood` 读取版本。按发布页的 SHA-256 校验后，将完整工具链解压到 `.blood/toolchains/0.0.25/` 或 `~/.local/share/blood-toolchains/0.0.25/`。脚本优先使用显式指定的 `BLOOD=/absolute/path/blood`，其次查找项目目录，再查找用户目录。构建缓存默认按版本分开。首次执行可用同版本的 `blood pkg lock` 拉取官方依赖。
+启动脚本和示例清单都从 `workspace.blood` 读取版本。按发布页的 SHA-256 校验后，将完整工具链解压到 `.blood/toolchains/0.0.25/` 或 `~/.local/share/blood-toolchains/0.0.25/`。脚本优先使用显式指定的 `BLOOD=/absolute/path/blood`，其次查找项目目录，再查找用户目录。构建缓存默认按版本分开。两个启动入口均在构建前执行 `blood pkg fetch`，按各自的锁文件获取并核验依赖。首次运行需要访问 GitHub 或已准备好的依赖缓存。
+
+`./start.sh` 和 `./scripts/before.sh` 均忽略外部 `BLOOD_TOOLCHAIN`，避免两个工作区串用编译器。直接调用 Blood CLI 时请先清除该变量。
 
 主题、示例状态、数据与回调由调用方持有。组件不自行进行文件、模型、网络或终端操作。这些能力由宿主应用明确接线。
 
@@ -39,6 +41,7 @@ mkdir -p artifacts
 先将下方示例保存为独立应用目录中的 `main.blood`。在该目录中指定 Blood 0.0.25 编译器并构建应用。
 
 ```sh
+unset BLOOD_TOOLCHAIN
 export BLOOD=/absolute/path/to/0.0.25/blood
 python3 /absolute/path/BloodlineUI/scripts/manifest.py sample --public > package.blood
 export BLOOD_DB="$(mktemp -d)/store"

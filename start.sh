@@ -1,6 +1,8 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")"
+# Keep compiler dispatch tied to the workspace pin, including during --version.
+unset BLOOD_TOOLCHAIN
 version="$(python3 scripts/manifest.py --toolchain)"
 if [[ -z "${BLOOD:-}" && -x "$PWD/.blood/toolchains/$version/blood" ]]; then
   BLOOD="$PWD/.blood/toolchains/$version/blood"
@@ -13,6 +15,7 @@ if [[ ! -x "$BLOOD" ]] || ! actual="$("$BLOOD" --version)" || [[ "$actual " != "
   exit 1
 fi
 python3 scripts/catalog.py --check
+"$BLOOD" pkg fetch >&2
 mkdir -p build
 "$BLOOD" build studio.main -o build/bloodlineui-studio
 if [[ "${1:-}" == "--build-only" ]]; then exit 0; fi
