@@ -6,7 +6,7 @@ BloodlineUI 是面向桌面应用的原创 Blood 原生设计系统。使用 Blo
 
 ## 启动组件工作室 / Run the studio
 
-Prerequisites: [Blood 0.0.26](https://github.com/anomalyco/blood/releases/tag/v0.0.26), Python 3 and native UI build tools for the platform. The verified host is macOS.
+Prerequisites: [Blood 0.0.26](https://github.com/anomalyco/blood/releases/tag/v0.0.26), Python 3 and native UI build tools for the platform. The verified host is macOS, with Blood 0.0.25. With 0.0.26, the checks and tests ran on Linux, and the studio window has not been tried yet.
 
 ```sh
 git clone https://github.com/boomytc/BloodlineUI.git
